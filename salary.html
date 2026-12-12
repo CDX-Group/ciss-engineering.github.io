@@ -110,6 +110,7 @@
     input[type="text"],
     input[type="number"],
     input[type="date"],
+    input[type="file"],
     select {
       width: 100%;
       padding: 9px 11px;
@@ -117,7 +118,7 @@
       color: var(--text);
       border: 1px solid var(--border);
       border-radius: 7px;
-      font-size: 0.92rem;
+      font-size: 0.9rem;
     }
 
     input:focus, select:focus {
@@ -351,16 +352,17 @@
     }
 
     .sig-box {
-      height: 54px;
+      height: 58px;
       display: flex;
       justify-content: center;
       align-items: flex-end;
     }
 
     .sig-box img {
-      max-width: 175px;
-      max-height: 52px;
+      max-width: 190px;
+      max-height: 54px;
       object-fit: contain;
+      display: block;
     }
 
     .sig-line {
@@ -511,10 +513,13 @@
         <input type="text" id="signatory" value="Authorized Signatory" />
 
         <label class="check-row">
-          <input type="checkbox" id="useImage" /> Use uploaded signature.png
+          <input type="checkbox" id="useImage" checked /> Use PNG signature (signature.png / selected file)
         </label>
+        <label for="signFile">Or choose PNG signature from device</label>
+        <input type="file" id="signFile" accept="image/png,image/jpeg" />
+
         <label class="check-row">
-          <input type="checkbox" id="useDraw" checked /> Draw Authorized Signature below
+          <input type="checkbox" id="useDraw" /> Draw Authorized Signature below
         </label>
         <canvas id="canvas" class="signature-canvas"></canvas>
         <button type="button" class="btn-secondary" onclick="clearSign()">Clear Signature</button>
@@ -585,7 +590,7 @@
             <div class="signatures">
               <div>
                 <div class="sig-box">
-                  <img id="psign" src="signature.png" style="display:none" alt="Authorized Signature" />
+                  <img id="psign" src="signature.png" alt="Authorized Signature" />
                   <img id="pdraw" style="display:none" alt="Drawn Signature" />
                 </div>
                 <div class="sig-line"></div>
@@ -648,6 +653,29 @@
       return s ? s.replace(/-/g, '.') : '';
     }
 
+    const signImg = $('psign');
+    const signFile = $('signFile');
+
+    signImg.addEventListener('error', () => {
+      if (!signImg.dataset.custom) {
+        signImg.style.display = 'none';
+      }
+    });
+
+    signFile.addEventListener('change', e => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        signImg.dataset.custom = '1';
+        signImg.src = reader.result;
+        $('useImage').checked = true;
+        $('useDraw').checked = false;
+        update();
+      };
+      reader.readAsDataURL(file);
+    });
+
     function update() {
       const earnings = ['basic', 'fixed', 'travel', 'bonus'];
       const deductions = ['advance', 'safety', 'lop'];
@@ -679,8 +707,17 @@
 
       const useImg = $('useImage').checked;
       const useDrw = $('useDraw').checked;
-      $('psign').style.display = useImg ? 'block' : 'none';
-      $('pdraw').style.display = (!useImg && useDrw && ink && $('pdraw').src) ? 'block' : 'none';
+
+      if (useImg) {
+        if (!signImg.dataset.custom && !signImg.getAttribute('src')) {
+          signImg.src = 'signature.png';
+        }
+        signImg.style.display = 'block';
+        $('pdraw').style.display = 'none';
+      } else {
+        signImg.style.display = 'none';
+        $('pdraw').style.display = (useDrw && ink && $('pdraw').src) ? 'block' : 'none';
+      }
     }
 
     ids.forEach(id => $(id).addEventListener('input', update));
@@ -726,6 +763,8 @@
       ctx.lineTo(e.clientX - r.left, e.clientY - r.top);
       ctx.stroke();
       ink = true;
+      $('useImage').checked = false;
+      $('useDraw').checked = true;
       syncDrawnSignature();
     });
 
@@ -811,9 +850,12 @@
         else if (id === 'signatory') $(id).value = 'Authorized Signatory';
         else $(id).value = '';
       });
+      signFile.value = '';
+      delete signImg.dataset.custom;
+      signImg.src = 'signature.png';
       $('presetSelect').value = '';
-      $('useImage').checked = false;
-      $('useDraw').checked = true;
+      $('useImage').checked = true;
+      $('useDraw').checked = false;
       clearSign();
       update();
     }
