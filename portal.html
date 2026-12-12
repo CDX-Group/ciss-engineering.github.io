@@ -32,7 +32,7 @@
     :root {
       --bg-deep: #041029;
       --bg-mid: #082357;
-      --glass: rgba(6, 17, 42, 0.84);
+      --glass: rgba(6, 17, 42, 0.88);
       --glass-strong: rgba(255, 255, 255, 0.08);
       --gold: #fbbf24;
       --gold-bright: #facc15;
@@ -48,39 +48,21 @@
       min-height: 100vh;
       font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
       color: var(--text);
-      background:
-        radial-gradient(circle at 50% 48%, rgba(28, 108, 228, 0.34), rgba(4, 15, 38, 0.92) 68%),
-        linear-gradient(135deg, #030b1d 0%, #092761 52%, #041028 100%);
+      background: #041028;
       overflow-x: hidden;
       position: relative;
     }
 
-    /* Engineering Blueprint Grid + Silhouettes */
+    /* Sunset Construction Site Blueprint Background */
     .eng-scene {
       position: fixed;
       inset: 0;
       z-index: 0;
       pointer-events: none;
-      overflow: hidden;
-    }
-
-    .blueprint-grid {
-      position: absolute;
-      inset: 0;
-      background-image:
-        linear-gradient(rgba(125, 211, 252, 0.09) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(125, 211, 252, 0.09) 1px, transparent 1px);
-      background-size: 46px 46px;
-      mask-image: radial-gradient(circle at 50% 55%, rgba(0, 0, 0, 0.85), rgba(0, 0, 0, 0.25) 75%, transparent 100%);
-    }
-
-    .scene-svg {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      opacity: 0.42;
-      object-fit: cover;
+      background:
+        radial-gradient(circle at 50% 48%, rgba(6, 17, 42, 0.25), rgba(4, 14, 38, 0.78) 72%),
+        linear-gradient(180deg, rgba(4, 14, 38, 0.52) 0%, rgba(4, 14, 38, 0.74) 100%),
+        url("login-bg.jpg") center / cover no-repeat;
     }
 
     /* Corner Gold Ribbons */
@@ -162,7 +144,7 @@
     .glass-pill {
       text-decoration: none;
       color: var(--text);
-      background: rgba(7, 20, 48, 0.72);
+      background: rgba(7, 20, 48, 0.78);
       border: 2px solid var(--gold-bright);
       backdrop-filter: blur(12px);
       padding: 9px 22px;
@@ -256,7 +238,7 @@
       padding: 15px 18px;
       border-radius: 16px;
       border: 2px solid rgba(250, 204, 21, 0.85);
-      background: rgba(3, 10, 25, 0.85);
+      background: rgba(3, 10, 25, 0.88);
       color: #fff;
       font-size: 1.25rem;
       text-align: center;
@@ -373,34 +355,7 @@
 <body>
   <div class="ribbon-tl"></div>
   <div class="ribbon-br"></div>
-
-  <div class="eng-scene" aria-hidden="true">
-    <div class="blueprint-grid"></div>
-    <svg class="scene-svg" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice">
-      <!-- Left Tower Crane & Building Outline -->
-      <g stroke="#7dd3fc" fill="none" stroke-width="2">
-        <rect x="335" y="100" width="22" height="540" />
-        <line x1="60" y1="130" x2="540" y2="130" stroke-width="3" />
-        <line x1="346" y1="100" x2="210" y2="130" />
-        <line x1="346" y1="100" x2="495" y2="130" />
-        <line x1="485" y1="130" x2="485" y2="310" stroke-dasharray="6 4" />
-        <rect x="65" y="420" width="290" height="360" />
-        <line x1="65" y1="510" x2="355" y2="510" />
-        <line x1="65" y1="600" x2="355" y2="600" />
-        <line x1="65" y1="690" x2="355" y2="690" />
-        <line x1="138" y1="420" x2="138" y2="780" />
-        <line x1="210" y1="420" x2="210" y2="780" />
-        <line x1="282" y1="420" x2="282" y2="780" />
-      </g>
-      <!-- Right Skyline & Hardhat / Blueprint Accent -->
-      <g stroke="#60a5fa" fill="none" stroke-width="2">
-        <rect x="1080" y="340" width="110" height="320" />
-        <rect x="1210" y="410" width="130" height="250" />
-        <path d="M1050 760 C1050 640, 1340 640, 1340 760 Z" fill="rgba(250,204,21,0.12)" stroke="#facc15" />
-        <rect x="920" y="715" width="380" height="72" rx="8" transform="rotate(-12 920 715)" />
-      </g>
-    </svg>
-  </div>
+  <div class="eng-scene" aria-hidden="true"></div>
 
   <header>
     <a class="brand" href="index.html">
