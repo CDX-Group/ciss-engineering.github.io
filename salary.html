@@ -12,7 +12,6 @@
       --text: #f4f5f7;
       --muted: #b6bcc8;
       --accent: #f5a623;
-      --accent-dark: #cf8510;
       --slip-amber: #d97706;
       --border: rgba(255, 255, 255, 0.12);
     }
@@ -31,7 +30,7 @@
     }
 
     .nav {
-      max-width: 1360px;
+      max-width: 1380px;
       margin: 0 auto;
       padding: 14px 20px;
       display: flex;
@@ -66,14 +65,14 @@
     .back-link:hover { color: var(--accent); }
 
     .container {
-      max-width: 1360px;
+      max-width: 1380px;
       margin: 24px auto;
       padding: 0 20px 48px;
     }
 
     .workspace {
       display: grid;
-      grid-template-columns: 370px 1fr;
+      grid-template-columns: 380px 1fr;
       gap: 24px;
       align-items: start;
     }
@@ -93,7 +92,7 @@
 
     .panel h3 {
       color: var(--accent);
-      font-size: 0.85rem;
+      font-size: 0.82rem;
       text-transform: uppercase;
       letter-spacing: 0.6px;
       border-bottom: 1px solid var(--border);
@@ -103,14 +102,15 @@
 
     label {
       display: block;
-      font-size: 0.85rem;
+      font-size: 0.84rem;
       color: var(--muted);
       margin: 10px 0 4px;
     }
 
     input[type="text"],
     input[type="number"],
-    input[type="date"] {
+    input[type="date"],
+    select {
       width: 100%;
       padding: 9px 11px;
       background: var(--card);
@@ -120,7 +120,7 @@
       font-size: 0.92rem;
     }
 
-    input:focus {
+    input:focus, select:focus {
       outline: none;
       border-color: var(--accent);
     }
@@ -129,6 +129,13 @@
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 10px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: 1fr auto auto;
+      gap: 8px;
+      align-items: center;
     }
 
     .check-row {
@@ -144,24 +151,32 @@
     .signature-canvas {
       background: #fff;
       width: 100%;
-      height: 90px;
+      height: 95px;
       border-radius: 7px;
       margin-top: 8px;
       touch-action: none;
       cursor: crosshair;
       display: block;
+      border: 1px solid var(--border);
     }
 
     button {
       width: 100%;
-      padding: 11px;
-      margin-top: 10px;
+      padding: 10px 12px;
+      margin-top: 8px;
       border: none;
       border-radius: 8px;
       font-weight: 600;
-      font-size: 0.92rem;
+      font-size: 0.9rem;
       cursor: pointer;
       transition: opacity 0.2s;
+    }
+
+    .btn-sm {
+      width: auto;
+      margin-top: 0;
+      padding: 9px 12px;
+      font-size: 0.84rem;
     }
 
     button:hover { opacity: 0.92; }
@@ -169,7 +184,6 @@
     .btn-secondary { background: #2d333f; color: #fff; }
     .btn-danger { background: #7f2d2d; color: #fff; }
 
-    /* Live Preview Wrapper */
     .preview-header {
       display: flex;
       justify-content: space-between;
@@ -197,7 +211,7 @@
       max-width: 794px;
       min-height: 980px;
       margin: 0 auto;
-      padding: 42px 46px;
+      padding: 38px 44px;
       font-family: Arial, Helvetica, sans-serif;
       font-size: 12px;
       box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
@@ -205,8 +219,8 @@
 
     .slip-logo {
       display: block;
-      width: 240px;
-      height: 68px;
+      width: 285px;
+      height: 78px;
       object-fit: contain;
       margin: 0 auto 14px;
     }
@@ -219,7 +233,7 @@
 
     .slip-title {
       text-align: center;
-      font-size: 15px;
+      font-size: 15.5px;
       font-weight: 700;
       letter-spacing: 0.5px;
       color: #111;
@@ -240,11 +254,7 @@
       gap: 6px;
     }
 
-    .meta-row b {
-      color: #111;
-      font-size: 11.5px;
-    }
-
+    .meta-row b { color: #111; font-size: 11.5px; }
     .meta-row span {
       border-bottom: 1px solid #cbd5e1;
       min-height: 19px;
@@ -341,15 +351,15 @@
     }
 
     .sig-box {
-      height: 50px;
+      height: 54px;
       display: flex;
       justify-content: center;
       align-items: flex-end;
     }
 
     .sig-box img {
-      max-width: 160px;
-      max-height: 48px;
+      max-width: 175px;
+      max-height: 52px;
       object-fit: contain;
     }
 
@@ -359,10 +369,7 @@
       width: 75%;
     }
 
-    .signatures b {
-      font-size: 11.5px;
-      color: #111;
-    }
+    .signatures b { font-size: 11.5px; color: #111; }
 
     @media (max-width: 920px) {
       .workspace { grid-template-columns: 1fr; }
@@ -375,11 +382,15 @@
 
     @page {
       size: A4 portrait;
-      margin: 10mm;
+      margin: 0;
     }
 
     @media print {
-      body { background: #ffffff !important; }
+      html, body {
+        background: #ffffff !important;
+        margin: 0 !important;
+        padding: 0 !important;
+      }
       header, .panel, .preview-header { display: none !important; }
       .container, .workspace, .preview-box {
         margin: 0 !important;
@@ -390,8 +401,9 @@
       .paper {
         box-shadow: none !important;
         max-width: 100% !important;
-        min-height: auto !important;
-        padding: 4mm 6mm !important;
+        width: 210mm !important;
+        min-height: 297mm !important;
+        padding: 14mm 14mm !important;
       }
       .slip-bar, th, .net-bar div, .totals-bar, tbody tr:nth-child(even) {
         print-color-adjust: exact;
@@ -415,6 +427,15 @@
     <div class="workspace">
       <section class="panel">
         <h2>Paysheet Generator</h2>
+
+        <h3>Saved Employee Presets</h3>
+        <div class="grid-3">
+          <select id="presetSelect" onchange="loadPreset()">
+            <option value="">-- Select Employee --</option>
+          </select>
+          <button type="button" class="btn-secondary btn-sm" onclick="savePreset()">Save</button>
+          <button type="button" class="btn-danger btn-sm" onclick="deletePreset()">Del</button>
+        </div>
 
         <h3>Employee Details</h3>
         <label for="name">Employee Name</label>
@@ -585,6 +606,7 @@
   </div>
 
   <script>
+    const STORAGE_KEY = 'ciss_employee_presets_v1';
     const ids = ['name', 'id', 'designation', 'department', 'start', 'end', 'month', 'basic', 'fixed', 'travel', 'bonus', 'advance', 'safety', 'lop', 'signatory'];
     const $ = id => document.getElementById(id);
     const val = id => $(id).value.trim();
@@ -623,8 +645,7 @@
     }
 
     function formatDate(s) {
-      if (!s) return '';
-      return s.replace(/-/g, '.');
+      return s ? s.replace(/-/g, '.') : '';
     }
 
     function update() {
@@ -659,7 +680,7 @@
       const useImg = $('useImage').checked;
       const useDrw = $('useDraw').checked;
       $('psign').style.display = useImg ? 'block' : 'none';
-      $('pdraw').style.display = (!useImg && useDrw && ink) ? 'block' : 'none';
+      $('pdraw').style.display = (!useImg && useDrw && ink && $('pdraw').src) ? 'block' : 'none';
     }
 
     ids.forEach(id => $(id).addEventListener('input', update));
@@ -673,17 +694,23 @@
     let ink = false;
 
     function initCanvas() {
-      const w = canvas.clientWidth || 320;
-      const h = canvas.clientHeight || 90;
-      canvas.width = w * devicePixelRatio;
-      canvas.height = h * devicePixelRatio;
-      ctx.scale(devicePixelRatio, devicePixelRatio);
+      const dpr = window.devicePixelRatio || 1;
+      const w = canvas.clientWidth || 330;
+      const h = canvas.clientHeight || 95;
+      canvas.width = Math.round(w * dpr);
+      canvas.height = Math.round(h * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.strokeStyle = '#111111';
-      ctx.lineWidth = 2;
+      ctx.lineWidth = 2.2;
       ctx.lineCap = 'round';
       ctx.lineJoin = 'round';
     }
     initCanvas();
+
+    function syncDrawnSignature() {
+      $('pdraw').src = canvas.toDataURL('image/png');
+      update();
+    }
 
     canvas.addEventListener('pointerdown', e => {
       drawing = true;
@@ -699,12 +726,16 @@
       ctx.lineTo(e.clientX - r.left, e.clientY - r.top);
       ctx.stroke();
       ink = true;
-      $('pdraw').src = canvas.toDataURL();
-      update();
+      syncDrawnSignature();
     });
 
-    canvas.addEventListener('pointerup', () => { drawing = false; });
-    canvas.addEventListener('pointercancel', () => { drawing = false; });
+    function stopDrawing() {
+      if (!drawing) return;
+      drawing = false;
+      if (ink) syncDrawnSignature();
+    }
+    canvas.addEventListener('pointerup', stopDrawing);
+    canvas.addEventListener('pointercancel', stopDrawing);
 
     function clearSign() {
       ctx.save();
@@ -712,8 +743,65 @@
       ctx.clearRect(0, 0, canvas.width, canvas.height);
       ctx.restore();
       ink = false;
-      $('pdraw').src = '';
+      $('pdraw').removeAttribute('src');
       update();
+    }
+
+    // Employee Presets (localStorage)
+    function getPresets() {
+      try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'); }
+      catch { return {}; }
+    }
+
+    function refreshPresets(selectedKey = '') {
+      const presets = getPresets();
+      const sel = $('presetSelect');
+      sel.innerHTML = '<option value="">-- Select Employee --</option>';
+      Object.keys(presets).sort().forEach(key => {
+        const opt = document.createElement('option');
+        opt.value = key;
+        opt.textContent = `${key} (${presets[key].name || 'No name'})`;
+        if (key === selectedKey) opt.selected = true;
+        sel.appendChild(opt);
+      });
+    }
+
+    function savePreset() {
+      const key = val('id') || val('name');
+      if (!key) { alert('Enter Employee ID or Name first.'); return; }
+      const presets = getPresets();
+      presets[key] = {
+        name: val('name'),
+        id: val('id'),
+        designation: val('designation'),
+        department: val('department'),
+        basic: num('basic'),
+        fixed: num('fixed'),
+        travel: num('travel'),
+        bonus: num('bonus')
+      };
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(presets));
+      refreshPresets(key);
+      alert(`Saved preset for ${key}`);
+    }
+
+    function loadPreset() {
+      const key = $('presetSelect').value;
+      if (!key) return;
+      const p = getPresets()[key];
+      if (!p) return;
+      ['name', 'id', 'designation', 'department'].forEach(f => { $(f).value = p[f] || ''; });
+      ['basic', 'fixed', 'travel', 'bonus'].forEach(f => { $(f).value = p[f] ?? 0; });
+      update();
+    }
+
+    function deletePreset() {
+      const key = $('presetSelect').value;
+      if (!key) return;
+      const presets = getPresets();
+      delete presets[key];
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(presets));
+      refreshPresets();
     }
 
     function resetForm() {
@@ -723,6 +811,7 @@
         else if (id === 'signatory') $(id).value = 'Authorized Signatory';
         else $(id).value = '';
       });
+      $('presetSelect').value = '';
       $('useImage').checked = false;
       $('useDraw').checked = true;
       clearSign();
@@ -745,7 +834,7 @@
       try {
         await navigator.clipboard.writeText(text);
         alert('Paysheet summary copied!');
-      } catch (e) {
+      } catch {
         const t = document.createElement('textarea');
         t.value = text;
         document.body.appendChild(t);
@@ -756,7 +845,11 @@
       }
     }
 
+    refreshPresets();
     update();
+  </script>
+</body>
+</html>
   </script>
 </body>
 </html>
