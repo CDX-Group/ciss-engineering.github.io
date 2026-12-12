@@ -1,42 +1,43 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <link rel="icon" type="image/jpeg" href="logo.jpg" />
-<link rel="shortcut icon" href="logo.jpg" />
-<link rel="apple-touch-icon" href="logo.jpg" />
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Portal Login | CISS Engineering</title>
+  <link id="dynamic-favicon" rel="icon" type="image/png" href="logo.jpg" />
+  <script>
+    (function () {
+      const img = new Image();
+      img.crossOrigin = "anonymous";
+      img.src = "logo.jpg";
+      img.onload = function () {
+        const size = 128;
+        const canvas = document.createElement("canvas");
+        canvas.width = size;
+        canvas.height = size;
+        const ctx = canvas.getContext("2d");
+        ctx.beginPath(); ctx.arc(size / 2, size / 2, size / 2, 0, Math.PI * 2);
+        ctx.fillStyle = "#ffffff"; ctx.fill(); ctx.clip();
+        const scale = Math.min(size / img.width, size / img.height) * 0.84;
+        const w = img.width * scale, h = img.height * scale;
+        ctx.drawImage(img, (size - w) / 2, (size - h) / 2, w, h);
+        ctx.beginPath(); ctx.arc(size / 2, size / 2, size / 2 - 3, 0, Math.PI * 2);
+        ctx.lineWidth = 6; ctx.strokeStyle = "#f5a623"; ctx.stroke();
+        const link = document.getElementById("dynamic-favicon");
+        if (link) link.href = canvas.toDataURL("image/png");
+      };
+    })();
+  </script>
   <style>
     :root {
-      --bg: #0b0d13;
-      --glass: rgba(20, 24, 36, 0.56);
-      --glass-strong: rgba(255, 255, 255, 0.08);
-      --glass-hover: rgba(245, 166, 35, 0.18);
-      --border: rgba(255, 255, 255, 0.18);
-      --accent: #f5a623;
-      --accent-2: #7c5cff;
-      --text: #f8fafc;
-      --muted: #cbd5e1;
+      --bg: #0b0d13; --glass: rgba(20, 24, 36, 0.56); --glass-strong: rgba(255, 255, 255, 0.08);
+      --glass-hover: rgba(245, 166, 35, 0.18); --border: rgba(255, 255, 255, 0.18);
+      --accent: #f5a623; --text: #f8fafc; --muted: #cbd5e1;
     }
-
     * { box-sizing: border-box; margin: 0; padding: 0; }
-
-    body {
-      min-height: 100vh;
-      font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
-      color: var(--text);
-      background: var(--bg);
-      overflow-x: hidden;
-      position: relative;
-    }
-
-    /* Glowing Orbs Backdrop */
+    body { min-height: 100vh; font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif; color: var(--text); background: var(--bg); overflow-x: hidden; position: relative; }
     .orb-bg {
-      position: fixed;
-      inset: 0;
-      z-index: 0;
-      pointer-events: none;
+      position: fixed; inset: 0; z-index: 0; pointer-events: none;
       background:
         radial-gradient(circle at 18% 22%, rgba(124, 92, 255, 0.48), transparent 42%),
         radial-gradient(circle at 82% 18%, rgba(14, 165, 233, 0.36), transparent 40%),
@@ -45,350 +46,52 @@
         linear-gradient(160deg, #0b0d13 0%, #111524 55%, #0c0e16 100%);
       filter: blur(12px);
     }
-
-    header {
-      position: relative;
-      z-index: 10;
-      max-width: 1120px;
-      margin: 0 auto;
-      padding: 18px 20px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      flex-wrap: wrap;
-    }
-
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      text-decoration: none;
-      color: var(--text);
-      font-weight: 700;
-      letter-spacing: 0.4px;
-    }
-
-    .brand img {
-  width: 44px;
-  height: 44px;
-  object-fit: contain;
-  background: #fff;
-  border-radius: 50%;
-  padding: 3px;
-  border: 2px solid var(--accent);
-  flex-shrink: 0;
-}dding: 3px;
-    }
-
+    header { position: relative; z-index: 10; max-width: 1120px; margin: 0 auto; padding: 18px 20px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+    .brand { display: flex; align-items: center; gap: 12px; text-decoration: none; color: var(--text); font-weight: 700; }
+    .brand img { width: 40px; height: 40px; object-fit: contain; background: #fff; border-radius: 50%; padding: 3px; border: 2px solid var(--accent); }
     .top-actions { display: flex; gap: 10px; align-items: center; }
-
-    .glass-pill {
-      text-decoration: none;
-      color: var(--text);
-      background: var(--glass-strong);
-      border: 1px solid var(--border);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      padding: 9px 16px;
-      border-radius: 999px;
-      font-size: 0.9rem;
-      font-weight: 600;
-      cursor: pointer;
-      transition: 0.2s ease;
-    }
-
-    .glass-pill:hover {
-      background: var(--glass-hover);
-      border-color: rgba(245, 166, 35, 0.6);
-      transform: translateY(-1px);
-    }
-
-    .center-wrap {
-      position: relative;
-      z-index: 5;
-      min-height: calc(100vh - 86px);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 28px 20px 64px;
-    }
-
-    /* Glass Card */
-    .glass-card {
-      width: 100%;
-      max-width: 430px;
-      background: var(--glass);
-      border: 1px solid var(--border);
-      backdrop-filter: blur(22px);
-      -webkit-backdrop-filter: blur(22px);
-      border-radius: 24px;
-      padding: 34px 30px;
-      box-shadow:
-        0 24px 60px rgba(0, 0, 0, 0.55),
-        inset 0 1px 0 rgba(255, 255, 255, 0.22);
-    }
-
-    .card-logo {
-  display: block;
-  width: 96px;
-  height: 96px;
-  object-fit: contain;
-  background: #fff;
-  border-radius: 50%;
-  padding: 10px;
-  margin: 0 auto 18px;
-  border: 3px solid var(--accent);
-  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.35), 0 0 0 5px rgba(245, 166, 35, 0.14);
-}
-
-    .login-title {
-      text-align: center;
-      font-size: 1.55rem;
-      font-weight: 700;
-      margin-bottom: 6px;
-    }
-
-    .login-sub {
-      text-align: center;
-      color: var(--muted);
-      font-size: 0.92rem;
-      margin-bottom: 22px;
-    }
-
-    .code-input {
-      width: 100%;
-      padding: 15px 16px;
-      border-radius: 14px;
-      border: 1px solid rgba(255, 255, 255, 0.2);
-      background: rgba(11, 14, 23, 0.68);
-      color: #fff;
-      font-size: 1.15rem;
-      text-align: center;
-      letter-spacing: 6px;
-      outline: none;
-      transition: border-color 0.2s ease, box-shadow 0.2s ease;
-    }
-
-    .code-input:focus {
-      border-color: var(--accent);
-      box-shadow: 0 0 0 3px rgba(245, 166, 35, 0.22);
-    }
-
-    .error-msg {
-      color: #fda4af;
-      font-size: 0.88rem;
-      text-align: center;
-      min-height: 22px;
-      margin-top: 10px;
-    }
-
-    .btn-enter {
-      width: 100%;
-      margin-top: 8px;
-      padding: 13px 18px;
-      border-radius: 14px;
-      border: 1px solid rgba(255, 230, 175, 0.5);
-      background: linear-gradient(135deg, #f5a623, #d97706);
-      color: #111;
-      font-size: 1rem;
-      font-weight: 700;
-      cursor: pointer;
-      transition: transform 0.2s ease, filter 0.2s ease;
-    }
-
-    .btn-enter:hover { transform: translateY(-1px); filter: brightness(1.06); }
-
-    /* Boss Hub */
-    .boss-hub {
-      width: 100%;
-      max-width: 520px;
-      text-align: center;
-    }
-
-    .boss-greeting-wrap {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      min-height: 1.25em;
-      transform: translateX(-48px);
-      opacity: 0;
-      transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.35s ease;
-    }
-
-    .boss-greeting-wrap.slide-in {
-      transform: translateX(0);
-      opacity: 1;
-    }
-
-    .boss-greeting {
-      font-size: clamp(2.1rem, 5vw, 3.2rem);
-      font-weight: 800;
-      letter-spacing: -0.5px;
-      margin-bottom: 8px;
-      background: linear-gradient(135deg, #ffffff 0%, #fde68a 55%, #f5a623 100%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      white-space: nowrap;
-    }
-
-    .type-cursor {
-      display: inline-block;
-      width: 3px;
-      height: 0.9em;
-      margin-left: 4px;
-      margin-bottom: 8px;
-      background: var(--accent);
-      border-radius: 2px;
-      animation: blink 0.8s steps(1) infinite;
-    }
-
-    .type-cursor.done {
-      opacity: 0;
-      animation: none;
-      transition: opacity 0.4s ease;
-    }
-
-    @keyframes blink {
-      0%, 49% { opacity: 1; }
-      50%, 100% { opacity: 0; }
-    }
-
-    .boss-sub {
-      color: var(--muted);
-      font-size: 0.98rem;
-      margin-bottom: 28px;
-    }
-
-    .glass-stack {
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-    }
-
-    .glass-action {
-      width: 100%;
-      padding: 17px 22px;
-      border-radius: 18px;
-      background: var(--glass);
-      border: 1px solid var(--border);
-      backdrop-filter: blur(20px);
-      -webkit-backdrop-filter: blur(20px);
-      color: var(--text);
-      font-size: 1.08rem;
-      font-weight: 700;
-      text-decoration: none;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      box-shadow:
-        0 14px 34px rgba(0, 0, 0, 0.35),
-        inset 0 1px 0 rgba(255, 255, 255, 0.2);
-      transition: transform 0.2s ease, background 0.2s ease, border-color 0.2s ease;
-    }
-
-    .glass-action:hover {
-      transform: translateY(-2px);
-      background: rgba(245, 166, 35, 0.16);
-      border-color: rgba(245, 166, 35, 0.65);
-    }
-
-    .glass-action span.tag {
-      font-size: 0.78rem;
-      font-weight: 600;
-      color: var(--accent);
-      background: rgba(245, 166, 35, 0.14);
-      border: 1px solid rgba(245, 166, 35, 0.35);
-      padding: 4px 10px;
-      border-radius: 999px;
-    }
-
-    .glass-action.danger:hover {
-      background: rgba(244, 63, 94, 0.18);
-      border-color: rgba(251, 113, 133, 0.6);
-    }
-
-    /* Tool Modal */
-    .modal-bg {
-      position: fixed;
-      inset: 0;
-      z-index: 40;
-      background: rgba(5, 7, 12, 0.78);
-      backdrop-filter: blur(8px);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
-    }
+    .glass-pill { text-decoration: none; color: var(--text); background: var(--glass-strong); border: 1px solid var(--border); backdrop-filter: blur(14px); padding: 9px 16px; border-radius: 999px; font-size: 0.9rem; font-weight: 600; cursor: pointer; }
+    .glass-pill:hover { background: var(--glass-hover); border-color: rgba(245, 166, 35, 0.6); }
+    .center-wrap { position: relative; z-index: 5; min-height: calc(100vh - 86px); display: flex; align-items: center; justify-content: center; padding: 28px 20px 64px; }
+    .glass-card { width: 100%; max-width: 430px; background: var(--glass); border: 1px solid var(--border); backdrop-filter: blur(22px); border-radius: 24px; padding: 34px 30px; box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.22); }
+    .card-logo { display: block; width: 150px; height: 48px; object-fit: contain; background: #fff; border-radius: 10px; padding: 6px 10px; margin: 0 auto 18px; }
+    .login-title { text-align: center; font-size: 1.55rem; font-weight: 700; margin-bottom: 6px; }
+    .login-sub { text-align: center; color: var(--muted); font-size: 0.92rem; margin-bottom: 22px; }
+    .code-input { width: 100%; padding: 15px 16px; border-radius: 14px; border: 1px solid rgba(255, 255, 255, 0.2); background: rgba(11, 14, 23, 0.68); color: #fff; font-size: 1.15rem; text-align: center; letter-spacing: 6px; outline: none; }
+    .code-input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(245, 166, 35, 0.22); }
+    .error-msg { color: #fda4af; font-size: 0.88rem; text-align: center; min-height: 22px; margin-top: 10px; }
+    .btn-enter { width: 100%; margin-top: 8px; padding: 13px 18px; border-radius: 14px; border: 1px solid rgba(255, 230, 175, 0.5); background: linear-gradient(135deg, #f5a623, #d97706); color: #111; font-size: 1rem; font-weight: 700; cursor: pointer; }
+    .boss-hub { width: 100%; max-width: 520px; text-align: center; }
+    .boss-greeting-wrap { display: inline-flex; align-items: center; justify-content: center; min-height: 1.25em; transform: translateX(-48px); opacity: 0; transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.35s ease; }
+    .boss-greeting-wrap.slide-in { transform: translateX(0); opacity: 1; }
+    .boss-greeting { font-size: clamp(2.1rem, 5vw, 3.2rem); font-weight: 800; letter-spacing: -0.5px; margin-bottom: 8px; background: linear-gradient(135deg, #ffffff 0%, #fde68a 55%, #f5a623 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; white-space: nowrap; }
+    .type-cursor { display: inline-block; width: 3px; height: 0.9em; margin-left: 4px; margin-bottom: 8px; background: var(--accent); border-radius: 2px; animation: blink 0.8s steps(1) infinite; }
+    .type-cursor.done { opacity: 0; animation: none; transition: opacity 0.4s ease; }
+    @keyframes blink { 0%, 49% { opacity: 1; } 50%, 100% { opacity: 0; } }
+    .boss-sub { color: var(--muted); font-size: 0.98rem; margin-bottom: 28px; }
+    .glass-stack { display: flex; flex-direction: column; gap: 14px; }
+    .glass-action { width: 100%; padding: 17px 22px; border-radius: 18px; background: var(--glass); border: 1px solid var(--border); backdrop-filter: blur(20px); color: var(--text); font-size: 1.08rem; font-weight: 700; text-decoration: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between; }
+    .glass-action:hover { transform: translateY(-2px); background: rgba(245, 166, 35, 0.16); border-color: rgba(245, 166, 35, 0.65); }
+    .glass-action span.tag { font-size: 0.78rem; font-weight: 600; color: var(--accent); background: rgba(245, 166, 35, 0.14); border: 1px solid rgba(245, 166, 35, 0.35); padding: 4px 10px; border-radius: 999px; }
+    .glass-action.danger:hover { background: rgba(244, 63, 94, 0.18); border-color: rgba(251, 113, 133, 0.6); }
+    .modal-bg { position: fixed; inset: 0; z-index: 40; background: rgba(5, 7, 12, 0.78); backdrop-filter: blur(8px); display: none; align-items: center; justify-content: center; padding: 20px; }
     .modal-bg.open { display: flex; }
-
-    .modal-box {
-      width: 100%;
-      max-width: 640px;
-      max-height: 90vh;
-      overflow-y: auto;
-      background: #141824;
-      border: 1px solid var(--border);
-      border-radius: 20px;
-      padding: 26px;
-    }
-
+    .modal-box { width: 100%; max-width: 640px; max-height: 90vh; overflow-y: auto; background: #141824; border: 1px solid var(--border); border-radius: 20px; padding: 26px; }
     .modal-box h2 { color: var(--accent); margin-bottom: 14px; }
     .modal-box label { display: block; color: var(--muted); font-size: 0.86rem; margin: 10px 0 4px; }
-    .modal-box input, .modal-box textarea {
-      width: 100%;
-      padding: 10px 12px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: #0d1018;
-      color: #fff;
-      font-size: 0.95rem;
-    }
+    .modal-box input, .modal-box textarea { width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border); background: #0d1018; color: #fff; font-size: 0.95rem; }
     .modal-row { display: flex; gap: 10px; margin-top: 16px; flex-wrap: wrap; }
-
-    .letter-paper {
-      background: #fff;
-      color: #111;
-      padding: 28px;
-      border-radius: 12px;
-      margin-top: 14px;
-      font-family: Georgia, serif;
-      line-height: 1.7;
-    }
-
-    .staff-info {
-      display: grid;
-      gap: 10px;
-      margin: 18px 0;
-      text-align: left;
-    }
-    .staff-row {
-      background: rgba(255, 255, 255, 0.06);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 12px 14px;
-      display: flex;
-      justify-content: space-between;
-    }
-
+    .letter-paper { background: #fff; color: #111; padding: 28px; border-radius: 12px; margin-top: 14px; font-family: Georgia, serif; line-height: 1.7; }
+    .staff-info { display: grid; gap: 10px; margin: 18px 0; text-align: left; }
+    .staff-row { background: rgba(255, 255, 255, 0.06); border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px; display: flex; justify-content: space-between; }
     .hidden { display: none !important; }
-
-    @media print {
-      body * { visibility: hidden !important; }
-      #letterPrintArea, #letterPrintArea * { visibility: visible !important; }
-      #letterPrintArea { position: fixed; inset: 0; margin: 0; border-radius: 0; }
-    }
+    @media print { body * { visibility: hidden !important; } #letterPrintArea, #letterPrintArea * { visibility: visible !important; } #letterPrintArea { position: fixed; inset: 0; margin: 0; border-radius: 0; } }
   </style>
 </head>
 <body>
   <div class="orb-bg"></div>
-
   <header>
-    <a class="brand" href="index.html">
-      <img src="logo.jpg" alt="CISS Engineering Logo" />
-      <span>CISS ENGINEERING</span>
-    </a>
+    <a class="brand" href="index.html"><img src="logo.jpg" alt="CISS Engineering Logo" /><span>CISS ENGINEERING</span></a>
     <div class="top-actions">
       <a class="glass-pill" href="index.html">Home</a>
       <button type="button" id="topLogoutBtn" class="glass-pill hidden" onclick="logout()">Logout</button>
@@ -396,53 +99,29 @@
   </header>
 
   <main class="center-wrap">
-    <!-- Single-Field Login Card -->
     <section id="loginView" class="glass-card">
       <img src="logo.jpg" alt="CISS Engineering" class="card-logo" />
       <h1 class="login-title">Team Login</h1>
       <p class="login-sub">Enter your login code to continue</p>
-      <input
-        type="password"
-        id="codeInput"
-        class="code-input"
-        maxlength="10"
-        placeholder="••••"
-        autocomplete="off"
-        autofocus
-      />
+      <input type="password" id="codeInput" class="code-input" maxlength="10" placeholder="••••" autocomplete="off" autofocus />
       <div id="errorMsg" class="error-msg"></div>
       <button type="button" class="btn-enter" onclick="login()">Enter</button>
     </section>
 
-    <!-- Boss Hub (Code 2005) -->
     <section id="bossView" class="boss-hub hidden">
       <div id="bossGreetingWrap" class="boss-greeting-wrap">
         <h1 id="bossGreeting" class="boss-greeting"></h1>
         <span id="typeCursor" class="type-cursor"></span>
       </div>
       <p class="boss-sub">CISS Engineering Management Controls</p>
-
       <div class="glass-stack">
-        <a class="glass-action" href="paysheet.html">
-          <span>Pay slip</span>
-          <span class="tag">Generator</span>
-        </a>
-        <button type="button" class="glass-action" onclick="openLetterModal()">
-          <span>Service Letter</span>
-          <span class="tag">Letter</span>
-        </button>
-        <button type="button" class="glass-action" onclick="openProjectModal()">
-          <span>Add New Project</span>
-          <span class="tag">+ Project</span>
-        </button>
-        <button type="button" class="glass-action danger" onclick="logout()">
-          <span>Logout</span>
-          <span class="tag">Exit</span>
-        </button>
+        <a class="glass-action" href="paysheet.html"><span>Pay slip</span><span class="tag">Generator</span></a>
+        <button type="button" class="glass-action" onclick="openLetterModal()"><span>Service Letter</span><span class="tag">Letter</span></button>
+        <button type="button" class="glass-action" onclick="openProjectModal()"><span>Add New Project</span><span class="tag">+ Project</span></button>
+        <button type="button" class="glass-action danger" onclick="logout()"><span>Logout</span><span class="tag">Exit</span></button>
       </div>
     </section>
 
-    <!-- Staff View (7 other codes) -->
     <section id="staffView" class="glass-card hidden" style="max-width:480px;text-align:center;">
       <img src="logo.jpg" alt="CISS Engineering" class="card-logo" />
       <h1 id="staffTitle" class="login-title">Welcome</h1>
@@ -452,41 +131,25 @@
         <div class="staff-row"><span>Role</span><strong>Staff Member</strong></div>
       </div>
       <div class="glass-stack">
-        <a class="glass-action" href="quote.html">
-          <span>Submit Site Inquiry</span>
-          <span class="tag">Form</span>
-        </a>
-        <button type="button" class="glass-action danger" onclick="logout()">
-          <span>Logout</span>
-          <span class="tag">Exit</span>
-        </button>
+        <a class="glass-action" href="quote.html"><span>Submit Site Inquiry</span><span class="tag">Form</span></a>
+        <button type="button" class="glass-action danger" onclick="logout()"><span>Logout</span><span class="tag">Exit</span></button>
       </div>
     </section>
   </main>
 
-  <!-- Service Letter Modal -->
   <div id="letterModal" class="modal-bg" onclick="if(event.target===this)closeModals()">
     <div class="modal-box">
       <h2>Service Letter Generator</h2>
-      <label>Employee Name</label>
-      <input type="text" id="slName" placeholder="e.g. K.K.C. Deshan" oninput="renderLetter()" />
-      <label>Designation</label>
-      <input type="text" id="slRole" placeholder="e.g. Site Supervisor" oninput="renderLetter()" />
-      <label>Joined Date</label>
-      <input type="date" id="slDate" oninput="renderLetter()" />
-
+      <label>Employee Name</label><input type="text" id="slName" placeholder="e.g. K.K.C. Deshan" oninput="renderLetter()" />
+      <label>Designation</label><input type="text" id="slRole" placeholder="e.g. Site Supervisor" oninput="renderLetter()" />
+      <label>Joined Date</label><input type="date" id="slDate" oninput="renderLetter()" />
       <div id="letterPrintArea" class="letter-paper">
         <p><strong>CISS ENGINEERING</strong><br />Monaragala &amp; Wellawaya, Sri Lanka</p>
         <hr style="margin:12px 0" />
         <h3 style="text-align:center;margin-bottom:14px;">TO WHOM IT MAY CONCERN</h3>
-        <p id="letterBody">
-          This is to certify that <strong>[Employee Name]</strong> has served with CISS Engineering
-          as <strong>[Designation]</strong> since <strong>[Joined Date]</strong>. During this period,
-          their conduct and work performance have been satisfactory.
-        </p>
+        <p id="letterBody"></p>
         <p style="margin-top:26px;"><strong>Mr. Gayan</strong><br />Managing Director, CISS Engineering</p>
       </div>
-
       <div class="modal-row">
         <button type="button" class="btn-enter" style="flex:1" onclick="window.print()">Print / Save PDF</button>
         <button type="button" class="glass-pill" onclick="closeModals()">Close</button>
@@ -494,16 +157,12 @@
     </div>
   </div>
 
-  <!-- Add New Project Modal -->
   <div id="projectModal" class="modal-bg" onclick="if(event.target===this)closeModals()">
     <div class="modal-box">
       <h2>Add New Project</h2>
-      <label>Project Title</label>
-      <input type="text" id="projTitle" placeholder="e.g. Commercial Building Extension" />
-      <label>Location</label>
-      <input type="text" id="projLoc" placeholder="e.g. Monaragala" />
-      <label>Notes</label>
-      <textarea id="projDesc" rows="3" placeholder="Scope, status, or client details"></textarea>
+      <label>Project Title</label><input type="text" id="projTitle" placeholder="e.g. Canal Lining — Wellawaya" />
+      <label>Location</label><input type="text" id="projLoc" placeholder="e.g. Monaragala" />
+      <label>Notes</label><textarea id="projDesc" rows="3" placeholder="Scope, status, or client details"></textarea>
       <div class="modal-row">
         <button type="button" class="btn-enter" style="flex:1" onclick="saveProject()">Save Project</button>
         <button type="button" class="glass-pill" onclick="closeModals()">Close</button>
@@ -523,7 +182,6 @@
       '1006': { name: 'Staff 6', id: 'CISS_ST_006', role: 'staff' },
       '1007': { name: 'Staff 7', id: 'CISS_ST_007', role: 'staff' }
     };
-
     const SESSION_KEY = 'ciss_portal_auth';
     const PROJECTS_KEY = 'ciss_projects_v1';
     const $ = id => document.getElementById(id);
@@ -531,127 +189,76 @@
 
     function playBossGreeting(text = 'Hello Mr Gayan') {
       clearTimeout(typingTimer);
-      const wrap = $('bossGreetingWrap');
-      const el = $('bossGreeting');
-      const cursor = $('typeCursor');
-
-      wrap.classList.remove('slide-in');
-      cursor.classList.remove('done');
-      el.textContent = '';
-
-      requestAnimationFrame(() => {
-        requestAnimationFrame(() => {
-          wrap.classList.add('slide-in');
-          let i = 0;
-          function step() {
-            el.textContent = text.slice(0, i + 1);
-            i++;
-            if (i < text.length) {
-              typingTimer = setTimeout(step, 70);
-            } else {
-              typingTimer = setTimeout(() => cursor.classList.add('done'), 900);
-            }
-          }
-          typingTimer = setTimeout(step, 140);
-        });
-      });
+      const wrap = $('bossGreetingWrap'), el = $('bossGreeting'), cursor = $('typeCursor');
+      wrap.classList.remove('slide-in'); cursor.classList.remove('done'); el.textContent = '';
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        wrap.classList.add('slide-in');
+        let i = 0;
+        function step() {
+          el.textContent = text.slice(0, i + 1); i++;
+          if (i < text.length) typingTimer = setTimeout(step, 70);
+          else typingTimer = setTimeout(() => cursor.classList.add('done'), 900);
+        }
+        typingTimer = setTimeout(step, 140);
+      }));
     }
 
     function login() {
       const code = $('codeInput').value.trim();
       const user = USERS[code];
-      if (!user) {
-        $('errorMsg').textContent = 'Invalid login code.';
-        return;
-      }
+      if (!user) { $('errorMsg').textContent = 'Invalid login code.'; return; }
       $('errorMsg').textContent = '';
       sessionStorage.setItem(SESSION_KEY, code);
       render(user.role === 'boss');
     }
 
     function logout() {
-      clearTimeout(typingTimer);
-      sessionStorage.removeItem(SESSION_KEY);
-      $('codeInput').value = '';
-      $('bossGreeting').textContent = '';
-      $('bossGreetingWrap').classList.remove('slide-in');
-      render(false);
+      clearTimeout(typingTimer); sessionStorage.removeItem(SESSION_KEY);
+      $('codeInput').value = ''; $('bossGreeting').textContent = '';
+      $('bossGreetingWrap').classList.remove('slide-in'); render(false);
     }
 
     function render(animateBoss = false) {
       const code = sessionStorage.getItem(SESSION_KEY);
       const user = code && USERS[code];
-
       $('loginView').classList.toggle('hidden', !!user);
       $('bossView').classList.toggle('hidden', !(user && user.role === 'boss'));
       $('staffView').classList.toggle('hidden', !(user && user.role === 'staff'));
       $('topLogoutBtn').classList.toggle('hidden', !user);
-
       if (user && user.role === 'boss') {
-        if (animateBoss) {
-          playBossGreeting(`Hello ${user.name}`);
-        } else {
-          $('bossGreeting').textContent = `Hello ${user.name}`;
-          $('bossGreetingWrap').classList.add('slide-in');
-          $('typeCursor').classList.add('done');
-        }
+        if (animateBoss) playBossGreeting(`Hello ${user.name}`);
+        else { $('bossGreeting').textContent = `Hello ${user.name}`; $('bossGreetingWrap').classList.add('slide-in'); $('typeCursor').classList.add('done'); }
       } else if (user && user.role === 'staff') {
-        $('staffTitle').textContent = `Hello ${user.name}`;
-        $('staffId').textContent = user.id;
+        $('staffTitle').textContent = `Hello ${user.name}`; $('staffId').textContent = user.id;
       }
       if (!user) setTimeout(() => $('codeInput').focus(), 40);
     }
 
-    $('codeInput').addEventListener('keydown', e => {
-      if (e.key === 'Enter') login();
-    });
-
-    function closeModals() {
-      $('letterModal').classList.remove('open');
-      $('projectModal').classList.remove('open');
-    }
-
-    function openLetterModal() {
-      renderLetter();
-      $('letterModal').classList.add('open');
-    }
-
+    $('codeInput').addEventListener('keydown', e => { if (e.key === 'Enter') login(); });
+    function closeModals() { $('letterModal').classList.remove('open'); $('projectModal').classList.remove('open'); }
+    function openLetterModal() { renderLetter(); $('letterModal').classList.add('open'); }
     function renderLetter() {
       const name = $('slName').value.trim() || '[Employee Name]';
       const role = $('slRole').value.trim() || '[Designation]';
       const date = $('slDate').value || '[Joined Date]';
-      $('letterBody').innerHTML =
-        `This is to certify that <strong>${name}</strong> has served with CISS Engineering ` +
-        `as <strong>${role}</strong> since <strong>${date}</strong>. During this period, ` +
-        `their conduct and work performance have been satisfactory.`;
+      $('letterBody').innerHTML = `This is to certify that <strong>${name}</strong> has served with CISS Engineering as <strong>${role}</strong> since <strong>${date}</strong>. During this period, their conduct and work performance have been satisfactory.`;
     }
-
-    function openProjectModal() {
-      renderProjects();
-      $('projectModal').classList.add('open');
-    }
-
+    function openProjectModal() { renderProjects(); $('projectModal').classList.add('open'); }
     function saveProject() {
-      const title = $('projTitle').value.trim();
-      const loc = $('projLoc').value.trim();
-      const desc = $('projDesc').value.trim();
+      const title = $('projTitle').value.trim(), loc = $('projLoc').value.trim(), desc = $('projDesc').value.trim();
       if (!title) return alert('Enter a project title.');
       const list = JSON.parse(localStorage.getItem(PROJECTS_KEY) || '[]');
       list.unshift({ title, loc, desc, date: new Date().toLocaleDateString('en-GB') });
       localStorage.setItem(PROJECTS_KEY, JSON.stringify(list));
-      $('projTitle').value = '';
-      $('projLoc').value = '';
-      $('projDesc').value = '';
+      $('projTitle').value = ''; $('projLoc').value = ''; $('projDesc').value = '';
       renderProjects();
     }
-
     function renderProjects() {
       const list = JSON.parse(localStorage.getItem(PROJECTS_KEY) || '[]');
       $('projectList').innerHTML = list.length
         ? list.map(p => `<div class="staff-row"><span><strong>${p.title}</strong><br><small style="color:#cbd5e1">${p.loc || ''} ${p.desc ? '— ' + p.desc : ''}</small></span><small>${p.date}</small></div>`).join('')
         : '<small style="color:#cbd5e1">No saved projects yet.</small>';
     }
-
     render(false);
   </script>
 </body>
