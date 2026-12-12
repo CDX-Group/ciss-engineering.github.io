@@ -186,6 +186,122 @@
 
     .card p { color: var(--muted); font-size: 0.95rem; }
 
+    .project-feature {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 28px;
+    }
+
+    .project-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .project-header h3 {
+      color: var(--accent);
+      font-size: 1.35rem;
+    }
+
+    .project-tag {
+      font-size: 0.82rem;
+      padding: 4px 10px;
+      border-radius: 6px;
+      background: rgba(245, 166, 35, 0.14);
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .project-desc {
+      color: var(--muted);
+      margin-bottom: 24px;
+      max-width: 780px;
+    }
+
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 16px;
+    }
+
+    .gallery-item {
+      position: relative;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: var(--card);
+      cursor: pointer;
+      aspect-ratio: 4 / 3;
+    }
+
+    .gallery-item img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.3s ease;
+    }
+
+    .gallery-item:hover img {
+      transform: scale(1.05);
+    }
+
+    .gallery-caption {
+      position: absolute;
+      inset: auto 0 0 0;
+      padding: 10px 12px;
+      background: linear-gradient(transparent, rgba(0, 0, 0, 0.85));
+      font-size: 0.85rem;
+      color: #fff;
+    }
+
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.9);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 100;
+    }
+
+    .lightbox.open { display: flex; }
+
+    .lightbox-content {
+      max-width: 920px;
+      width: 100%;
+      text-align: center;
+    }
+
+    .lightbox-content img {
+      max-width: 100%;
+      max-height: 78vh;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+    }
+
+    .lightbox-caption {
+      margin-top: 12px;
+      color: var(--text);
+      font-size: 0.95rem;
+    }
+
+    .lightbox-close {
+      position: fixed;
+      top: 18px;
+      right: 24px;
+      font-size: 2rem;
+      color: #fff;
+      background: none;
+      border: none;
+      cursor: pointer;
+    }
+
     .contact-box {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -195,6 +311,14 @@
       grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
       gap: 20px;
     }
+
+    .contact-box h3 {
+      color: var(--accent);
+      margin-bottom: 6px;
+      font-size: 1.05rem;
+    }
+
+    .contact-box p { color: var(--muted); }
 
     footer {
       border-top: 1px solid var(--border);
@@ -266,14 +390,44 @@
     </section>
 
     <section id="projects">
-      <h2 class="section-title">Featured Project</h2>
-      <p class="section-sub">Recent work highlighted on our official page.</p>
-      <div class="grid">
-        <div class="card">
+      <h2 class="section-title">Featured Project &amp; Gallery</h2>
+      <p class="section-sub">Click any photo to view full size.</p>
+
+      <div class="project-feature">
+        <div class="project-header">
           <h3>Divisional Engineer's (Buildings) Office — Wellawaya</h3>
-          <p>
-            Construction of the main office building along with interior reception and finishing works.
-          </p>
+          <span class="project-tag">Completed Project</span>
+        </div>
+        <p class="project-desc">
+          Construction of the Main Office Building including structural works, exterior elevation,
+          reception counter, ceiling &amp; lighting installation, and complete interior finishing.
+        </p>
+
+        <div class="gallery-grid">
+          <div class="gallery-item" onclick="openLightbox('project1.jpg', 'Main Office Building Exterior — Wellawaya')">
+            <img src="project1.jpg" alt="Main Office Building Exterior" loading="lazy" />
+            <div class="gallery-caption">Main Office Building Exterior</div>
+          </div>
+
+          <div class="gallery-item" onclick="openLightbox('project2.jpg', 'Reception & Feature Wall — Wellawaya')">
+            <img src="project2.jpg" alt="Reception Area" loading="lazy" />
+            <div class="gallery-caption">Reception &amp; Feature Wall</div>
+          </div>
+
+          <div class="gallery-item" onclick="openLightbox('project3.jpg', 'Interior Hall & Ceiling Lighting')">
+            <img src="project3.jpg" alt="Interior Hall" loading="lazy" />
+            <div class="gallery-caption">Interior Hall &amp; Lighting</div>
+          </div>
+
+          <div class="gallery-item" onclick="openLightbox('project4.jpg', 'Front Elevation & Entrance')">
+            <img src="project4.jpg" alt="Front Elevation" loading="lazy" />
+            <div class="gallery-caption">Front Elevation &amp; Entrance</div>
+          </div>
+
+          <div class="gallery-item" onclick="openLightbox('project5.jpg', 'Additional View — Wellawaya')">
+            <img src="project5.jpg" alt="Additional View" loading="lazy" />
+            <div class="gallery-caption">Additional View</div>
+          </div>
         </div>
       </div>
     </section>
@@ -298,8 +452,37 @@
     </section>
   </main>
 
+  <div class="lightbox" id="lightbox" onclick="closeLightbox(event)">
+    <button class="lightbox-close" aria-label="Close" onclick="closeLightbox(event)">&times;</button>
+    <div class="lightbox-content">
+      <img id="lightbox-img" src="" alt="" />
+      <div class="lightbox-caption" id="lightbox-caption"></div>
+    </div>
+  </div>
+
   <footer>
     © 2026 CISS Engineering. All rights reserved.
   </footer>
+
+  <script>
+    function openLightbox(src, caption) {
+      const box = document.getElementById('lightbox');
+      document.getElementById('lightbox-img').src = src;
+      document.getElementById('lightbox-caption').textContent = caption;
+      box.classList.add('open');
+    }
+
+    function closeLightbox(e) {
+      if (e.target.id === 'lightbox' || e.target.classList.contains('lightbox-close')) {
+        document.getElementById('lightbox').classList.remove('open');
+      }
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        document.getElementById('lightbox').classList.remove('open');
+      }
+    });
+  </script>
 </body>
 </html>
