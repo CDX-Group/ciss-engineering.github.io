@@ -1,0 +1,762 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Employee Paysheet Generator | CISS Engineering</title>
+  <style>
+    :root {
+      --bg: #0f1115;
+      --surface: #171a21;
+      --card: #1e222b;
+      --text: #f4f5f7;
+      --muted: #b6bcc8;
+      --accent: #f5a623;
+      --accent-dark: #cf8510;
+      --slip-amber: #d97706;
+      --border: rgba(255, 255, 255, 0.12);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    header {
+      background: rgba(15, 17, 21, 0.95);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav {
+      max-width: 1360px;
+      margin: 0 auto;
+      padding: 14px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-weight: 700;
+      color: var(--text);
+      text-decoration: none;
+    }
+
+    .brand img {
+      width: 40px;
+      height: 40px;
+      object-fit: contain;
+      border-radius: 8px;
+      background: #fff;
+      padding: 2px;
+    }
+
+    .back-link {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 0.95rem;
+    }
+
+    .back-link:hover { color: var(--accent); }
+
+    .container {
+      max-width: 1360px;
+      margin: 24px auto;
+      padding: 0 20px 48px;
+    }
+
+    .workspace {
+      display: grid;
+      grid-template-columns: 370px 1fr;
+      gap: 24px;
+      align-items: start;
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 22px;
+      border-radius: 14px;
+    }
+
+    .panel h2 {
+      color: var(--accent);
+      font-size: 1.25rem;
+      margin-bottom: 4px;
+    }
+
+    .panel h3 {
+      color: var(--accent);
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 6px;
+      margin: 20px 0 10px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin: 10px 0 4px;
+    }
+
+    input[type="text"],
+    input[type="number"],
+    input[type="date"] {
+      width: 100%;
+      padding: 9px 11px;
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      font-size: 0.92rem;
+    }
+
+    input:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .check-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 8px;
+      color: var(--text);
+      font-size: 0.88rem;
+      cursor: pointer;
+    }
+
+    .signature-canvas {
+      background: #fff;
+      width: 100%;
+      height: 90px;
+      border-radius: 7px;
+      margin-top: 8px;
+      touch-action: none;
+      cursor: crosshair;
+      display: block;
+    }
+
+    button {
+      width: 100%;
+      padding: 11px;
+      margin-top: 10px;
+      border: none;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.92rem;
+      cursor: pointer;
+      transition: opacity 0.2s;
+    }
+
+    button:hover { opacity: 0.92; }
+    .btn-primary { background: var(--accent); color: #111; }
+    .btn-secondary { background: #2d333f; color: #fff; }
+    .btn-danger { background: #7f2d2d; color: #fff; }
+
+    /* Live Preview Wrapper */
+    .preview-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .preview-header h2 {
+      font-size: 1.1rem;
+      color: var(--muted);
+    }
+
+    .preview-box {
+      background: #252932;
+      padding: 20px;
+      border-radius: 14px;
+      overflow-x: auto;
+    }
+
+    /* A4 Printable Paysheet */
+    .paper {
+      background: #ffffff;
+      color: #1f2937;
+      width: 100%;
+      max-width: 794px;
+      min-height: 980px;
+      margin: 0 auto;
+      padding: 42px 46px;
+      font-family: Arial, Helvetica, sans-serif;
+      font-size: 12px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+    }
+
+    .slip-logo {
+      display: block;
+      width: 240px;
+      height: 68px;
+      object-fit: contain;
+      margin: 0 auto 14px;
+    }
+
+    .slip-bar {
+      height: 18px;
+      background: var(--slip-amber);
+      margin-bottom: 22px;
+    }
+
+    .slip-title {
+      text-align: center;
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      color: #111;
+      margin-bottom: 24px;
+    }
+
+    .meta-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px 28px;
+      margin-bottom: 26px;
+    }
+
+    .meta-row {
+      display: grid;
+      grid-template-columns: 44% 56%;
+      align-items: end;
+      gap: 6px;
+    }
+
+    .meta-row b {
+      color: #111;
+      font-size: 11.5px;
+    }
+
+    .meta-row span {
+      border-bottom: 1px solid #cbd5e1;
+      min-height: 19px;
+      padding-bottom: 2px;
+      color: #334155;
+      font-size: 11.5px;
+    }
+
+    .tables-wrap {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 11.5px;
+    }
+
+    th {
+      background: var(--slip-amber);
+      color: #ffffff;
+      padding: 9px 8px;
+      text-align: left;
+      font-weight: 700;
+    }
+
+    th:last-child { text-align: right; }
+
+    td {
+      border: 1px solid #e2e8f0;
+      padding: 8px;
+      height: 31px;
+      color: #1e293b;
+    }
+
+    td:last-child { text-align: right; }
+    tbody tr:nth-child(even) { background: #f8fafc; }
+
+    .totals-bar {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: #fef3c7;
+      font-weight: 700;
+      font-size: 11.5px;
+      border-top: 1px solid #cbd5e1;
+      border-bottom: 3px double #334155;
+      margin-top: 16px;
+    }
+
+    .totals-bar div {
+      padding: 9px 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .net-bar {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      margin-top: 26px;
+      font-weight: 700;
+      font-size: 12.5px;
+    }
+
+    .net-bar div:first-child {
+      padding: 10px 12px;
+      background: #111111;
+      color: #ffffff;
+    }
+
+    .net-bar div:last-child {
+      padding: 10px 12px;
+      background: #fef3c7;
+      color: #111111;
+      text-align: right;
+      border-top: 2px solid var(--slip-amber);
+      border-bottom: 1px solid #cbd5e1;
+    }
+
+    .words-line {
+      margin-top: 8px;
+      font-size: 11.5px;
+      font-style: italic;
+      color: #334155;
+    }
+
+    .signatures {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 60px;
+      text-align: center;
+      margin-top: 64px;
+    }
+
+    .sig-box {
+      height: 50px;
+      display: flex;
+      justify-content: center;
+      align-items: flex-end;
+    }
+
+    .sig-box img {
+      max-width: 160px;
+      max-height: 48px;
+      object-fit: contain;
+    }
+
+    .sig-line {
+      border-bottom: 1px dotted #64748b;
+      margin: 6px auto 8px;
+      width: 75%;
+    }
+
+    .signatures b {
+      font-size: 11.5px;
+      color: #111;
+    }
+
+    @media (max-width: 920px) {
+      .workspace { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 600px) {
+      .paper { min-width: 640px; padding: 28px; }
+      .preview-box { padding: 10px; }
+    }
+
+    @page {
+      size: A4 portrait;
+      margin: 10mm;
+    }
+
+    @media print {
+      body { background: #ffffff !important; }
+      header, .panel, .preview-header { display: none !important; }
+      .container, .workspace, .preview-box {
+        margin: 0 !important;
+        padding: 0 !important;
+        background: none !important;
+        display: block !important;
+      }
+      .paper {
+        box-shadow: none !important;
+        max-width: 100% !important;
+        min-height: auto !important;
+        padding: 4mm 6mm !important;
+      }
+      .slip-bar, th, .net-bar div, .totals-bar, tbody tr:nth-child(even) {
+        print-color-adjust: exact;
+        -webkit-print-color-adjust: exact;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <a class="brand" href="index.html">
+        <img src="logo.jpg" alt="CISS Engineering Logo" />
+        <span>CISS ENGINEERING</span>
+      </a>
+      <a class="back-link" href="index.html">← Back to Home</a>
+    </div>
+  </header>
+
+  <div class="container">
+    <div class="workspace">
+      <section class="panel">
+        <h2>Paysheet Generator</h2>
+
+        <h3>Employee Details</h3>
+        <label for="name">Employee Name</label>
+        <input type="text" id="name" placeholder="e.g. K.K.C. Deshan" />
+
+        <label for="id">Employee ID</label>
+        <input type="text" id="id" placeholder="e.g. CISS_EI_005" />
+
+        <div class="grid-2">
+          <div>
+            <label for="designation">Designation</label>
+            <input type="text" id="designation" placeholder="e.g. Site Supervisor" />
+          </div>
+          <div>
+            <label for="department">Department</label>
+            <input type="text" id="department" placeholder="e.g. Site" />
+          </div>
+        </div>
+
+        <h3>Pay Period</h3>
+        <div class="grid-2">
+          <div>
+            <label for="start">Start Date</label>
+            <input type="date" id="start" />
+          </div>
+          <div>
+            <label for="end">End Date</label>
+            <input type="date" id="end" />
+          </div>
+        </div>
+        <label for="month">Month</label>
+        <input type="text" id="month" placeholder="e.g. May" />
+
+        <h3>Earnings (LKR)</h3>
+        <div class="grid-2">
+          <div>
+            <label for="basic">Basic Salary</label>
+            <input type="number" id="basic" value="0" min="0" step="0.01" />
+          </div>
+          <div>
+            <label for="fixed">Fixed Allowance</label>
+            <input type="number" id="fixed" value="0" min="0" step="0.01" />
+          </div>
+        </div>
+        <div class="grid-2">
+          <div>
+            <label for="travel">Site / Travel Allowance</label>
+            <input type="number" id="travel" value="0" min="0" step="0.01" />
+          </div>
+          <div>
+            <label for="bonus">Performance Bonus</label>
+            <input type="number" id="bonus" value="0" min="0" step="0.01" />
+          </div>
+        </div>
+
+        <h3>Deductions (LKR)</h3>
+        <label for="advance">Salary Advance / Loan</label>
+        <input type="number" id="advance" value="0" min="0" step="0.01" />
+
+        <div class="grid-2">
+          <div>
+            <label for="safety">Safety Equip. Recovery</label>
+            <input type="number" id="safety" value="0" min="0" step="0.01" />
+          </div>
+          <div>
+            <label for="lop">Absences / LOP</label>
+            <input type="number" id="lop" value="0" min="0" step="0.01" />
+          </div>
+        </div>
+
+        <h3>Authorization</h3>
+        <label for="signatory">Authorized Signatory Label</label>
+        <input type="text" id="signatory" value="Authorized Signatory" />
+
+        <label class="check-row">
+          <input type="checkbox" id="useImage" /> Use uploaded signature.png
+        </label>
+        <label class="check-row">
+          <input type="checkbox" id="useDraw" checked /> Draw Authorized Signature below
+        </label>
+        <canvas id="canvas" class="signature-canvas"></canvas>
+        <button type="button" class="btn-secondary" onclick="clearSign()">Clear Signature</button>
+
+        <button type="button" class="btn-primary" onclick="window.print()">Print / Save as PDF</button>
+        <button type="button" class="btn-secondary" onclick="copySummary()">Copy WhatsApp Summary</button>
+        <button type="button" class="btn-danger" onclick="resetForm()">Reset Form</button>
+      </section>
+
+      <section>
+        <div class="preview-header">
+          <h2>Live A4 Paysheet Preview</h2>
+        </div>
+        <div class="preview-box">
+          <div class="paper" id="paper">
+            <img src="logo.jpg" class="slip-logo" alt="CISS Engineering" />
+            <div class="slip-bar"></div>
+            <div class="slip-title">EMPLOYEE PAYSHEET</div>
+
+            <div class="meta-grid">
+              <div class="meta-row"><b>Employee Name:</b><span id="pname"></span></div>
+              <div class="meta-row"><b>Employee ID:</b><span id="pid"></span></div>
+              <div class="meta-row"><b>Designation:</b><span id="pdesignation"></span></div>
+              <div class="meta-row"><b>Department:</b><span id="pdepartment"></span></div>
+              <div class="meta-row"><b>Pay Period:</b><span id="pperiod"></span></div>
+              <div class="meta-row"><b>Month:</b><span id="pmonth"></span></div>
+            </div>
+
+            <div class="tables-wrap">
+              <table>
+                <thead>
+                  <tr><th>Earnings (Inclusions)</th><th>Amount</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td>Basic Salary</td><td id="pbasic"></td></tr>
+                  <tr><td>Fixed Allowance</td><td id="pfixed"></td></tr>
+                  <tr><td>Site / Travel Allowance</td><td id="ptravel"></td></tr>
+                  <tr><td>Performance Bonus</td><td id="pbonus"></td></tr>
+                  <tr><td></td><td></td></tr>
+                </tbody>
+              </table>
+
+              <table>
+                <thead>
+                  <tr><th>Deductions</th><th>Amount</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td>Salary Advance / Loan</td><td id="padvance"></td></tr>
+                  <tr><td>Safety Equipment Recovery</td><td id="psafety"></td></tr>
+                  <tr><td>Unexcused Absences / LOP</td><td id="plop"></td></tr>
+                  <tr><td></td><td></td></tr>
+                  <tr><td></td><td></td></tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="totals-bar">
+              <div><span>Total Gross Earnings (A)</span><span id="pgross">0.00</span></div>
+              <div><span>Total Deductions (B)</span><span id="pdeductions">0.00</span></div>
+            </div>
+
+            <div class="net-bar">
+              <div>NET SALARY PAYABLE (A - B):</div>
+              <div id="pnet">0.00</div>
+            </div>
+            <div class="words-line">Amount in Words: <u id="pwords">Zero Rupees Only</u></div>
+
+            <div class="signatures">
+              <div>
+                <div class="sig-box">
+                  <img id="psign" src="signature.png" style="display:none" alt="Authorized Signature" />
+                  <img id="pdraw" style="display:none" alt="Drawn Signature" />
+                </div>
+                <div class="sig-line"></div>
+                <b id="psignatory">Authorized Signatory</b><br />
+                <b>CISS Engineering</b>
+              </div>
+              <div>
+                <div class="sig-box"></div>
+                <div class="sig-line"></div>
+                <b>Employee</b><br />
+                <b>Signature</b>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    const ids = ['name', 'id', 'designation', 'department', 'start', 'end', 'month', 'basic', 'fixed', 'travel', 'bonus', 'advance', 'safety', 'lop', 'signatory'];
+    const $ = id => document.getElementById(id);
+    const val = id => $(id).value.trim();
+    const num = id => Math.max(0, Number($(id).value) || 0);
+    const fmt = n => n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+    const ones = ['', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten', 'Eleven', 'Twelve', 'Thirteen', 'Fourteen', 'Fifteen', 'Sixteen', 'Seventeen', 'Eighteen', 'Nineteen'];
+    const tens = ['', '', 'Twenty', 'Thirty', 'Forty', 'Fifty', 'Sixty', 'Seventy', 'Eighty', 'Ninety'];
+
+    function small(n) {
+      let s = '';
+      if (n >= 100) { s += ones[Math.floor(n / 100)] + ' Hundred'; n %= 100; if (n) s += ' '; }
+      if (n >= 20) { s += tens[Math.floor(n / 10)]; n %= 10; if (n) s += ' ' + ones[n]; }
+      else if (n) s += ones[n];
+      return s;
+    }
+
+    function words(n) {
+      n = Math.floor(Math.abs(n));
+      if (!n) return 'Zero';
+      let result = '';
+      for (const [v, label] of [[10000000, 'Crore'], [100000, 'Lakh'], [1000, 'Thousand'], [1, '']]) {
+        if (n >= v) {
+          const part = Math.floor(n / v);
+          n %= v;
+          result += small(part) + (label ? ' ' + label : '') + (n ? ' ' : '');
+        }
+      }
+      return result.trim();
+    }
+
+    function amountWords(n) {
+      const rupees = Math.floor(Math.abs(n) + 0.000001);
+      const cents = Math.round((Math.abs(n) - rupees) * 100);
+      return (n < 0 ? 'Minus ' : '') + words(rupees) + ' Rupees' + (cents ? ' and ' + words(cents) + ' Cents' : '') + ' Only';
+    }
+
+    function formatDate(s) {
+      if (!s) return '';
+      return s.replace(/-/g, '.');
+    }
+
+    function update() {
+      const earnings = ['basic', 'fixed', 'travel', 'bonus'];
+      const deductions = ['advance', 'safety', 'lop'];
+      const gross = earnings.reduce((s, id) => s + num(id), 0);
+      const ded = deductions.reduce((s, id) => s + num(id), 0);
+      const net = gross - ded;
+
+      const map = { name: 'pname', id: 'pid', designation: 'pdesignation', department: 'pdepartment', month: 'pmonth' };
+      for (const k in map) $(map[k]).textContent = val(k);
+
+      const sDate = formatDate(val('start'));
+      const eDate = formatDate(val('end'));
+      $('pperiod').textContent = (sDate || eDate) ? `${sDate} - ${eDate}` : '';
+
+      for (const id of earnings) {
+        const v = num(id);
+        $('p' + id).textContent = v > 0 ? fmt(v) : '';
+      }
+      for (const id of deductions) {
+        const v = num(id);
+        $('p' + id).textContent = v > 0 ? fmt(v) : '';
+      }
+
+      $('pgross').textContent = fmt(gross);
+      $('pdeductions').textContent = fmt(ded);
+      $('pnet').textContent = fmt(net);
+      $('pwords').textContent = amountWords(net);
+      $('psignatory').textContent = val('signatory') || 'Authorized Signatory';
+
+      const useImg = $('useImage').checked;
+      const useDrw = $('useDraw').checked;
+      $('psign').style.display = useImg ? 'block' : 'none';
+      $('pdraw').style.display = (!useImg && useDrw && ink) ? 'block' : 'none';
+    }
+
+    ids.forEach(id => $(id).addEventListener('input', update));
+    $('useImage').addEventListener('change', update);
+    $('useDraw').addEventListener('change', update);
+
+    // Signature Canvas
+    const canvas = $('canvas');
+    const ctx = canvas.getContext('2d');
+    let drawing = false;
+    let ink = false;
+
+    function initCanvas() {
+      const w = canvas.clientWidth || 320;
+      const h = canvas.clientHeight || 90;
+      canvas.width = w * devicePixelRatio;
+      canvas.height = h * devicePixelRatio;
+      ctx.scale(devicePixelRatio, devicePixelRatio);
+      ctx.strokeStyle = '#111111';
+      ctx.lineWidth = 2;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+    }
+    initCanvas();
+
+    canvas.addEventListener('pointerdown', e => {
+      drawing = true;
+      canvas.setPointerCapture(e.pointerId);
+      const r = canvas.getBoundingClientRect();
+      ctx.beginPath();
+      ctx.moveTo(e.clientX - r.left, e.clientY - r.top);
+    });
+
+    canvas.addEventListener('pointermove', e => {
+      if (!drawing) return;
+      const r = canvas.getBoundingClientRect();
+      ctx.lineTo(e.clientX - r.left, e.clientY - r.top);
+      ctx.stroke();
+      ink = true;
+      $('pdraw').src = canvas.toDataURL();
+      update();
+    });
+
+    canvas.addEventListener('pointerup', () => { drawing = false; });
+    canvas.addEventListener('pointercancel', () => { drawing = false; });
+
+    function clearSign() {
+      ctx.save();
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.restore();
+      ink = false;
+      $('pdraw').src = '';
+      update();
+    }
+
+    function resetForm() {
+      if (!confirm('Reset all paysheet fields?')) return;
+      ids.forEach(id => {
+        if (['basic', 'fixed', 'travel', 'bonus', 'advance', 'safety', 'lop'].includes(id)) $(id).value = 0;
+        else if (id === 'signatory') $(id).value = 'Authorized Signatory';
+        else $(id).value = '';
+      });
+      $('useImage').checked = false;
+      $('useDraw').checked = true;
+      clearSign();
+      update();
+    }
+
+    async function copySummary() {
+      const gross = ['basic', 'fixed', 'travel', 'bonus'].reduce((s, id) => s + num(id), 0);
+      const ded = ['advance', 'safety', 'lop'].reduce((s, id) => s + num(id), 0);
+      const net = gross - ded;
+      const text =
+        `*CISS ENGINEERING — EMPLOYEE PAYSHEET*\n` +
+        `Employee: ${val('name') || '-'}\n` +
+        `ID: ${val('id') || '-'}\n` +
+        `Designation: ${val('designation') || '-'}\n` +
+        `Month: ${val('month') || '-'}\n` +
+        `Gross Earnings: LKR ${fmt(gross)}\n` +
+        `Total Deductions: LKR ${fmt(ded)}\n` +
+        `*Net Salary Payable: LKR ${fmt(net)}*`;
+      try {
+        await navigator.clipboard.writeText(text);
+        alert('Paysheet summary copied!');
+      } catch (e) {
+        const t = document.createElement('textarea');
+        t.value = text;
+        document.body.appendChild(t);
+        t.select();
+        document.execCommand('copy');
+        t.remove();
+        alert('Paysheet summary copied!');
+      }
+    }
+
+    update();
+  </script>
+</body>
+</html>
