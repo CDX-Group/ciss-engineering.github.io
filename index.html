@@ -269,15 +269,8 @@
       padding: 60px 20px;
     }
 
-    .section-title {
-      font-size: 1.85rem;
-      margin-bottom: 10px;
-    }
-
-    .section-sub {
-      color: var(--muted);
-      margin-bottom: 30px;
-    }
+    .section-title { font-size: 1.85rem; margin-bottom: 10px; }
+    .section-sub { color: var(--muted); margin-bottom: 30px; }
 
     .grid {
       display: grid;
@@ -292,12 +285,7 @@
       padding: 24px;
     }
 
-    .card h3 {
-      color: var(--accent);
-      margin-bottom: 8px;
-      font-size: 1.15rem;
-    }
-
+    .card h3 { color: var(--accent); margin-bottom: 8px; font-size: 1.15rem; }
     .card p { color: var(--muted); font-size: 0.95rem; }
 
     .project-feature {
@@ -313,13 +301,10 @@
       justify-content: space-between;
       align-items: flex-start;
       gap: 12px;
-      margin-bottom: 16px;
+      margin-bottom: 14px;
     }
 
-    .project-header h3 {
-      color: var(--accent);
-      font-size: 1.35rem;
-    }
+    .project-header h3 { color: var(--accent); font-size: 1.35rem; }
 
     .project-tag {
       font-size: 0.82rem;
@@ -333,7 +318,7 @@
     .project-desc {
       color: var(--muted);
       margin-bottom: 24px;
-      max-width: 780px;
+      max-width: 820px;
     }
 
     .gallery-grid {
@@ -360,18 +345,19 @@
       transition: transform 0.3s ease;
     }
 
-    .gallery-item:hover img {
-      transform: scale(1.05);
-    }
+    .gallery-item:hover img { transform: scale(1.05); }
 
     .gallery-caption {
       position: absolute;
       inset: auto 0 0 0;
-      padding: 10px 12px;
-      background: linear-gradient(transparent, rgba(0, 0, 0, 0.85));
-      font-size: 0.85rem;
+      padding: 12px;
+      background: linear-gradient(transparent, rgba(0, 0, 0, 0.88));
+      font-size: 0.84rem;
       color: #fff;
     }
+
+    .gallery-caption strong { display: block; font-size: 0.9rem; margin-bottom: 2px; }
+    .gallery-caption span { color: #e2e8f0; font-size: 0.78rem; }
 
     .extra-projects {
       display: grid;
@@ -392,35 +378,12 @@
     }
 
     .lightbox.open { display: flex; }
-
-    .lightbox-content {
-      max-width: 920px;
-      width: 100%;
-      text-align: center;
-    }
-
-    .lightbox-content img {
-      max-width: 100%;
-      max-height: 78vh;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-    }
-
-    .lightbox-caption {
-      margin-top: 12px;
-      color: var(--text);
-      font-size: 0.95rem;
-    }
-
+    .lightbox-content { max-width: 920px; width: 100%; text-align: center; }
+    .lightbox-content img { max-width: 100%; max-height: 78vh; border-radius: 10px; border: 1px solid var(--border); }
+    .lightbox-caption { margin-top: 12px; color: var(--text); font-size: 0.95rem; }
     .lightbox-close {
-      position: fixed;
-      top: 18px;
-      right: 24px;
-      font-size: 2rem;
-      color: #fff;
-      background: none;
-      border: none;
-      cursor: pointer;
+      position: fixed; top: 18px; right: 24px; font-size: 2rem;
+      color: #fff; background: none; border: none; cursor: pointer;
     }
 
     .contact-box {
@@ -433,12 +396,7 @@
       gap: 20px;
     }
 
-    .contact-box h3 {
-      color: var(--accent);
-      margin-bottom: 6px;
-      font-size: 1.05rem;
-    }
-
+    .contact-box h3 { color: var(--accent); margin-bottom: 6px; font-size: 1.05rem; }
     .contact-box p { color: var(--muted); }
 
     footer {
@@ -470,7 +428,6 @@
       <nav class="nav-links">
         <a href="#services">Services</a>
         <a href="#projects">Projects</a>
-        <a href="portal.html">Paysheet</a>
         <a href="#contact">Contact</a>
         <a href="quote.html" class="nav-cta">Request Quote</a>
         <a href="portal.html" class="nav-login">Login</a>
@@ -481,11 +438,11 @@
   <main>
     <section class="hero">
       <div class="reveal" style="--delay: 80ms;">
-        <span class="badge">Concept to Creation • Monaragala &amp; Wellawaya</span>
+        <span class="badge">Concept to Creation &bull; Buildings, Roads, Canals &amp; Water Tanks</span>
         <h1>Reliable Construction &amp; Engineering Solutions</h1>
         <p>
-          CISS Engineering delivers commercial, institutional, and interior building works
-          from initial planning to final handover across Sri Lanka.
+          CISS Engineering delivers commercial and institutional buildings, access roads,
+          irrigation canals, and water storage tanks across Monaragala, Wellawaya, and Sri Lanka.
         </p>
         <div class="actions">
           <a class="btn" href="https://wa.me/94762626344" target="_blank" rel="noopener">WhatsApp Inquiry</a>
@@ -494,25 +451,29 @@
       </div>
       <div class="hero-card reveal" style="--delay: 220ms;">
         <img src="logo.jpg" alt="CISS Concept to Creation" />
-        <p><strong>CISS Engineering</strong><br />Construction Company</p>
+        <p><strong>CISS Engineering</strong><br />Civil &amp; Building Contractors</p>
       </div>
     </section>
 
     <section id="services">
-      <h2 class="section-title reveal">Our Services</h2>
-      <p class="section-sub reveal" style="--delay: 80ms;">Core engineering and building capabilities.</p>
+      <h2 class="section-title reveal">Our Services &amp; Infrastructure</h2>
+      <p class="section-sub reveal" style="--delay: 80ms;">Complete civil engineering, structural, and water infrastructure capabilities.</p>
       <div class="grid">
-        <div class="card reveal" style="--delay: 120ms;">
+        <div class="card reveal" style="--delay: 100ms;">
           <h3>Building Construction</h3>
-          <p>End-to-end construction for office complexes, institutional buildings, and commercial spaces.</p>
+          <p>Commercial complexes, institutional offices, interiors, ceilings, lighting, and turnkey finishes.</p>
         </div>
-        <div class="card reveal" style="--delay: 200ms;">
-          <h3>Interior &amp; Fit-Out Works</h3>
-          <p>Reception areas, lighting, partition systems, and turnkey interior finishes.</p>
+        <div class="card reveal" style="--delay: 160ms;">
+          <h3>Road &amp; Access Works</h3>
+          <p>Estate &amp; agricultural access roads, subgrade preparation, paving, drainage, and retaining works.</p>
+        </div>
+        <div class="card reveal" style="--delay: 220ms;">
+          <h3>Canal &amp; Irrigation Works</h3>
+          <p>Concrete lining, bund &amp; spill restoration, distribution channels, and water flow structures.</p>
         </div>
         <div class="card reveal" style="--delay: 280ms;">
-          <h3>Project Management</h3>
-          <p>Site supervision, material coordination, quality control, and timely delivery.</p>
+          <h3>Water Tanks &amp; Storage</h3>
+          <p>Elevated and ground-level water storage tanks, structural foundations, and supply line connections.</p>
         </div>
       </div>
     </section>
@@ -527,34 +488,50 @@
           <span class="project-tag">Completed Project</span>
         </div>
         <p class="project-desc">
-          Construction of the Main Office Building including structural works, exterior elevation,
-          reception counter, ceiling &amp; lighting installation, and complete interior finishing.
+          Turnkey construction and interior finishing of the Divisional Engineer's (Buildings) Office
+          in Wellawaya — covering the wood-paneled reception signage wall, front elevation, covered porch
+          &amp; paved approach, glass entrance lobby, and main staff workspace hall.
         </p>
 
         <div class="gallery-grid">
-          <div class="gallery-item" onclick="openLightbox('project1.jpg', 'Main Office Building Exterior — Wellawaya')">
-            <img src="project1.jpg" alt="Main Office Building Exterior" loading="lazy" />
-            <div class="gallery-caption">Main Office Building Exterior</div>
+          <div class="gallery-item" onclick="openLightbox('project1.jpg', 'Reception Signage Wall — Timber slat feature wall with Divisional Engineer (Buildings) Office Wellawaya branding')">
+            <img src="project1.jpg" alt="Reception Signage Wall" loading="lazy" />
+            <div class="gallery-caption">
+              <strong>Reception Signage Wall</strong>
+              <span>Timber slat feature wall &amp; office branding</span>
+            </div>
           </div>
 
-          <div class="gallery-item" onclick="openLightbox('project2.jpg', 'Reception & Feature Wall — Wellawaya')">
-            <img src="project2.jpg" alt="Reception Area" loading="lazy" />
-            <div class="gallery-caption">Reception &amp; Feature Wall</div>
+          <div class="gallery-item" onclick="openLightbox('project2.jpg', 'Main Office Building Front View — Single-storey elevation, perimeter fencing, and paved forecourt')">
+            <img src="project2.jpg" alt="Main Office Building Front View" loading="lazy" />
+            <div class="gallery-caption">
+              <strong>Main Office Front View</strong>
+              <span>Elevation, fencing &amp; paved forecourt</span>
+            </div>
           </div>
 
-          <div class="gallery-item" onclick="openLightbox('project3.jpg', 'Interior Hall & Ceiling Lighting')">
-            <img src="project3.jpg" alt="Interior Hall" loading="lazy" />
-            <div class="gallery-caption">Interior Hall &amp; Lighting</div>
+          <div class="gallery-item" onclick="openLightbox('project3.jpg', 'Covered Porch & Approach — Roofed vehicle drop-off, concrete walkway, and landscaping')">
+            <img src="project3.jpg" alt="Covered Porch and Approach" loading="lazy" />
+            <div class="gallery-caption">
+              <strong>Porch &amp; Approach</strong>
+              <span>Covered drop-off, walkway &amp; landscaping</span>
+            </div>
           </div>
 
-          <div class="gallery-item" onclick="openLightbox('project4.jpg', 'Front Elevation & Entrance')">
-            <img src="project4.jpg" alt="Front Elevation" loading="lazy" />
-            <div class="gallery-caption">Front Elevation &amp; Entrance</div>
+          <div class="gallery-item" onclick="openLightbox('project4.jpg', 'Glass Entrance & Lobby — Recessed ceiling lighting, glass doors, and indoor planters')">
+            <img src="project4.jpg" alt="Glass Entrance and Lobby" loading="lazy" />
+            <div class="gallery-caption">
+              <strong>Glass Entrance &amp; Lobby</strong>
+              <span>Cove lighting, glass doors &amp; planters</span>
+            </div>
           </div>
 
-          <div class="gallery-item" onclick="openLightbox('project5.jpg', 'Additional View — Wellawaya')">
-            <img src="project5.jpg" alt="Additional View" loading="lazy" />
-            <div class="gallery-caption">Additional View</div>
+          <div class="gallery-item" onclick="openLightbox('project5.jpg', 'Staff Workspace Hall — Desks, ceiling fans, tiled flooring, and lighting layout')">
+            <img src="project5.jpg" alt="Staff Workspace Hall" loading="lazy" />
+            <div class="gallery-caption">
+              <strong>Staff Workspace Hall</strong>
+              <span>Workstations, ceiling fans &amp; finishing</span>
+            </div>
           </div>
         </div>
       </div>
