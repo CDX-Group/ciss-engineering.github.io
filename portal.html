@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Staff & Boss Portal | CISS Engineering</title>
+  <style>
+    :root {
+      --bg: #0f1115;
+      --surface: #171a21;
+      --card: #1e222b;
+      --text: #f4f5f7;
+      --muted: #b6bcc8;
+      --accent: #f5a623;
+      --border: rgba(255, 255, 255, 0.12);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    header {
+      background: rgba(15, 17, 21, 0.96);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .nav {
+      max-width: 1160px;
+      margin: 0 auto;
+      padding: 14px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-weight: 700;
+      color: var(--text);
+      text-decoration: none;
+    }
+
+    .brand img {
+      width: 40px;
+      height: 40px;
+      object-fit: contain;
+      border-radius: 8px;
+      background: #fff;
+      padding: 2px;
+    }
+
+    .nav-actions { display: flex; align-items: center; gap: 10px; }
+
+    .btn {
+      padding: 10px 16px;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.92rem;
+      text-decoration: none;
+      border: 1px solid var(--border);
+      cursor: pointer;
+      display: inline-block;
+    }
+
+    .btn-primary { background: var(--accent); color: #111; border-color: var(--accent); }
+    .btn-secondary { background: var(--card); color: var(--text); }
+
+    .badge {
+      font-size: 0.82rem;
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: rgba(245, 166, 35, 0.16);
+      color: var(--accent);
+      border: 1px solid rgba(245, 166, 35, 0.35);
+    }
+
+    .container { max-width: 900px; margin: 48px auto; padding: 0 20px 56px; }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 32px;
+      text-align: center;
+    }
+
+    .card h1 { color: var(--accent); margin-bottom: 10px; font-size: 1.7rem; }
+    .card p { color: var(--muted); margin-bottom: 22px; }
+
+    .staff-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 14px;
+      margin-top: 20px;
+      text-align: left;
+    }
+
+    .info-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+    }
+
+    .info-box small { color: var(--muted); display: block; }
+    .info-box strong { color: var(--accent); font-size: 1.05rem; }
+
+    /* Login Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.78);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 50;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .login-card {
+      width: 100%;
+      max-width: 400px;
+      background: var(--surface);
+      border: 1px solid rgba(245, 166, 35, 0.35);
+      border-radius: 16px;
+      padding: 28px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+    }
+
+    .login-card h2 { color: var(--accent); font-size: 1.35rem; margin-bottom: 6px; }
+    .login-card p { color: var(--muted); font-size: 0.9rem; margin-bottom: 16px; }
+
+    .login-card input {
+      width: 100%;
+      padding: 12px 14px;
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 1.05rem;
+      letter-spacing: 3px;
+      margin-bottom: 10px;
+    }
+
+    .error-msg { color: #f87171; font-size: 0.86rem; min-height: 20px; margin-bottom: 8px; }
+    .modal-actions { display: grid; gap: 10px; }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <a class="brand" href="index.html">
+        <img src="logo.jpg" alt="CISS Engineering Logo" />
+        <span>CISS ENGINEERING</span>
+      </a>
+      <div class="nav-actions">
+        <span id="roleBadge" class="badge hidden"></span>
+        <button type="button" id="loginBtn" class="btn btn-primary" onclick="openLogin()">Login</button>
+        <button type="button" id="logoutBtn" class="btn btn-secondary hidden" onclick="logout()">Logout</button>
+        <a class="btn btn-secondary" href="index.html">Home</a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Login Modal -->
+  <div id="loginModal" class="modal-backdrop" onclick="if(event.target===this)closeLogin()">
+    <div class="login-card">
+      <h2>Portal Login</h2>
+      <p>Enter your assigned code to open your dashboard.</p>
+      <input type="password" id="codeInput" maxlength="10" placeholder="••••" autocomplete="off" />
+      <div id="loginError" class="error-msg"></div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-primary" onclick="submitLogin()">Enter</button>
+        <button type="button" class="btn btn-secondary" onclick="closeLogin()">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <main class="container">
+    <!-- Guest Gate -->
+    <section id="gateView" class="card">
+      <h1>CISS Engineering Portal</h1>
+      <p>Click <strong>Login</strong> above and enter your code. Boss access opens <strong>paysheet.html</strong>; staff codes open the Staff Dashboard.</p>
+      <button type="button" class="btn btn-primary" onclick="openLogin()">Login with Code</button>
+    </section>
+
+    <!-- Staff Dashboard (7 non-boss codes) -->
+    <section id="staffView" class="card hidden">
+      <h1 id="staffWelcome">Staff Dashboard</h1>
+      <p>You are signed in as Staff. Salary slip generation is restricted to Boss access.</p>
+      <div class="staff-grid">
+        <div class="info-box"><small>Name</small><strong id="staffName">-</strong></div>
+        <div class="info-box"><small>Employee ID</small><strong id="staffId">-</strong></div>
+        <div class="info-box"><small>Access Level</small><strong>Staff Portal</strong></div>
+      </div>
+      <div style="margin-top:24px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
+        <a class="btn btn-primary" href="quote.html">Submit Site / Inquiry</a>
+        <button type="button" class="btn btn-secondary" onclick="logout()">Logout</button>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    // 8 Team Codes (Edit names/IDs/codes as needed)
+    const STAFF_USERS = {
+      '2005': { name: 'Managing Director', id: 'CISS_MD_001', role: 'boss' },
+      '1001': { name: 'Staff Member 1', id: 'CISS_ST_001', role: 'staff' },
+      '1002': { name: 'Staff Member 2', id: 'CISS_ST_002', role: 'staff' },
+      '1003': { name: 'Staff Member 3', id: 'CISS_ST_003', role: 'staff' },
+      '1004': { name: 'Staff Member 4', id: 'CISS_ST_004', role: 'staff' },
+      '1005': { name: 'Staff Member 5', id: 'CISS_ST_005', role: 'staff' },
+      '1006': { name: 'Staff Member 6', id: 'CISS_ST_006', role: 'staff' },
+      '1007': { name: 'Staff Member 7', id: 'CISS_ST_007', role: 'staff' }
+    };
+
+    const SESSION_KEY = 'ciss_portal_auth';
+    const $ = id => document.getElementById(id);
+
+    function openLogin() {
+      $('loginError').textContent = '';
+      $('codeInput').value = '';
+      $('loginModal').classList.add('open');
+      setTimeout(() => $('codeInput').focus(), 40);
+    }
+
+    function closeLogin() {
+      $('loginModal').classList.remove('open');
+    }
+
+    function submitLogin() {
+      const code = $('codeInput').value.trim();
+      const user = STAFF_USERS[code];
+      if (!user) {
+        $('loginError').textContent = 'Invalid code. Please try again.';
+        return;
+      }
+      sessionStorage.setItem(SESSION_KEY, code);
+      if (user.role === 'boss') {
+        window.location.href = 'paysheet.html';
+        return;
+      }
+      closeLogin();
+      renderView();
+    }
+
+    function logout() {
+      sessionStorage.removeItem(SESSION_KEY);
+      renderView();
+    }
+
+    function renderView() {
+      const code = sessionStorage.getItem(SESSION_KEY);
+      const user = code && STAFF_USERS[code];
+
+      if (user && user.role === 'boss') {
+        window.location.href = 'paysheet.html';
+        return;
+      }
+
+      $('gateView').classList.toggle('hidden', !!user);
+      $('staffView').classList.toggle('hidden', !(user && user.role === 'staff'));
+      $('loginBtn').classList.toggle('hidden', !!user);
+      $('logoutBtn').classList.toggle('hidden', !user);
+      $('roleBadge').classList.toggle('hidden', !user);
+
+      if (user && user.role === 'staff') {
+        $('roleBadge').textContent = `STAFF: ${user.id}`;
+        $('staffWelcome').textContent = `Welcome, ${user.name}`;
+        $('staffName').textContent = user.name;
+        $('staffId').textContent = user.id;
+      }
+    }
+
+    $('codeInput').addEventListener('keydown', e => {
+      if (e.key === 'Enter') submitLogin();
+    });
+
+    renderView();
+  </script>
+</body>
+</html>
