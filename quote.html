@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Request a Quote | CISS Engineering</title>
+  <style>
+    :root {
+      --bg: #0f1115;
+      --surface: #171a21;
+      --card: #1e222b;
+      --text: #f4f5f7;
+      --muted: #b6bcc8;
+      --accent: #f5a623;
+      --accent-dark: #cf8510;
+      --border: rgba(255, 255, 255, 0.12);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+
+    a { color: inherit; text-decoration: none; }
+
+    header {
+      background: rgba(15, 17, 21, 0.92);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 14px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-weight: 700;
+    }
+
+    .brand img {
+      width: 40px;
+      height: 40px;
+      object-fit: contain;
+      border-radius: 8px;
+      background: #fff;
+      padding: 2px;
+    }
+
+    .back-link {
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .back-link:hover { color: var(--accent); }
+
+    main {
+      max-width: 760px;
+      margin: 0 auto;
+      padding: 48px 20px 64px;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: rgba(245, 166, 35, 0.14);
+      color: var(--accent);
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-bottom: 12px;
+    }
+
+    h1 {
+      font-size: clamp(1.8rem, 4vw, 2.5rem);
+      margin-bottom: 8px;
+    }
+
+    .sub {
+      color: var(--muted);
+      margin-bottom: 28px;
+    }
+
+    .form-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 28px;
+    }
+
+    .row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    .field {
+      margin-bottom: 18px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.9rem;
+      font-weight: 600;
+      margin-bottom: 6px;
+      color: var(--text);
+    }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      font-size: 0.95rem;
+      font-family: inherit;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+
+    textarea {
+      min-height: 120px;
+      resize: vertical;
+    }
+
+    .btn-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 8px;
+    }
+
+    .btn {
+      flex: 1;
+      min-width: 200px;
+      padding: 13px 20px;
+      border-radius: 8px;
+      border: none;
+      font-size: 0.98rem;
+      font-weight: 600;
+      cursor: pointer;
+      background: var(--accent);
+      color: #111;
+      transition: background 0.2s ease;
+    }
+
+    .btn:hover { background: var(--accent-dark); }
+
+    .btn-email {
+      background: transparent;
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .btn-email:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: transparent;
+    }
+
+    .note {
+      margin-top: 14px;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 24px 20px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    @media (max-width: 640px) {
+      .row { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <a class="brand" href="index.html">
+        <img src="logo.jpg" alt="CISS Engineering Logo" />
+        <span>CISS ENGINEERING</span>
+      </a>
+      <a class="back-link" href="index.html">← Back to Home</a>
+    </div>
+  </header>
+
+  <main>
+    <span class="badge">Free Estimate &amp; Consultation</span>
+    <h1>Request a Project Quote</h1>
+    <p class="sub">
+      Fill in your project details below and send your inquiry directly to our engineering team.
+    </p>
+
+    <form class="form-card" id="quoteForm" onsubmit="sendWhatsApp(event)">
+      <div class="row">
+        <div class="field">
+          <label for="name">Your Name / Organization *</label>
+          <input type="text" id="name" placeholder="e.g. Kasun Perera" required />
+        </div>
+        <div class="field">
+          <label for="phone">Phone / WhatsApp Number *</label>
+          <input type="tel" id="phone" placeholder="e.g. 077 123 4567" required />
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="field">
+          <label for="service">Project Type *</label>
+          <select id="service" required>
+            <option value="Building Construction">Building Construction</option>
+            <option value="Interior & Fit-Out Works">Interior &amp; Fit-Out Works</option>
+            <option value="Renovation & Remodeling">Renovation &amp; Remodeling</option>
+            <option value="Civil / Structural Works">Civil / Structural Works</option>
+            <option value="Other Engineering Work">Other Engineering Work</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="location">Site Location *</label>
+          <input type="text" id="location" placeholder="e.g. Monaragala / Wellawaya" required />
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="budget">Estimated Budget / Scale (Optional)</label>
+        <input type="text" id="budget" placeholder="e.g. 2,500 sq.ft office / LKR 5M - 10M" />
+      </div>
+
+      <div class="field">
+        <label for="details">Project Description *</label>
+        <textarea id="details" placeholder="Briefly describe your building requirements, timeline, or site condition..." required></textarea>
+      </div>
+
+      <div class="btn-group">
+        <button type="submit" class="btn">Send via WhatsApp</button>
+        <button type="button" class="btn btn-email" onclick="sendEmail()">Send via Email</button>
+      </div>
+      <p class="note">
+        Direct Hotline: 076 262 6344 • Email: cissengineering@gmail.com
+      </p>
+    </form>
+  </main>
+
+  <footer>
+    © 2026 CISS Engineering. All rights reserved.
+  </footer>
+
+  <script>
+    function buildMessage() {
+      const name = document.getElementById('name').value.trim();
+      const phone = document.getElementById('phone').value.trim();
+      const service = document.getElementById('service').value;
+      const location = document.getElementById('location').value.trim();
+      const budget = document.getElementById('budget').value.trim() || 'Not specified';
+      const details = document.getElementById('details').value.trim();
+
+      return (
+        `*New Quote Request — CISS Engineering*\n\n` +
+        `*Name:* ${name}\n` +
+        `*Phone:* ${phone}\n` +
+        `*Project Type:* ${service}\n` +
+        `*Location:* ${location}\n` +
+        `*Estimated Scale/Budget:* ${budget}\n` +
+        `*Details:* ${details}`
+      );
+    }
+
+    function sendWhatsApp(e) {
+      e.preventDefault();
+      const text = encodeURIComponent(buildMessage());
+      window.open(`https://wa.me/94762626344?text=${text}`, '_blank', 'noopener');
+    }
+
+    function sendEmail() {
+      const form = document.getElementById('quoteForm');
+      if (!form.reportValidity()) return;
+
+      const name = document.getElementById('name').value.trim();
+      const service = document.getElementById('service').value;
+      const subject = encodeURIComponent(`Quote Request: ${service} — ${name}`);
+      const body = encodeURIComponent(buildMessage().replace(/\*/g, ''));
+      window.location.href = `mailto:cissengineering@gmail.com?subject=${subject}&body=${body}`;
+    }
+  </script>
+</body>
+</html>
