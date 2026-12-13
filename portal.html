@@ -295,6 +295,7 @@
     let currentMeeting = null;
     let meetingPollTimer = null;
     let activeSessionId = null;
+    let roomOpenedAt = 0;
 
     function getCurrentUser() {
       const code = sessionStorage.getItem(SESSION_KEY);
@@ -374,19 +375,21 @@
       meetingPollTimer = setInterval(async () => {
         const user = getCurrentUser();
         if (!user) return;
-        const prevSession = currentMeeting?.sessionId || null;
-        await refreshMeetingStatus();
+        const ok = await refreshMeetingStatus();
+        if (!ok) return;
 
         const isInRoom = $('meetRoomModal').classList.contains('open');
         if (!isInRoom) return;
+
+        // Boss never gets auto-kicked from their own room; wait 8s grace period for staff sync
+        if (user.role === 'boss') return;
+        if (Date.now() - roomOpenedAt < 8000) return;
 
         const ended = !currentMeeting || !currentMeeting.active;
         const sessionChanged = activeSessionId && currentMeeting?.sessionId && currentMeeting.sessionId !== activeSessionId;
 
         if (ended || sessionChanged) {
           forceCloseRoomForAll('Meeting ended by Mr. Gayan.');
-        } else if (prevSession !== currentMeeting?.sessionId) {
-          activeSessionId = currentMeeting.sessionId;
         }
       }, MEETING_POLL_MS);
     }
@@ -411,26 +414,27 @@
 
     async function refreshMeetingStatus() {
       try {
-        const res = await fetch(`./meeting.json?t=${Date.now()}`, {
-          cache: 'no-store',
-          headers: { 'Cache-Control': 'no-cache', 'Pragma': 'no-cache' }
+        const res = await fetch(`${CISS_WORKER_URL}/meeting-status?t=${Date.now()}`, {
+          cache: 'no-store'
         });
-        if (res.ok) {
-          const data = await res.json();
-          currentMeeting = (data && data.active && data.room) ? data : null;
-        }
-      } catch {}
+        if (!res.ok) return false;
+        const data = await res.json();
+        currentMeeting = (data && data.active && data.room) ? data : null;
 
-      if (currentMeeting && currentMeeting.active) {
-        $('bossMeetTag').textContent = 'LIVE NOW';
-        $('staffMeetLabel').textContent = `Join: ${currentMeeting.topic || 'Staff Meeting'}`;
-        $('staffMeetTag').textContent = 'LIVE NOW';
-      } else {
-        $('bossMeetTag').textContent = 'Video Call';
-        $('staffMeetLabel').textContent = 'Join Staff Meeting';
-        $('staffMeetTag').textContent = 'Meeting Room';
+        if (currentMeeting && currentMeeting.active) {
+          $('bossMeetTag').textContent = 'LIVE NOW';
+          $('staffMeetLabel').textContent = `Join: ${currentMeeting.topic || 'Staff Meeting'}`;
+          $('staffMeetTag').textContent = 'LIVE NOW';
+        } else {
+          $('bossMeetTag').textContent = 'Video Call';
+          $('staffMeetLabel').textContent = 'Join Staff Meeting';
+          $('staffMeetTag').textContent = 'Meeting Room';
+        }
+        renderMeetSetupState();
+        return true;
+      } catch {
+        return false;
       }
-      renderMeetSetupState();
     }
 
     function renderMeetSetupState() {
@@ -459,7 +463,6 @@
     function buildRoomUrl(room, displayName) {
       const cleanRoom = String(room || DEFAULT_ROOM).replace(/[^a-zA-Z0-9_-]/g, '');
       const label = encodeURIComponent(displayName || 'CISS Team');
-      // Hide external branding & header completely inside CISS Portal frame
       return `https://vdo.ninja/?room=${encodeURIComponent(cleanRoom)}&label=${label}&webcam&mic&screenshare&quality=0&bitrate=450&fps=20&autostart&cleanish&noheader&hidehome`;
     }
 
@@ -468,6 +471,7 @@
       const displayName = user ? `${user.name} (${user.id})` : 'CISS Team';
       const url = buildRoomUrl(room, displayName);
       activeSessionId = sessionId || currentMeeting?.sessionId || room;
+      roomOpenedAt = Date.now();
       closeModals();
       $('meetRoomBox').classList.remove('fullscreen-mode');
       $('toggleFsBtn').textContent = 'Fullscreen';
@@ -518,6 +522,7 @@
         $('bossMeetTag').textContent = 'LIVE NOW';
         launchRoom(room, topic, sessionId);
       } catch {
+        currentMeeting = { active: true, room: DEFAULT_ROOM, sessionId, topic };
         launchRoom(DEFAULT_ROOM, topic, sessionId);
       } finally {
         btn.disabled = false;
