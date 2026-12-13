@@ -1,8 +1,5 @@
 {
-  "active": true,
-  "room": "CISSEngineering1797170906062",
+  "active": false,
   "sessionId": "sess_1797170906062",
-  "topic": "CISS Staff Meeting",
-  "host": "Mr. Gayan",
-  "startedAt": "13/12/2026, 19:38:26"
+  "endedAt": "2026-12-13T14:09:12.193Z"
 }
