@@ -221,25 +221,13 @@
     .gallery-caption strong { display: block; font-size: 0.9rem; margin-bottom: 2px; }
     .gallery-caption span { color: #e2e8f0; font-size: 0.78rem; }
 
-    .extra-projects { display: grid; grid-template-columns: 1fr; gap: 22px; margin-top: 24px; }
-    .published-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 24px;
+    .extra-projects {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 16px;
+      margin-top: 22px;
     }
-    .published-photo {
-      width: 100%;
-      max-height: 460px;
-      object-fit: cover;
-      border-radius: 12px;
-      border: 1px solid var(--border);
-      margin-bottom: 16px;
-      cursor: pointer;
-      display: block;
-    }
-    .published-card h3 { color: var(--accent); font-size: 1.3rem; margin-bottom: 6px; }
-    .published-meta { color: var(--muted); font-size: 0.95rem; }
+    .extra-projects .gallery-caption strong { color: var(--accent); }
 
     .lightbox { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.9); display: none; align-items: center; justify-content: center; padding: 20px; z-index: 100; }
     .lightbox.open { display: flex; }
@@ -399,8 +387,8 @@
             <div class="gallery-caption"><strong>Staff Workspace Hall</strong><span>Workstations, ceiling fans &amp; finishing</span></div>
           </div>
         </div>
+        <div id="extraProjectsGrid" class="extra-projects"></div>
       </div>
-      <div id="extraProjectsGrid" class="extra-projects"></div>
     </section>
 
     <section id="contact">
@@ -498,15 +486,19 @@
         const extra = document.getElementById('extraProjectsGrid');
         extra.innerHTML = '';
         saved.forEach((p, i) => {
-          const card = document.createElement('div');
-          card.className = 'published-card reveal show';
-          card.style.setProperty('--delay', `${i * 80}ms`);
+          const tile = document.createElement('div');
+          tile.className = 'gallery-item reveal show';
+          tile.style.setProperty('--delay', `${i * 80}ms`);
           const caption = p.title + (p.loc ? ` — ${p.loc}` : '');
-          const imgHtml = p.image
-            ? `<img class="published-photo" src="${p.image}" alt="${p.title}" loading="lazy" onclick="openLightbox(${JSON.stringify(p.image)}, ${JSON.stringify(caption)})" />`
-            : '';
-          card.innerHTML = `${imgHtml}<h3>${p.title}</h3><p class="published-meta">${p.loc ? '<strong>' + p.loc + '</strong> — ' : ''}${p.desc || ''}</p>`;
-          extra.appendChild(card);
+          tile.onclick = () => openLightbox(p.image || 'logo.jpg', `${caption}${p.desc ? ' — ' + p.desc : ''}`);
+          tile.innerHTML = `
+            <img src="${p.image || 'logo.jpg'}" alt="${p.title}" loading="lazy" />
+            <div class="gallery-caption">
+              <strong>${p.title}</strong>
+              <span>${p.loc ? p.loc + (p.desc ? ' • ' : '') : ''}${p.desc || ''}</span>
+            </div>
+          `;
+          extra.appendChild(tile);
         });
       } catch {}
     })();
