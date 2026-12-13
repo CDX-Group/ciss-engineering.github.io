@@ -63,7 +63,8 @@
     .top-actions { display: flex; gap: 10px; align-items: center; }
 
     .glass-pill { text-decoration: none; color: var(--text); background: rgba(7, 20, 48, 0.78); border: 2px solid var(--gold-bright); backdrop-filter: blur(12px); padding: 9px 22px; border-radius: 999px; font-size: 0.96rem; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; box-shadow: 0 0 18px rgba(250, 204, 21, 0.22); transition: transform 0.2s ease, background 0.2s ease; }
-    .glass-pill:hover { transform: translateY(-1px); background: rgba(250, 204, 21, 0.16); }
+    .glass-pill:hover:not(:disabled) { transform: translateY(-1px); background: rgba(250, 204, 21, 0.16); }
+    .glass-pill:disabled { opacity: 0.65; cursor: not-allowed; }
 
     .center-wrap { position: relative; z-index: 5; min-height: calc(100vh - 98px); display: flex; align-items: center; justify-content: center; padding: 24px 20px 64px; }
     .glass-card { width: 100%; max-width: 440px; background: var(--glass); border: 2px solid var(--border-gold); backdrop-filter: blur(18px); border-radius: 28px; padding: 36px 34px 34px; box-shadow: 0 0 28px rgba(250, 204, 21, 0.26), 0 28px 65px rgba(0, 0, 0, 0.65), inset 0 0 22px rgba(250, 204, 21, 0.08); position: relative; }
@@ -81,7 +82,7 @@
     .error-msg { color: #fda4af; font-size: 0.88rem; text-align: center; min-height: 22px; margin-top: 10px; }
 
     .btn-enter { width: 100%; margin-top: 8px; padding: 14px 20px; border-radius: 16px; border: 1px solid rgba(254, 249, 195, 0.65); background: linear-gradient(180deg, #facc15 0%, #f59e0b 65%, #d97706 100%); color: #091122; font-size: 1.15rem; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 10px; box-shadow: 0 10px 26px rgba(245, 158, 11, 0.35); transition: transform 0.18s ease, filter 0.18s ease; }
-    .btn-enter:hover { transform: translateY(-1.5px); filter: brightness(1.06); }
+    .btn-enter:hover:not(:disabled) { transform: translateY(-1.5px); filter: brightness(1.06); }
     .btn-enter:disabled { opacity: 0.65; cursor: not-allowed; }
 
     .boss-hub { width: 100%; max-width: 520px; text-align: center; }
@@ -369,13 +370,14 @@
       }
     }
 
-    async function deleteProject(id) {
+    async function deleteProject(id, index, btnEl) {
       if (!confirm('Delete this project?')) return;
+      if (btnEl) { btnEl.disabled = true; btnEl.textContent = 'Deleting...'; }
       try {
         const res = await fetch(`${CISS_WORKER_URL}/publish-project`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ action: 'delete', id })
+          body: JSON.stringify({ action: 'delete', id, index })
         });
         const data = await res.json().catch(() => ({}));
         if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
@@ -383,19 +385,20 @@
         renderProjects();
       } catch (err) {
         alert('Delete failed: ' + (err.message || err));
+        if (btnEl) { btnEl.disabled = false; btnEl.textContent = 'Delete'; }
       }
     }
 
     function renderProjects() {
       $('projectList').innerHTML = publishedProjects.length
-        ? publishedProjects.map(p => {
+        ? publishedProjects.map((p, idx) => {
             const imgs = Array.isArray(p.images) && p.images.length ? p.images : (p.image ? [p.image] : []);
             return `
               <div class="staff-row">
                 ${imgs[0] ? `<img src="${imgs[0]}" alt="${p.title}" style="width:64px;height:48px;object-fit:cover;border-radius:8px;flex-shrink:0;" />` : ''}
                 <span style="flex:1"><strong>${p.title}</strong> (${imgs.length} photo${imgs.length === 1 ? '' : 's'})<br><small style="color:#cbd5e1">${p.loc || ''} ${p.desc ? '— ' + p.desc : ''}</small></span>
                 <small>${p.date || ''}</small>
-                <button type="button" class="glass-pill" style="padding:5px 10px;font-size:0.78rem;" onclick="deleteProject(${p.id})">Delete</button>
+                <button type="button" class="glass-pill" style="padding:5px 10px;font-size:0.78rem;" onclick="deleteProject(${JSON.stringify(p.id ?? '')}, ${idx}, this)">Delete</button>
               </div>
             `;
           }).join('')
