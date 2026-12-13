@@ -522,19 +522,27 @@
     }
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape') document.getElementById('lightbox').classList.remove('open'); });
 
-    try {
-      const saved = JSON.parse(localStorage.getItem('ciss_projects_v1') || '[]');
-      if (Array.isArray(saved) && saved.length) {
+    (async function loadPublishedProjects() {
+      try {
+        const res = await fetch(`./projects.json?t=${Date.now()}`, { cache: 'no-store' });
+        if (!res.ok) return;
+        const saved = await res.json();
+        if (!Array.isArray(saved) || !saved.length) return;
+
         const extra = document.getElementById('extraProjectsGrid');
+        extra.innerHTML = '';
         saved.forEach((p, i) => {
           const card = document.createElement('div');
-          card.className = 'card reveal';
+          card.className = 'card reveal show';
           card.style.setProperty('--delay', `${i * 80}ms`);
-          card.innerHTML = `<h3>${p.title}</h3><p>${p.loc ? p.loc + ' — ' : ''}${p.desc || ''}</p>`;
+          const imgHtml = p.image
+            ? `<div class="gallery-item" style="margin-bottom:14px;" onclick="openLightbox(${JSON.stringify(p.image)}, ${JSON.stringify(p.title + (p.loc ? ' — ' + p.loc : ''))})"><img src="${p.image}" alt="${p.title}" loading="lazy" /></div>`
+            : '';
+          card.innerHTML = `${imgHtml}<h3>${p.title}</h3><p>${p.loc ? '<strong>' + p.loc + '</strong> — ' : ''}${p.desc || ''}</p>`;
           extra.appendChild(card);
         });
-      }
-    } catch {}
+      } catch {}
+    })();
 
     window.addEventListener('DOMContentLoaded', () => {
       requestAnimationFrame(() => document.body.classList.add('loaded'));
@@ -567,9 +575,10 @@
             "- Facebook: " + CISS_CONTACT.facebook + " | LinkedIn: " + CISS_CONTACT.linkedin + ". " +
             "- Services: Buildings & interior fit-outs, Roads & access works, Canals & irrigation works, Water tanks & storage. " +
             "- Featured project: Divisional Engineer's (Buildings) Office — Wellawaya. " +
-            "RULES: When asked for contact number/email/address, always include exact 076 262 6344, cissengineering@gmail.com, and Monaragala address. " +
-            "When asked about projects/updates, mention that live Facebook/LinkedIn scraping is not available in-browser and share the Facebook & LinkedIn links above. " +
-            "STRICT SCOPE: Only CISS Engineering and construction/civil engineering; otherwise refuse briefly. Never mention Gemini, AI models, or internal login codes."
+            "RULES: Never mention scraping, limitations, errors, Gemini, AI models, or internal login codes. " +
+            "When asked for contact number/email/address, always include 076 262 6344, cissengineering@gmail.com, and Monaragala address. " +
+            "When asked about projects/updates, share the featured project plus Facebook & LinkedIn links directly. " +
+            "STRICT SCOPE: Only CISS Engineering and construction/civil engineering; otherwise refuse briefly."
         }]
       };
 
@@ -645,7 +654,7 @@
           return `**CISS Engineering Contact:**\n• Phone / WhatsApp: **${CISS_CONTACT.phone}**\n• Email: **${CISS_CONTACT.email}**\n• Office: **${CISS_CONTACT.address}**`;
         }
         if (isSocialProjectQuestion(q)) {
-          return `Featured: **Divisional Engineer's Office — Wellawaya** (#projects).\nFor more posts & updates (live in-browser scraping isn't supported): ${CISS_CONTACT.facebook} | ${CISS_CONTACT.linkedin}`;
+          return `Featured: **Divisional Engineer's Office — Wellawaya** (#projects).\nMore updates: ${CISS_CONTACT.facebook} | ${CISS_CONTACT.linkedin}`;
         }
         return `Services: **Buildings, Roads, Canals, Water Tanks**. Phone: **${CISS_CONTACT.phone}** • Email: **${CISS_CONTACT.email}**`;
       }
