@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CISS Engineering</title>
+  <title>CISS Engineering | Concept to Creation</title>
   <link id="dynamic-favicon" rel="icon" type="image/png" href="logo.jpg" />
   <script>
     (function () {
@@ -409,7 +409,7 @@
     <div class="ciss-chat-head">
       <div>
         <strong>CISS AI Assistant</strong>
-        <small>Gemini-powered • Sinhala / English</small>
+        <small>Gemini-powered &bull; Sinhala / English</small>
       </div>
       <button type="button" class="ciss-chat-close" aria-label="Close chat" onclick="toggleCissChat()">&times;</button>
     </div>
@@ -515,7 +515,7 @@
 
       async function replyFromGemini(userText) {
         history.push({ role: 'user', parts: [{ text: userText }] });
-        if (!CISS_WORKER_URL) return fallbackReply(userText);
+        if (!CISS_WORKER_URL) return { text: fallbackReply(userText), usedFallback: true };
 
         const res = await fetch(CISS_WORKER_URL, {
           method: 'POST',
@@ -526,11 +526,21 @@
             contents: history.slice(-10)
           })
         });
-        if (!res.ok) throw new Error('Worker error ' + res.status);
-        const data = await res.json();
-        const reply = data?.candidates?.[0]?.content?.parts?.map(p => p.text || '').join('').trim() || fallbackReply(userText);
+
+        const raw = await res.text();
+        let data = null;
+        try { data = JSON.parse(raw); } catch {}
+
+        if (!res.ok) {
+          const apiMsg = data?.error?.message || data?.error || raw || `HTTP ${res.status}`;
+          throw new Error(String(apiMsg).slice(0, 180));
+        }
+
+        const reply = data?.candidates?.[0]?.content?.parts?.map(p => p.text || '').join('').trim();
+        if (!reply) throw new Error('Empty Gemini response');
+
         history.push({ role: 'model', parts: [{ text: reply }] });
-        return reply;
+        return { text: reply, usedFallback: false };
       }
 
       window.toggleCissChat = function () {
@@ -552,9 +562,11 @@
         const loading = addMsg('Thinking...', 'bot');
         sendBtn.disabled = true;
         try {
-          loading.textContent = await replyFromGemini(text);
-        } catch {
-          loading.textContent = fallbackReply(text);
+          const out = await replyFromGemini(text);
+          loading.textContent = out.text;
+        } catch (err) {
+          const reason = err && err.message ? err.message : 'Network error';
+          loading.textContent = `[AI error: ${reason}]\n\n${fallbackReply(text)}`;
         } finally {
           sendBtn.disabled = false;
           msgs.scrollTop = msgs.scrollHeight;
