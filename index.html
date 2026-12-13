@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CISS Engineering</title>
+  <title>CISS Engineering | Concept to Creation</title>
   <link id="dynamic-favicon" rel="icon" type="image/png" href="logo.jpg" />
   <script>
     (function () {
@@ -402,6 +402,130 @@
 
     footer { border-top: 1px solid var(--border); padding: 26px 20px; text-align: center; color: var(--muted); font-size: 0.9rem; }
 
+    /* CISS Assistant Chat Widget */
+    .ciss-chat-fab {
+      position: fixed;
+      right: 22px;
+      bottom: 22px;
+      z-index: 120;
+      width: 58px;
+      height: 58px;
+      border-radius: 50%;
+      border: 2px solid rgba(255, 224, 160, 0.7);
+      background: linear-gradient(135deg, #f5a623, #d97706);
+      color: #111;
+      font-weight: 800;
+      font-size: 0.92rem;
+      cursor: pointer;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
+      transition: transform 0.2s ease;
+    }
+    .ciss-chat-fab:hover { transform: translateY(-2px) scale(1.04); }
+
+    .ciss-chat-panel {
+      position: fixed;
+      right: 22px;
+      bottom: 92px;
+      z-index: 120;
+      width: min(360px, calc(100vw - 32px));
+      background: #141821;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 18px;
+      overflow: hidden;
+      box-shadow: 0 22px 54px rgba(0, 0, 0, 0.6);
+      display: none;
+      flex-direction: column;
+    }
+    .ciss-chat-panel.open { display: flex; }
+
+    .ciss-chat-head {
+      padding: 14px 16px;
+      background: #1b202c;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .ciss-chat-head strong { display: block; font-size: 0.96rem; color: #f5a623; }
+    .ciss-chat-head small { color: #b6bcc8; font-size: 0.78rem; }
+    .ciss-chat-close {
+      background: none;
+      border: none;
+      color: #f4f5f7;
+      font-size: 1.35rem;
+      cursor: pointer;
+      line-height: 1;
+    }
+
+    .ciss-chat-msgs {
+      padding: 14px;
+      max-height: 310px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      font-size: 0.88rem;
+    }
+    .ciss-msg {
+      padding: 10px 12px;
+      border-radius: 12px;
+      max-width: 88%;
+      white-space: pre-line;
+    }
+    .ciss-msg.bot {
+      background: #1e2432;
+      color: #f4f5f7;
+      align-self: flex-start;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .ciss-msg.user {
+      background: #f5a623;
+      color: #111;
+      font-weight: 600;
+      align-self: flex-end;
+    }
+
+    .ciss-quick-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      padding: 0 14px 10px;
+    }
+    .ciss-quick-btn {
+      background: rgba(255, 255, 255, 0.06);
+      color: #f4f5f7;
+      border: 1px solid rgba(245, 166, 35, 0.4);
+      border-radius: 999px;
+      padding: 5px 10px;
+      font-size: 0.76rem;
+      cursor: pointer;
+    }
+    .ciss-quick-btn:hover { background: rgba(245, 166, 35, 0.2); }
+
+    .ciss-chat-form {
+      display: flex;
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+      background: #10131a;
+    }
+    .ciss-chat-input {
+      flex: 1;
+      border: none;
+      background: transparent;
+      color: #fff;
+      padding: 12px 14px;
+      font-size: 0.9rem;
+      outline: none;
+    }
+    .ciss-chat-send {
+      border: none;
+      background: #f5a623;
+      color: #111;
+      font-weight: 700;
+      padding: 0 16px;
+      cursor: pointer;
+    }
+
     @media (max-width: 820px) { .hero { grid-template-columns: 1fr; padding-top: 48px; } }
     @media (prefers-reduced-motion: reduce) {
       #ciss-preloader { display: none !important; }
@@ -539,6 +663,29 @@
 
   <footer>&copy; 2026 CISS Engineering. All rights reserved.</footer>
 
+  <button type="button" class="ciss-chat-fab" aria-label="Open CISS Assistant" onclick="toggleCissChat()">AI</button>
+
+  <div class="ciss-chat-panel" id="cissChatPanel" role="dialog" aria-label="CISS Engineering Assistant">
+    <div class="ciss-chat-head">
+      <div>
+        <strong>CISS Assistant</strong>
+        <small>Buildings &bull; Roads &bull; Canals &bull; Tanks</small>
+      </div>
+      <button type="button" class="ciss-chat-close" aria-label="Close chat" onclick="toggleCissChat()">&times;</button>
+    </div>
+    <div class="ciss-chat-msgs" id="cissChatMsgs"></div>
+    <div class="ciss-quick-row">
+      <button type="button" class="ciss-quick-btn" onclick="askCiss('Services')">Services</button>
+      <button type="button" class="ciss-quick-btn" onclick="askCiss('Wellawaya project')">Projects</button>
+      <button type="button" class="ciss-quick-btn" onclick="askCiss('Contact & WhatsApp')">Contact</button>
+      <button type="button" class="ciss-quick-btn" onclick="askCiss('Quote')">Get Quote</button>
+    </div>
+    <form class="ciss-chat-form" onsubmit="submitCissChat(event)">
+      <input type="text" class="ciss-chat-input" id="cissChatInput" placeholder="Ask about CISS Engineering..." autocomplete="off" />
+      <button type="submit" class="ciss-chat-send">Send</button>
+    </form>
+  </div>
+
   <script>
     (function () {
       const preloader = document.getElementById('ciss-preloader');
@@ -595,6 +742,78 @@
       }, { threshold: 0.12, rootMargin: '0px 0px -30px 0px' });
       els.forEach((el) => io.observe(el));
     });
+
+    (function () {
+      const msgs = document.getElementById('cissChatMsgs');
+      const panel = document.getElementById('cissChatPanel');
+      let greeted = false;
+
+      function addMsg(text, who) {
+        const div = document.createElement('div');
+        div.className = `ciss-msg ${who}`;
+        div.textContent = text;
+        msgs.appendChild(div);
+        msgs.scrollTop = msgs.scrollHeight;
+      }
+
+      function getSavedProjectsNote() {
+        try {
+          const list = JSON.parse(localStorage.getItem('ciss_projects_v1') || '[]');
+          if (!Array.isArray(list) || !list.length) return '';
+          const names = list.slice(0, 3).map(p => p.title).join(', ');
+          return `\nRecent added entries: ${names}`;
+        } catch {
+          return '';
+        }
+      }
+
+      function replyFor(q) {
+        const t = q.toLowerCase();
+        if (t.includes('road') || t.includes('canal') || t.includes('tank') || t.includes('water') || t.includes('service') || t.includes('building')) {
+          return 'CISS Engineering handles:\n• Buildings & interior fit-outs\n• Roads & access works\n• Canals & irrigation structures\n• Water tanks & storage\n\nFor site estimates, open Request Quote or call 076 262 6344.';
+        }
+        if (t.includes('project') || t.includes('wellawaya') || t.includes('gallery')) {
+          return 'Featured project: Divisional Engineer\'s (Buildings) Office — Wellawaya (exterior, reception signage, porch, lobby & workspace hall). Click any photo in #projects to zoom.' + getSavedProjectsNote();
+        }
+        if (t.includes('quote') || t.includes('price') || t.includes('cost') || t.includes('estimate')) {
+          return 'You can submit your scope on quote.html or message WhatsApp 076 262 6344 with location, drawings, and approximate area.';
+        }
+        if (t.includes('contact') || t.includes('address') || t.includes('location') || t.includes('phone') || t.includes('whatsapp') || t.includes('email')) {
+          return 'Office: No. 86, Kalulandayaya, Raththanapitiya, Monaragala\nWhatsApp / Call: 076 262 6344\nEmail: cissengineering@gmail.com';
+        }
+        if (t.includes('login') || t.includes('portal') || t.includes('staff') || t.includes('paysheet')) {
+          return 'Team members can sign in via the Login button (portal.html). For access codes, contact Mr. Gayan / office admin directly.';
+        }
+        return 'I can help with CISS Engineering services (buildings, roads, canals, water tanks), the Wellawaya project gallery, quotations, and contact details (076 262 6344).';
+      }
+
+      window.toggleCissChat = function () {
+        panel.classList.toggle('open');
+        if (panel.classList.contains('open') && !greeted) {
+          greeted = true;
+          addMsg('Ayubowan! I\'m the CISS Engineering assistant. Ask about our services, Wellawaya project, quotations, or contact info.', 'bot');
+        }
+        if (panel.classList.contains('open')) {
+          document.getElementById('cissChatInput').focus();
+        }
+      };
+
+      window.askCiss = function (text) {
+        if (!panel.classList.contains('open')) window.toggleCissChat();
+        addMsg(text, 'user');
+        setTimeout(() => addMsg(replyFor(text), 'bot'), 180);
+      };
+
+      window.submitCissChat = function (e) {
+        e.preventDefault();
+        const input = document.getElementById('cissChatInput');
+        const text = input.value.trim();
+        if (!text) return;
+        input.value = '';
+        addMsg(text, 'user');
+        setTimeout(() => addMsg(replyFor(text), 'bot'), 180);
+      };
+    })();
   </script>
 </body>
 </html>
