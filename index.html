@@ -246,50 +246,112 @@
     .contact-box p { color: var(--muted); }
     footer { border-top: 1px solid var(--border); padding: 26px 20px; text-align: center; color: var(--muted); font-size: 0.9rem; }
 
-    /* CISS Gemini Chat Widget */
+    /* CISS Glass Support Chat Widget */
     .ciss-chat-fab {
       position: fixed; right: 22px; bottom: 22px; z-index: 120;
-      width: 58px; height: 58px; border-radius: 50%;
-      border: 2px solid rgba(255, 224, 160, 0.7);
-      background: linear-gradient(135deg, #f5a623, #d97706);
-      color: #111; font-weight: 800; font-size: 0.92rem; cursor: pointer;
-      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45); transition: transform 0.2s ease;
+      width: 60px; height: 60px; border-radius: 50%;
+      border: 2px solid rgba(255, 255, 255, 0.85);
+      background: #ffffff;
+      padding: 4px; cursor: pointer;
+      box-shadow: 0 14px 32px rgba(15, 23, 42, 0.55);
+      transition: transform 0.2s ease;
     }
     .ciss-chat-fab:hover { transform: translateY(-2px) scale(1.04); }
+    .ciss-chat-fab img { width: 100%; height: 100%; object-fit: contain; border-radius: 50%; display: block; }
+    .ciss-fab-dot {
+      position: absolute; right: 2px; bottom: 2px;
+      width: 14px; height: 14px; border-radius: 50%;
+      background: #22c55e; border: 2px solid #0f172a;
+    }
 
     .ciss-chat-panel {
-      position: fixed; right: 22px; bottom: 92px; z-index: 120;
-      width: min(375px, calc(100vw - 32px));
-      background: #141821; border: 1px solid rgba(255, 255, 255, 0.16);
-      border-radius: 18px; overflow: hidden; box-shadow: 0 22px 54px rgba(0, 0, 0, 0.6);
+      position: fixed; right: 22px; bottom: 96px; z-index: 120;
+      width: min(392px, calc(100vw - 32px));
+      border-radius: 22px; overflow: hidden;
+      background:
+        radial-gradient(circle at 12% 10%, rgba(125, 211, 252, 0.65), transparent 46%),
+        radial-gradient(circle at 92% 18%, rgba(167, 139, 250, 0.58), transparent 48%),
+        radial-gradient(circle at 82% 94%, rgba(52, 211, 153, 0.45), transparent 52%),
+        linear-gradient(145deg, rgba(235, 248, 255, 0.86), rgba(214, 224, 255, 0.82));
+      backdrop-filter: blur(22px) saturate(145%);
+      -webkit-backdrop-filter: blur(22px) saturate(145%);
+      border: 1.5px solid rgba(255, 255, 255, 0.82);
+      box-shadow: 0 24px 60px rgba(15, 23, 42, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.9);
       display: none; flex-direction: column;
+      color: #0f172a;
     }
     .ciss-chat-panel.open { display: flex; }
 
     .ciss-chat-head {
-      padding: 14px 16px; background: #1b202c;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 14px 16px;
+      background: rgba(255, 255, 255, 0.52);
+      border-bottom: 1px solid rgba(15, 23, 42, 0.12);
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
     }
-    .ciss-chat-head strong { display: block; font-size: 0.96rem; color: #f5a623; }
-    .ciss-chat-head small { color: #b6bcc8; font-size: 0.78rem; }
-    .ciss-chat-close { background: none; border: none; color: #f4f5f7; font-size: 1.35rem; cursor: pointer; }
+    .ciss-profile { display: flex; align-items: center; gap: 11px; }
+    .ciss-avatar-wrap {
+      position: relative; width: 42px; height: 42px; flex-shrink: 0;
+    }
+    .ciss-avatar-wrap img {
+      width: 42px; height: 42px; border-radius: 50%; object-fit: contain;
+      background: #fff; padding: 3px; border: 2px solid #f5a623; display: block;
+    }
+    .ciss-mini-logo {
+      position: absolute; top: -5px; right: -4px;
+      width: 18px; height: 18px; border-radius: 50%;
+      background: #fff; padding: 1px; border: 1px solid #0f172a; object-fit: contain;
+    }
+    .ciss-profile-meta strong { display: block; font-size: 0.98rem; font-weight: 800; color: #0f172a; line-height: 1.2; }
+    .ciss-status-row { display: inline-flex; align-items: center; gap: 6px; margin-top: 3px; font-size: 0.78rem; font-weight: 700; color: #065f46; }
+    .ciss-status-dot { width: 8px; height: 8px; border-radius: 50%; background: #16a34a; box-shadow: 0 0 8px rgba(22, 163, 74, 0.75); }
+    .ciss-chat-close { background: rgba(15, 23, 42, 0.08); border: none; color: #0f172a; width: 30px; height: 30px; border-radius: 50%; font-size: 1.2rem; cursor: pointer; font-weight: 700; }
 
     .ciss-chat-msgs {
-      padding: 14px; max-height: 320px; overflow-y: auto;
-      display: flex; flex-direction: column; gap: 10px; font-size: 0.88rem;
+      padding: 14px; max-height: 325px; overflow-y: auto;
+      display: flex; flex-direction: column; gap: 10px; font-size: 0.9rem;
     }
-    .ciss-msg { padding: 10px 12px; border-radius: 12px; max-width: 88%; white-space: pre-line; }
-    .ciss-msg.bot { background: #1e2432; color: #f4f5f7; align-self: flex-start; border: 1px solid rgba(255, 255, 255, 0.08); }
-    .ciss-msg.user { background: #f5a623; color: #111; font-weight: 600; align-self: flex-end; }
+    .ciss-msg {
+      padding: 11px 13px; border-radius: 14px; max-width: 89%;
+      line-height: 1.5; word-break: break-word;
+    }
+    .ciss-msg.bot {
+      background: rgba(255, 255, 255, 0.84);
+      color: #0f172a;
+      align-self: flex-start;
+      border: 1px solid rgba(255, 255, 255, 0.92);
+      box-shadow: 0 6px 18px rgba(30, 41, 59, 0.12);
+    }
+    .ciss-msg.user {
+      background: linear-gradient(135deg, #1d4ed8, #4338ca);
+      color: #ffffff;
+      font-weight: 600;
+      align-self: flex-end;
+      box-shadow: 0 6px 18px rgba(29, 78, 216, 0.28);
+    }
+    .ciss-msg strong { font-weight: 800; color: #0f172a; }
+    .ciss-msg.user strong { color: #ffffff; }
 
     .ciss-quick-row { display: flex; flex-wrap: wrap; gap: 6px; padding: 0 14px 10px; }
-    .ciss-quick-btn { background: rgba(255, 255, 255, 0.06); color: #f4f5f7; border: 1px solid rgba(245, 166, 35, 0.4); border-radius: 999px; padding: 5px 10px; font-size: 0.76rem; cursor: pointer; }
-    .ciss-quick-btn:hover { background: rgba(245, 166, 35, 0.2); }
+    .ciss-quick-btn {
+      background: rgba(255, 255, 255, 0.72); color: #0f172a; font-weight: 700;
+      border: 1px solid rgba(15, 23, 42, 0.18); border-radius: 999px;
+      padding: 5px 11px; font-size: 0.76rem; cursor: pointer;
+    }
+    .ciss-quick-btn:hover { background: rgba(255, 255, 255, 0.96); }
 
-    .ciss-chat-form { display: flex; border-top: 1px solid rgba(255, 255, 255, 0.1); background: #10131a; }
-    .ciss-chat-input { flex: 1; border: none; background: transparent; color: #fff; padding: 12px 14px; font-size: 0.9rem; outline: none; }
-    .ciss-chat-send { border: none; background: #f5a623; color: #111; font-weight: 700; padding: 0 16px; cursor: pointer; }
+    .ciss-chat-form {
+      display: flex; border-top: 1px solid rgba(15, 23, 42, 0.14);
+      background: rgba(255, 255, 255, 0.68);
+    }
+    .ciss-chat-input {
+      flex: 1; border: none; background: transparent; color: #0f172a;
+      padding: 12px 14px; font-size: 0.9rem; font-weight: 500; outline: none;
+    }
+    .ciss-chat-input::placeholder { color: rgba(15, 23, 42, 0.6); }
+    .ciss-chat-send {
+      border: none; background: linear-gradient(135deg, #0f172a, #1e3a8a);
+      color: #ffffff; font-weight: 700; padding: 0 18px; cursor: pointer;
+    }
     .ciss-chat-send:disabled { opacity: 0.6; cursor: not-allowed; }
 
     @media (max-width: 820px) { .hero { grid-template-columns: 1fr; padding-top: 48px; } }
@@ -403,13 +465,22 @@
 
   <footer>&copy; 2026 CISS Engineering. All rights reserved.</footer>
 
-  <button type="button" class="ciss-chat-fab" aria-label="Open CISS AI Assistant" onclick="toggleCissChat()">AI</button>
+  <button type="button" class="ciss-chat-fab" aria-label="Open CISS Engineering Desk" onclick="toggleCissChat()">
+    <img src="logo.jpg" alt="CISS Engineering" />
+    <span class="ciss-fab-dot" aria-hidden="true"></span>
+  </button>
 
-  <div class="ciss-chat-panel" id="cissChatPanel" role="dialog" aria-label="CISS Engineering AI Assistant">
+  <div class="ciss-chat-panel" id="cissChatPanel" role="dialog" aria-label="CISS Engineering Support">
     <div class="ciss-chat-head">
-      <div>
-        <strong>CISS AI Assistant</strong>
-        <small>Gemini-powered &bull; Sinhala / English</small>
+      <div class="ciss-profile">
+        <div class="ciss-avatar-wrap">
+          <img src="logo.jpg" alt="CISS Engineering Desk" />
+          <img src="logo.jpg" alt="" class="ciss-mini-logo" aria-hidden="true" />
+        </div>
+        <div class="ciss-profile-meta">
+          <strong>CISS Engineering Desk</strong>
+          <span class="ciss-status-row"><span class="ciss-status-dot"></span>Online</span>
+        </div>
       </div>
       <button type="button" class="ciss-chat-close" aria-label="Close chat" onclick="toggleCissChat()">&times;</button>
     </div>
@@ -421,7 +492,7 @@
       <button type="button" class="ciss-quick-btn" onclick="askCiss('Contact details')">Contact</button>
     </div>
     <form class="ciss-chat-form" onsubmit="submitCissChat(event)">
-      <input type="text" class="ciss-chat-input" id="cissChatInput" placeholder="Ask in Sinhala or English..." autocomplete="off" />
+      <input type="text" class="ciss-chat-input" id="cissChatInput" placeholder="Ask about CISS or construction..." autocomplete="off" />
       <button type="submit" class="ciss-chat-send" id="cissChatSend">Send</button>
     </form>
   </div>
@@ -482,40 +553,90 @@
       const history = [];
       let greeted = false;
 
+      const SCOPE_REFUSAL_SI = 'මට ඒ ගැන access නැහැ. මට CISS Engineering සහ construction/civil engineering වලට අදාළ ප්‍රශ්න වලට විතරයි පිළිතුරු දෙන්න පුළුවන්.';
+      const SCOPE_REFUSAL_EN = 'I don\'t have access to that. I can only answer questions about CISS Engineering and the construction/civil engineering field.';
+
       const systemInstruction = {
         parts: [{
           text:
-            "You are the official AI assistant for CISS Engineering (Sri Lanka). " +
-            "Services: Buildings & interior fit-outs, Roads & access works, Canals & irrigation works, Water tanks & storage. " +
-            "Featured project: Divisional Engineer's (Buildings) Office — Wellawaya. " +
-            "Address: No. 86, Kalulandayaya, Raththanapitiya, Monaragala. Phone/WhatsApp: 076 262 6344. Email: cissengineering@gmail.com. " +
-            "Never reveal internal staff/boss login codes. Reply concisely in the same language the user uses (English or Sinhala/Singlish)."
+            "You are the official desk assistant for CISS Engineering (Sri Lanka). " +
+            "STRICT SCOPE: Answer ONLY questions about CISS Engineering (services, Wellawaya project, quotations, contact details) AND the construction / civil engineering field (buildings, structural work, roads, canals, irrigation, water tanks, materials, BOQ, site safety, surveying). " +
+            "If the user asks about anything outside CISS Engineering or construction (e.g. coding, movies, politics, general trivia, personal advice, stocks), DO NOT answer it. Reply ONLY with a short refusal stating you don't have access to topics outside CISS Engineering and construction, in the user's language (Sinhala/Singlish or English). " +
+            "Never mention Gemini, AI models, or internal login codes. Format headings/emphasis cleanly using **bold** only where helpful."
         }]
       };
+
+      function hasSinhala(text) {
+        return /[\u0D80-\u0DFF]/.test(text);
+      }
+
+      function isOutOfScopeLocal(q) {
+        const t = q.toLowerCase();
+        const inScope = /(ciss|building|road|canal|irrigation|tank|water|concrete|cement|steel|brick|slab|foundation|boq|quote|quotation|wellawaya|monaragala|contact|phone|whatsapp|email|project|site|survey|contractor|civil|construct|ගොඩනැගිලි|පාර|ඇළ|ටැංකි|කොන්ක්‍රීට්|සිමෙන්ති|ඉදිකිරීම්|වැඩ|මිල|අංක)/.test(t);
+        const outScope = /(movie|song|cricket|weather|recipe|joke|crypto|forex|stock|python|javascript|html|president|election|love|gf|girlfriend|math|homework)/.test(t);
+        return outScope && !inScope;
+      }
+
+      function formatBoldText(container, text) {
+        container.innerHTML = '';
+        const cleaned = String(text || '').replace(/\*\s+\*\*/g, '**');
+        const parts = cleaned.split(/(\*\*[^*]+\*\*)/g);
+        parts.forEach((part) => {
+          if (part.startsWith('**') && part.endsWith('**') && part.length > 4) {
+            const strong = document.createElement('strong');
+            strong.textContent = part.slice(2, -2);
+            container.appendChild(strong);
+          } else {
+            container.appendChild(document.createTextNode(part));
+          }
+        });
+      }
 
       function addMsg(text, who) {
         const div = document.createElement('div');
         div.className = `ciss-msg ${who}`;
-        div.textContent = text;
+        formatBoldText(div, text);
         msgs.appendChild(div);
         msgs.scrollTop = msgs.scrollHeight;
         return div;
       }
 
+      function typeMsg(el, text) {
+        return new Promise((resolve) => {
+          const clean = String(text || '').replace(/\*\s+\*\*/g, '**');
+          let i = 0;
+          const step = Math.max(1, Math.ceil(clean.length / 180));
+          function tick() {
+            i = Math.min(clean.length, i + step);
+            formatBoldText(el, clean.slice(0, i));
+            msgs.scrollTop = msgs.scrollHeight;
+            if (i < clean.length) setTimeout(tick, 14);
+            else resolve();
+          }
+          tick();
+        });
+      }
+
       function fallbackReply(q) {
+        if (isOutOfScopeLocal(q)) {
+          return hasSinhala(q) ? SCOPE_REFUSAL_SI : SCOPE_REFUSAL_EN;
+        }
         const t = q.toLowerCase();
         if (t.includes('road') || t.includes('canal') || t.includes('tank') || t.includes('water') || t.includes('service') || t.includes('building')) {
-          return 'CISS Engineering handles buildings, roads, canals, and water tanks. Call/WhatsApp 076 262 6344 or open Request Quote.';
+          return '**CISS Engineering Services:** Buildings, roads, canals, and water tanks. Call/WhatsApp **076 262 6344** or open Request Quote.';
         }
         if (t.includes('quote') || t.includes('price') || t.includes('estimate')) {
-          return 'Use quote.html or WhatsApp 076 262 6344 with your site location, scope, and approximate area.';
+          return 'Submit your scope on **quote.html** or WhatsApp **076 262 6344** with location and approximate area.';
         }
-        return 'Office: No. 86, Kalulandayaya, Raththanapitiya, Monaragala • WhatsApp: 076 262 6344 • Email: cissengineering@gmail.com';
+        return 'Office: **No. 86, Kalulandayaya, Raththanapitiya, Monaragala** • WhatsApp: **076 262 6344** • Email: **cissengineering@gmail.com**';
       }
 
       async function replyFromGemini(userText) {
+        if (isOutOfScopeLocal(userText)) {
+          return hasSinhala(userText) ? SCOPE_REFUSAL_SI : SCOPE_REFUSAL_EN;
+        }
         history.push({ role: 'user', parts: [{ text: userText }] });
-        if (!CISS_WORKER_URL) return { text: fallbackReply(userText), usedFallback: true };
+        if (!CISS_WORKER_URL) return fallbackReply(userText);
 
         const res = await fetch(CISS_WORKER_URL, {
           method: 'POST',
@@ -526,28 +647,22 @@
             contents: history.slice(-10)
           })
         });
-
         const raw = await res.text();
         let data = null;
         try { data = JSON.parse(raw); } catch {}
-
-        if (!res.ok) {
-          const apiMsg = data?.error?.message || data?.error || raw || `HTTP ${res.status}`;
-          throw new Error(String(apiMsg).slice(0, 180));
-        }
+        if (!res.ok) throw new Error(data?.error?.message || `HTTP ${res.status}`);
 
         const reply = data?.candidates?.[0]?.content?.parts?.map(p => p.text || '').join('').trim();
-        if (!reply) throw new Error('Empty Gemini response');
-
+        if (!reply) throw new Error('Empty response');
         history.push({ role: 'model', parts: [{ text: reply }] });
-        return { text: reply, usedFallback: false };
+        return reply;
       }
 
       window.toggleCissChat = function () {
         panel.classList.toggle('open');
         if (panel.classList.contains('open') && !greeted) {
           greeted = true;
-          addMsg('Ayubowan! Ask me anything about CISS Engineering — buildings, roads, canals, water tanks, quotes, or site visits.', 'bot');
+          addMsg('Ayubowan! Ask about **CISS Engineering** services, projects, quotes, or construction topics.', 'bot');
         }
         if (panel.classList.contains('open')) document.getElementById('cissChatInput').focus();
       };
@@ -559,14 +674,13 @@
 
       async function sendQuestion(text) {
         addMsg(text, 'user');
-        const loading = addMsg('Thinking...', 'bot');
+        const bubble = addMsg('Typing...', 'bot');
         sendBtn.disabled = true;
         try {
-          const out = await replyFromGemini(text);
-          loading.textContent = out.text;
-        } catch (err) {
-          const reason = err && err.message ? err.message : 'Network error';
-          loading.textContent = `[AI error: ${reason}]\n\n${fallbackReply(text)}`;
+          const answer = await replyFromGemini(text);
+          await typeMsg(bubble, answer);
+        } catch {
+          await typeMsg(bubble, fallbackReply(text));
         } finally {
           sendBtn.disabled = false;
           msgs.scrollTop = msgs.scrollHeight;
