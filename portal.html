@@ -33,7 +33,6 @@
       --bg-deep: #041029;
       --bg-mid: #082357;
       --glass: rgba(6, 17, 42, 0.88);
-      --glass-strong: rgba(255, 255, 255, 0.08);
       --gold: #fbbf24;
       --gold-bright: #facc15;
       --gold-dark: #d97706;
@@ -43,248 +42,58 @@
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
-
-    body {
-      min-height: 100vh;
-      font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
-      color: var(--text);
-      background: #041028;
-      overflow-x: hidden;
-      position: relative;
-    }
+    body { min-height: 100vh; font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif; color: var(--text); background: #041028; overflow-x: hidden; position: relative; }
 
     .eng-scene {
-      position: fixed;
-      inset: 0;
-      z-index: 0;
-      pointer-events: none;
+      position: fixed; inset: 0; z-index: 0; pointer-events: none;
       background:
         radial-gradient(circle at 50% 48%, rgba(6, 17, 42, 0.25), rgba(4, 14, 38, 0.78) 72%),
         linear-gradient(180deg, rgba(4, 14, 38, 0.52) 0%, rgba(4, 14, 38, 0.74) 100%),
         url("login-bg.jpg") center / cover no-repeat;
     }
 
-    .ribbon-tl, .ribbon-br {
-      position: fixed;
-      width: 280px;
-      height: 165px;
-      z-index: 2;
-      pointer-events: none;
-    }
+    .ribbon-tl, .ribbon-br { position: fixed; width: 280px; height: 165px; z-index: 2; pointer-events: none; }
+    .ribbon-tl { top: -18px; left: -34px; background: linear-gradient(135deg, #facc15 0%, #f59e0b 58%, #b45309 100%); transform: rotate(-28deg); border-bottom-right-radius: 90px; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45); }
+    .ribbon-br { bottom: -24px; right: -34px; background: linear-gradient(135deg, #b45309 0%, #f59e0b 45%, #facc15 100%); transform: rotate(-28deg); border-top-left-radius: 90px; box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.45); }
 
-    .ribbon-tl {
-      top: -18px;
-      left: -34px;
-      background: linear-gradient(135deg, #facc15 0%, #f59e0b 58%, #b45309 100%);
-      transform: rotate(-28deg);
-      border-bottom-right-radius: 90px;
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
-    }
-
-    .ribbon-br {
-      bottom: -24px;
-      right: -34px;
-      background: linear-gradient(135deg, #b45309 0%, #f59e0b 45%, #facc15 100%);
-      transform: rotate(-28deg);
-      border-top-left-radius: 90px;
-      box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.45);
-    }
-
-    header {
-      position: relative;
-      z-index: 10;
-      max-width: 1280px;
-      margin: 0 auto;
-      padding: 20px 28px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 14px;
-      flex-wrap: wrap;
-    }
-
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 14px;
-      text-decoration: none;
-      color: var(--gold-bright);
-      font-weight: 800;
-      letter-spacing: 0.8px;
-      font-size: 1.15rem;
-    }
-
-    .brand img {
-      width: 54px;
-      height: 54px;
-      object-fit: contain;
-      background: #fff;
-      border-radius: 50%;
-      padding: 4px;
-      border: 3px solid var(--gold-bright);
-      box-shadow: 0 0 18px rgba(250, 204, 21, 0.35);
-      flex-shrink: 0;
-    }
-
-    .brand-divider {
-      width: 2px;
-      height: 28px;
-      background: rgba(248, 250, 252, 0.45);
-      border-radius: 2px;
-    }
-
+    header { position: relative; z-index: 10; max-width: 1280px; margin: 0 auto; padding: 20px 28px; display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; }
+    .brand { display: flex; align-items: center; gap: 14px; text-decoration: none; color: var(--gold-bright); font-weight: 800; letter-spacing: 0.8px; font-size: 1.15rem; }
+    .brand img { width: 54px; height: 54px; object-fit: contain; background: #fff; border-radius: 50%; padding: 4px; border: 3px solid var(--gold-bright); box-shadow: 0 0 18px rgba(250, 204, 21, 0.35); flex-shrink: 0; }
+    .brand-divider { width: 2px; height: 28px; background: rgba(248, 250, 252, 0.45); border-radius: 2px; }
     .top-actions { display: flex; gap: 10px; align-items: center; }
 
-    .glass-pill {
-      text-decoration: none;
-      color: var(--text);
-      background: rgba(7, 20, 48, 0.78);
-      border: 2px solid var(--gold-bright);
-      backdrop-filter: blur(12px);
-      padding: 9px 22px;
-      border-radius: 999px;
-      font-size: 0.96rem;
-      font-weight: 700;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      box-shadow: 0 0 18px rgba(250, 204, 21, 0.22);
-      transition: transform 0.2s ease, background 0.2s ease;
-    }
-
+    .glass-pill { text-decoration: none; color: var(--text); background: rgba(7, 20, 48, 0.78); border: 2px solid var(--gold-bright); backdrop-filter: blur(12px); padding: 9px 22px; border-radius: 999px; font-size: 0.96rem; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; box-shadow: 0 0 18px rgba(250, 204, 21, 0.22); transition: transform 0.2s ease, background 0.2s ease; }
     .glass-pill:hover { transform: translateY(-1px); background: rgba(250, 204, 21, 0.16); }
 
-    .center-wrap {
-      position: relative;
-      z-index: 5;
-      min-height: calc(100vh - 98px);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 24px 20px 64px;
-    }
-
-    .glass-card {
-      width: 100%;
-      max-width: 440px;
-      background: var(--glass);
-      border: 2px solid var(--border-gold);
-      backdrop-filter: blur(18px);
-      border-radius: 28px;
-      padding: 36px 34px 34px;
-      box-shadow: 0 0 28px rgba(250, 204, 21, 0.26), 0 28px 65px rgba(0, 0, 0, 0.65), inset 0 0 22px rgba(250, 204, 21, 0.08);
-      position: relative;
-    }
-
-    .glass-card::before, .glass-card::after {
-      content: "";
-      position: absolute;
-      left: 14%;
-      right: 14%;
-      height: 3px;
-      background: radial-gradient(circle, rgba(254, 240, 138, 0.95), transparent 72%);
-      pointer-events: none;
-    }
+    .center-wrap { position: relative; z-index: 5; min-height: calc(100vh - 98px); display: flex; align-items: center; justify-content: center; padding: 24px 20px 64px; }
+    .glass-card { width: 100%; max-width: 440px; background: var(--glass); border: 2px solid var(--border-gold); backdrop-filter: blur(18px); border-radius: 28px; padding: 36px 34px 34px; box-shadow: 0 0 28px rgba(250, 204, 21, 0.26), 0 28px 65px rgba(0, 0, 0, 0.65), inset 0 0 22px rgba(250, 204, 21, 0.08); position: relative; }
+    .glass-card::before, .glass-card::after { content: ""; position: absolute; left: 14%; right: 14%; height: 3px; background: radial-gradient(circle, rgba(254, 240, 138, 0.95), transparent 72%); pointer-events: none; }
     .glass-card::before { top: -2px; }
     .glass-card::after { bottom: -2px; }
 
-    .card-logo {
-      display: block;
-      width: 108px;
-      height: 108px;
-      object-fit: contain;
-      background: #fff;
-      border-radius: 50%;
-      padding: 10px;
-      margin: 0 auto 18px;
-      border: 4px solid var(--gold-bright);
-      box-shadow: 0 0 26px rgba(250, 204, 21, 0.45), 0 12px 26px rgba(0, 0, 0, 0.45);
-    }
-
+    .card-logo { display: block; width: 108px; height: 108px; object-fit: contain; background: #fff; border-radius: 50%; padding: 10px; margin: 0 auto 18px; border: 4px solid var(--gold-bright); box-shadow: 0 0 26px rgba(250, 204, 21, 0.45), 0 12px 26px rgba(0, 0, 0, 0.45); }
     .login-title { text-align: center; font-size: 2.05rem; font-weight: 800; letter-spacing: -0.3px; margin-bottom: 6px; color: #fff; }
     .login-title span { color: var(--gold-bright); }
     .login-sub { text-align: center; color: var(--muted); font-size: 0.96rem; margin-bottom: 24px; }
 
-    .code-input {
-      width: 100%;
-      padding: 15px 18px;
-      border-radius: 16px;
-      border: 2px solid rgba(250, 204, 21, 0.85);
-      background: rgba(3, 10, 25, 0.88);
-      color: #fff;
-      font-size: 1.25rem;
-      text-align: center;
-      letter-spacing: 8px;
-      outline: none;
-      box-shadow: 0 0 18px rgba(250, 204, 21, 0.18), inset 0 0 12px rgba(0, 0, 0, 0.55);
-    }
+    .code-input { width: 100%; padding: 15px 18px; border-radius: 16px; border: 2px solid rgba(250, 204, 21, 0.85); background: rgba(3, 10, 25, 0.88); color: #fff; font-size: 1.25rem; text-align: center; letter-spacing: 8px; outline: none; box-shadow: 0 0 18px rgba(250, 204, 21, 0.18), inset 0 0 12px rgba(0, 0, 0, 0.55); }
     .code-input:focus { border-color: #fef08a; box-shadow: 0 0 24px rgba(250, 204, 21, 0.38); }
     .error-msg { color: #fda4af; font-size: 0.88rem; text-align: center; min-height: 22px; margin-top: 10px; }
 
-    .btn-enter {
-      width: 100%;
-      margin-top: 8px;
-      padding: 14px 20px;
-      border-radius: 16px;
-      border: 1px solid rgba(254, 249, 195, 0.65);
-      background: linear-gradient(180deg, #facc15 0%, #f59e0b 65%, #d97706 100%);
-      color: #091122;
-      font-size: 1.15rem;
-      font-weight: 800;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 10px;
-      box-shadow: 0 10px 26px rgba(245, 158, 11, 0.35);
-      transition: transform 0.18s ease, filter 0.18s ease;
-    }
+    .btn-enter { width: 100%; margin-top: 8px; padding: 14px 20px; border-radius: 16px; border: 1px solid rgba(254, 249, 195, 0.65); background: linear-gradient(180deg, #facc15 0%, #f59e0b 65%, #d97706 100%); color: #091122; font-size: 1.15rem; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 10px; box-shadow: 0 10px 26px rgba(245, 158, 11, 0.35); transition: transform 0.18s ease, filter 0.18s ease; }
     .btn-enter:hover { transform: translateY(-1.5px); filter: brightness(1.06); }
     .btn-enter:disabled { opacity: 0.65; cursor: not-allowed; }
 
     .boss-hub { width: 100%; max-width: 520px; text-align: center; }
-    .boss-greeting-wrap {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      min-height: 1.25em;
-      transform: translateX(-48px);
-      opacity: 0;
-      transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.35s ease;
-    }
+    .boss-greeting-wrap { display: inline-flex; align-items: center; justify-content: center; min-height: 1.25em; transform: translateX(-48px); opacity: 0; transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.35s ease; }
     .boss-greeting-wrap.slide-in { transform: translateX(0); opacity: 1; }
-    .boss-greeting {
-      font-size: clamp(2.1rem, 5vw, 3.2rem);
-      font-weight: 800;
-      letter-spacing: -0.5px;
-      margin-bottom: 8px;
-      background: linear-gradient(135deg, #ffffff 0%, #fef08a 55%, #f59e0b 100%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      white-space: nowrap;
-    }
+    .boss-greeting { font-size: clamp(2.1rem, 5vw, 3.2rem); font-weight: 800; letter-spacing: -0.5px; margin-bottom: 8px; background: linear-gradient(135deg, #ffffff 0%, #fef08a 55%, #f59e0b 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; white-space: nowrap; }
     .type-cursor { display: inline-block; width: 3px; height: 0.9em; margin-left: 4px; margin-bottom: 8px; background: var(--gold-bright); border-radius: 2px; animation: blink 0.8s steps(1) infinite; }
     .type-cursor.done { opacity: 0; animation: none; transition: opacity 0.4s ease; }
     @keyframes blink { 0%, 49% { opacity: 1; } 50%, 100% { opacity: 0; } }
     .boss-sub { color: var(--muted); font-size: 0.98rem; margin-bottom: 28px; }
     .glass-stack { display: flex; flex-direction: column; gap: 14px; }
-    .glass-action {
-      width: 100%;
-      padding: 17px 22px;
-      border-radius: 18px;
-      background: var(--glass);
-      border: 1.5px solid rgba(250, 204, 21, 0.55);
-      backdrop-filter: blur(18px);
-      color: var(--text);
-      font-size: 1.08rem;
-      font-weight: 700;
-      text-decoration: none;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
+    .glass-action { width: 100%; padding: 17px 22px; border-radius: 18px; background: var(--glass); border: 1.5px solid rgba(250, 204, 21, 0.55); backdrop-filter: blur(18px); color: var(--text); font-size: 1.08rem; font-weight: 700; text-decoration: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between; }
     .glass-action:hover { transform: translateY(-2px); background: rgba(250, 204, 21, 0.16); border-color: var(--gold-bright); }
     .glass-action span.tag { font-size: 0.78rem; font-weight: 600; color: var(--gold-bright); background: rgba(250, 204, 21, 0.14); border: 1px solid rgba(250, 204, 21, 0.35); padding: 4px 10px; border-radius: 999px; }
     .glass-action.danger:hover { background: rgba(244, 63, 94, 0.2); border-color: rgba(251, 113, 133, 0.7); }
@@ -296,17 +105,14 @@
     .modal-box label { display: block; color: var(--muted); font-size: 0.86rem; margin: 10px 0 4px; }
     .modal-box input, .modal-box textarea { width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid rgba(255, 255, 255, 0.18); background: #050f24; color: #fff; font-size: 0.95rem; }
     .modal-row { display: flex; gap: 10px; margin-top: 16px; flex-wrap: wrap; }
+    .preview-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 8px; margin-top: 10px; }
+    .preview-grid img { width: 100%; height: 84px; object-fit: cover; border-radius: 10px; border: 1px solid rgba(250, 204, 21, 0.45); }
     .letter-paper { background: #fff; color: #111; padding: 28px; border-radius: 12px; margin-top: 14px; font-family: Georgia, serif; line-height: 1.7; }
     .staff-info { display: grid; gap: 10px; margin: 18px 0; text-align: left; }
     .staff-row { background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.16); border-radius: 12px; padding: 12px 14px; display: flex; justify-content: space-between; align-items: center; gap: 12px; }
     .hidden { display: none !important; }
 
-    @media (max-width: 640px) {
-      header { padding: 16px 18px; }
-      .brand-divider { display: none; }
-      .glass-card { padding: 28px 22px; }
-    }
-
+    @media (max-width: 640px) { header { padding: 16px 18px; } .brand-divider { display: none; } .glass-card { padding: 28px 22px; } }
     @media print { body * { visibility: hidden !important; } #letterPrintArea, #letterPrintArea * { visibility: visible !important; } #letterPrintArea { position: fixed; inset: 0; margin: 0; border-radius: 0; } }
   </style>
 </head>
@@ -388,15 +194,15 @@
 
   <div id="projectModal" class="modal-bg" onclick="if(event.target===this)closeModals()">
     <div class="modal-box">
-      <h2>Add New Project (Live to GitHub)</h2>
+      <h2>Add New Project</h2>
       <label>Project Title</label><input type="text" id="projTitle" placeholder="e.g. Canal Lining — Wellawaya" />
       <label>Location</label><input type="text" id="projLoc" placeholder="e.g. Monaragala" />
-      <label>Project Image (JPG / PNG / WebP)</label>
-      <input type="file" id="projImage" accept="image/*" onchange="previewProjectImage(this)" />
-      <img id="projPreview" alt="Preview" style="display:none;width:100%;max-height:220px;object-fit:cover;border-radius:12px;margin-top:10px;border:1px solid rgba(250,204,21,0.45);" />
+      <label>Project Photos (Select multiple)</label>
+      <input type="file" id="projImage" accept="image/*" multiple onchange="previewProjectImages(this)" />
+      <div id="projPreviewGrid" class="preview-grid"></div>
       <label>Notes</label><textarea id="projDesc" rows="3" placeholder="Scope, status, or client details"></textarea>
       <div class="modal-row">
-        <button type="button" class="btn-enter" id="saveProjBtn" style="flex:1" onclick="saveProject()">Publish to GitHub</button>
+        <button type="button" class="btn-enter" id="saveProjBtn" style="flex:1" onclick="saveProject()">Publick</button>
         <button type="button" class="glass-pill" onclick="closeModals()">Close</button>
       </div>
       <div id="projectList" class="staff-info" style="margin-top:16px;"></div>
@@ -418,7 +224,7 @@
     const SESSION_KEY = 'ciss_portal_auth';
     const $ = id => document.getElementById(id);
     let typingTimer = null;
-    let pendingProjectImage = '';
+    let pendingProjectImages = [];
     let publishedProjects = [];
 
     function playBossGreeting(text = 'Hello Mr Gayan') {
@@ -478,28 +284,38 @@
       $('letterBody').innerHTML = `This is to certify that <strong>${name}</strong> has served with CISS Engineering as <strong>${role}</strong> since <strong>${date}</strong>. During this period, their conduct and work performance have been satisfactory.`;
     }
 
-    function previewProjectImage(input) {
-      const file = input.files && input.files[0];
-      const preview = $('projPreview');
-      pendingProjectImage = '';
-      if (!file) { preview.style.display = 'none'; preview.removeAttribute('src'); return; }
-      const reader = new FileReader();
-      reader.onload = function (ev) {
-        const img = new Image();
-        img.onload = function () {
-          const maxW = 1000;
-          const scale = Math.min(1, maxW / img.width);
-          const canvas = document.createElement('canvas');
-          canvas.width = Math.round(img.width * scale);
-          canvas.height = Math.round(img.height * scale);
-          canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
-          pendingProjectImage = canvas.toDataURL('image/jpeg', 0.8);
-          preview.src = pendingProjectImage;
-          preview.style.display = 'block';
+    function compressFile(file) {
+      return new Promise((resolve) => {
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          const img = new Image();
+          img.onload = () => {
+            const maxW = 1000;
+            const scale = Math.min(1, maxW / img.width);
+            const canvas = document.createElement('canvas');
+            canvas.width = Math.round(img.width * scale);
+            canvas.height = Math.round(img.height * scale);
+            canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+            resolve(canvas.toDataURL('image/jpeg', 0.8));
+          };
+          img.src = ev.target.result;
         };
-        img.src = ev.target.result;
-      };
-      reader.readAsDataURL(file);
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function previewProjectImages(input) {
+      const files = Array.from(input.files || []);
+      const grid = $('projPreviewGrid');
+      grid.innerHTML = '';
+      pendingProjectImages = [];
+      for (const f of files) {
+        const dataUrl = await compressFile(f);
+        pendingProjectImages.push(dataUrl);
+        const im = document.createElement('img');
+        im.src = dataUrl;
+        grid.appendChild(im);
+      }
     }
 
     async function fetchPublishedProjects() {
@@ -514,9 +330,9 @@
     }
 
     function openProjectModal() {
-      pendingProjectImage = '';
+      pendingProjectImages = [];
       $('projImage').value = '';
-      $('projPreview').style.display = 'none';
+      $('projPreviewGrid').innerHTML = '';
       $('projectModal').classList.add('open');
       fetchPublishedProjects();
     }
@@ -525,7 +341,7 @@
       const title = $('projTitle').value.trim(), loc = $('projLoc').value.trim(), desc = $('projDesc').value.trim();
       if (!title) return alert('Enter a project title.');
       const btn = $('saveProjBtn');
-      btn.disabled = true; btn.textContent = 'Publishing...';
+      btn.disabled = true; btn.textContent = 'Saving...';
       try {
         const res = await fetch(`${CISS_WORKER_URL}/publish-project`, {
           method: 'POST',
@@ -535,7 +351,7 @@
             title,
             loc,
             desc,
-            imageBase64: pendingProjectImage ? pendingProjectImage.split(',')[1] : '',
+            imagesBase64: pendingProjectImages.map(u => u.split(',')[1]),
             date: new Date().toLocaleDateString('en-GB')
           })
         });
@@ -543,18 +359,18 @@
         if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
         publishedProjects = Array.isArray(data.items) ? data.items : publishedProjects;
         $('projTitle').value = ''; $('projLoc').value = ''; $('projDesc').value = '';
-        $('projImage').value = ''; $('projPreview').style.display = 'none'; pendingProjectImage = '';
+        $('projImage').value = ''; $('projPreviewGrid').innerHTML = ''; pendingProjectImages = [];
         renderProjects();
-        alert('Published to GitHub! Live for all customers after GitHub Pages updates.');
+        alert('Saved! Live for all visitors shortly.');
       } catch (err) {
-        alert('Publish failed: ' + (err.message || err));
+        alert('Save failed: ' + (err.message || err));
       } finally {
-        btn.disabled = false; btn.textContent = 'Publish to GitHub';
+        btn.disabled = false; btn.textContent = 'Publick';
       }
     }
 
     async function deleteProject(id) {
-      if (!confirm('Delete this project from GitHub?')) return;
+      if (!confirm('Delete this project?')) return;
       try {
         const res = await fetch(`${CISS_WORKER_URL}/publish-project`, {
           method: 'POST',
@@ -572,14 +388,17 @@
 
     function renderProjects() {
       $('projectList').innerHTML = publishedProjects.length
-        ? publishedProjects.map(p => `
-            <div class="staff-row">
-              ${p.image ? `<img src="${p.image}" alt="${p.title}" style="width:64px;height:48px;object-fit:cover;border-radius:8px;flex-shrink:0;" />` : ''}
-              <span style="flex:1"><strong>${p.title}</strong><br><small style="color:#cbd5e1">${p.loc || ''} ${p.desc ? '— ' + p.desc : ''}</small></span>
-              <small>${p.date || ''}</small>
-              <button type="button" class="glass-pill" style="padding:5px 10px;font-size:0.78rem;" onclick="deleteProject(${p.id})">Delete</button>
-            </div>
-          `).join('')
+        ? publishedProjects.map(p => {
+            const imgs = Array.isArray(p.images) && p.images.length ? p.images : (p.image ? [p.image] : []);
+            return `
+              <div class="staff-row">
+                ${imgs[0] ? `<img src="${imgs[0]}" alt="${p.title}" style="width:64px;height:48px;object-fit:cover;border-radius:8px;flex-shrink:0;" />` : ''}
+                <span style="flex:1"><strong>${p.title}</strong> (${imgs.length} photo${imgs.length === 1 ? '' : 's'})<br><small style="color:#cbd5e1">${p.loc || ''} ${p.desc ? '— ' + p.desc : ''}</small></span>
+                <small>${p.date || ''}</small>
+                <button type="button" class="glass-pill" style="padding:5px 10px;font-size:0.78rem;" onclick="deleteProject(${p.id})">Delete</button>
+              </div>
+            `;
+          }).join('')
         : '<small style="color:#cbd5e1">No saved projects yet.</small>';
     }
 
