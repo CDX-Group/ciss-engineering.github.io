@@ -97,11 +97,14 @@
     .glass-action { width: 100%; padding: 17px 22px; border-radius: 18px; background: var(--glass); border: 1.5px solid rgba(250, 204, 21, 0.55); backdrop-filter: blur(18px); color: var(--text); font-size: 1.08rem; font-weight: 700; text-decoration: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between; }
     .glass-action:hover { transform: translateY(-2px); background: rgba(250, 204, 21, 0.16); border-color: var(--gold-bright); }
     .glass-action span.tag { font-size: 0.78rem; font-weight: 600; color: var(--gold-bright); background: rgba(250, 204, 21, 0.14); border: 1px solid rgba(250, 204, 21, 0.35); padding: 4px 10px; border-radius: 999px; }
+    .glass-action.live-meet { border-color: #22c55e; box-shadow: 0 0 22px rgba(34, 197, 94, 0.25); }
+    .glass-action.live-meet span.tag { color: #86efac; background: rgba(34, 197, 94, 0.18); border-color: rgba(74, 222, 128, 0.5); }
     .glass-action.danger:hover { background: rgba(244, 63, 94, 0.2); border-color: rgba(251, 113, 133, 0.7); }
 
     .modal-bg { position: fixed; inset: 0; z-index: 40; background: rgba(4, 11, 28, 0.82); backdrop-filter: blur(8px); display: none; align-items: center; justify-content: center; padding: 20px; }
     .modal-bg.open { display: flex; }
     .modal-box { width: 100%; max-width: 640px; max-height: 90vh; overflow-y: auto; background: #0a1936; border: 1.5px solid rgba(250, 204, 21, 0.55); border-radius: 20px; padding: 26px; }
+    .modal-box.meeting-modal-box { max-width: 980px; width: 96vw; padding: 18px; }
     .modal-box h2 { color: var(--gold-bright); margin-bottom: 14px; }
     .modal-box label { display: block; color: var(--muted); font-size: 0.86rem; margin: 10px 0 4px; }
     .modal-box input, .modal-box textarea { width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid rgba(255, 255, 255, 0.18); background: #050f24; color: #fff; font-size: 0.95rem; }
@@ -111,9 +114,12 @@
     .letter-paper { background: #fff; color: #111; padding: 28px; border-radius: 12px; margin-top: 14px; font-family: Georgia, serif; line-height: 1.7; }
     .staff-info { display: grid; gap: 10px; margin: 18px 0; text-align: left; }
     .staff-row { background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.16); border-radius: 12px; padding: 12px 14px; display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+
+    .meet-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
+    .meet-frame { width: 100%; height: 68vh; min-height: 420px; border: 1px solid rgba(250, 204, 21, 0.4); border-radius: 14px; background: #050f24; }
     .hidden { display: none !important; }
 
-    @media (max-width: 640px) { header { padding: 16px 18px; } .brand-divider { display: none; } .glass-card { padding: 28px 22px; } }
+    @media (max-width: 640px) { header { padding: 16px 18px; } .brand-divider { display: none; } .glass-card { padding: 28px 22px; } .meet-frame { height: 62vh; min-height: 360px; } }
     @media print { body * { visibility: hidden !important; } #letterPrintArea, #letterPrintArea * { visibility: visible !important; } #letterPrintArea { position: fixed; inset: 0; margin: 0; border-radius: 0; } }
   </style>
 </head>
@@ -151,6 +157,7 @@
       </div>
       <p class="boss-sub">CISS Engineering Management Controls</p>
       <div class="glass-stack">
+        <button type="button" class="glass-action live-meet" onclick="openMeetingSetup()"><span>Staff Meeting</span><span class="tag" id="bossMeetTag">Video Call</span></button>
         <a class="glass-action" href="paysheet.html"><span>Pay slip</span><span class="tag">Generator</span></a>
         <button type="button" class="glass-action" onclick="openLetterModal()"><span>Service Letter</span><span class="tag">Letter</span></button>
         <button type="button" class="glass-action" onclick="openProjectModal()"><span>Add New Project</span><span class="tag">+ Project</span></button>
@@ -167,12 +174,53 @@
         <div class="staff-row"><span>Role</span><strong>Staff Member</strong></div>
       </div>
       <div class="glass-stack">
+        <button type="button" class="glass-action live-meet" onclick="joinStaffMeeting()">
+          <span id="staffMeetLabel">Join Staff Meeting</span>
+          <span class="tag" id="staffMeetTag">Live Room</span>
+        </button>
         <a class="glass-action" href="quote.html"><span>Submit Site Inquiry</span><span class="tag">Form</span></a>
         <button type="button" class="glass-action danger" onclick="logout()"><span>Logout</span><span class="tag">Exit</span></button>
       </div>
     </section>
   </main>
 
+  <!-- Boss Meeting Setup Modal -->
+  <div id="meetSetupModal" class="modal-bg" onclick="if(event.target===this)closeModals()">
+    <div class="modal-box">
+      <h2>Staff Meeting Room</h2>
+      <label>Meeting Topic / Title</label>
+      <input type="text" id="meetTopic" placeholder="e.g. Weekly Site Progress & Schedule" value="CISS Staff Meeting" />
+      <div id="meetStatusBox" class="staff-info" style="margin-top:14px;">
+        <small style="color:#cbd5e1">Checking active meeting status...</small>
+      </div>
+      <div class="modal-row">
+        <button type="button" class="btn-enter" id="startMeetBtn" style="flex:1" onclick="startAndPublishMeeting()">Start &amp; Notify Staff</button>
+        <button type="button" class="glass-pill" id="rejoinMeetBtn" style="display:none;" onclick="openActiveRoom()">Join Active Room</button>
+        <button type="button" class="glass-pill" id="endMeetBtn" style="display:none;border-color:#fb7185;color:#fecdd3;" onclick="endStaffMeeting()">End Meeting</button>
+        <button type="button" class="glass-pill" onclick="closeModals()">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Live Video Meeting Room Modal -->
+  <div id="meetRoomModal" class="modal-bg">
+    <div class="modal-box meeting-modal-box">
+      <div class="meet-head">
+        <div>
+          <h2 id="liveRoomTitle" style="margin-bottom:2px;">CISS Staff Meeting</h2>
+          <small id="liveRoomSub" style="color:#cbd5e1;">Camera, Mic &amp; Screen Share enabled</small>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <a id="openExternalMeetBtn" class="glass-pill" href="#" target="_blank" rel="noopener" style="padding:7px 14px;font-size:0.84rem;">Open Fullscreen</a>
+          <button type="button" id="roomEndBtn" class="glass-pill hidden" style="padding:7px 14px;font-size:0.84rem;border-color:#fb7185;color:#fecdd3;" onclick="endStaffMeeting()">End for All</button>
+          <button type="button" class="glass-pill" style="padding:7px 14px;font-size:0.84rem;" onclick="leaveMeetingRoom()">Leave</button>
+        </div>
+      </div>
+      <iframe id="jitsiFrame" class="meet-frame" allow="camera; microphone; fullscreen; display-capture; autoplay" allowfullscreen></iframe>
+    </div>
+  </div>
+
+  <!-- Service Letter Modal -->
   <div id="letterModal" class="modal-bg" onclick="if(event.target===this)closeModals()">
     <div class="modal-box">
       <h2>Service Letter Generator</h2>
@@ -193,6 +241,7 @@
     </div>
   </div>
 
+  <!-- Add New Project Modal -->
   <div id="projectModal" class="modal-bg" onclick="if(event.target===this)closeModals()">
     <div class="modal-box">
       <h2>Add New Project</h2>
@@ -223,10 +272,17 @@
       '1007': { name: 'Staff 7', id: 'CISS_ST_007', role: 'staff' }
     };
     const SESSION_KEY = 'ciss_portal_auth';
+    const DEFAULT_ROOM = 'CISSEngineeringStaffRoom2026';
     const $ = id => document.getElementById(id);
     let typingTimer = null;
     let pendingProjectImages = [];
     let publishedProjects = [];
+    let currentMeeting = null;
+
+    function getCurrentUser() {
+      const code = sessionStorage.getItem(SESSION_KEY);
+      return code && USERS[code] ? { code, ...USERS[code] } : null;
+    }
 
     function playBossGreeting(text = 'Hello Mr Gayan') {
       clearTimeout(typingTimer);
@@ -254,14 +310,15 @@
     }
 
     function logout() {
-      clearTimeout(typingTimer); sessionStorage.removeItem(SESSION_KEY);
+      clearTimeout(typingTimer);
+      leaveMeetingRoom();
+      sessionStorage.removeItem(SESSION_KEY);
       $('codeInput').value = ''; $('bossGreeting').textContent = '';
       $('bossGreetingWrap').classList.remove('slide-in'); render(false);
     }
 
     function render(animateBoss = false) {
-      const code = sessionStorage.getItem(SESSION_KEY);
-      const user = code && USERS[code];
+      const user = getCurrentUser();
       $('loginView').classList.toggle('hidden', !!user);
       $('bossView').classList.toggle('hidden', !(user && user.role === 'boss'));
       $('staffView').classList.toggle('hidden', !(user && user.role === 'staff'));
@@ -269,14 +326,156 @@
       if (user && user.role === 'boss') {
         if (animateBoss) playBossGreeting(`Hello ${user.name}`);
         else { $('bossGreeting').textContent = `Hello ${user.name}`; $('bossGreetingWrap').classList.add('slide-in'); $('typeCursor').classList.add('done'); }
+        refreshMeetingStatus();
       } else if (user && user.role === 'staff') {
         $('staffTitle').textContent = `Hello ${user.name}`; $('staffId').textContent = user.id;
+        refreshMeetingStatus();
       }
       if (!user) setTimeout(() => $('codeInput').focus(), 40);
     }
 
     $('codeInput').addEventListener('keydown', e => { if (e.key === 'Enter') login(); });
-    function closeModals() { $('letterModal').classList.remove('open'); $('projectModal').classList.remove('open'); }
+    function closeModals() {
+      $('letterModal').classList.remove('open');
+      $('projectModal').classList.remove('open');
+      $('meetSetupModal').classList.remove('open');
+    }
+
+    /* ---------------- Staff Video Meeting ---------------- */
+    async function refreshMeetingStatus() {
+      try {
+        const res = await fetch(`./meeting.json?t=${Date.now()}`, { cache: 'no-store' });
+        if (res.ok) {
+          const data = await res.json();
+          if (data && data.active && data.room) currentMeeting = data;
+          else currentMeeting = null;
+        }
+      } catch {}
+
+      if (currentMeeting && currentMeeting.active) {
+        $('bossMeetTag').textContent = 'LIVE NOW';
+        $('staffMeetLabel').textContent = `Join: ${currentMeeting.topic || 'Staff Meeting'}`;
+        $('staffMeetTag').textContent = 'LIVE NOW';
+      } else {
+        $('bossMeetTag').textContent = 'Video Call';
+        $('staffMeetLabel').textContent = 'Join Staff Meeting';
+        $('staffMeetTag').textContent = 'Meeting Room';
+      }
+      renderMeetSetupState();
+    }
+
+    function renderMeetSetupState() {
+      const box = $('meetStatusBox');
+      if (!box) return;
+      if (currentMeeting && currentMeeting.active) {
+        box.innerHTML = `
+          <div class="staff-row"><span>Status</span><strong style="color:#86efac;">LIVE</strong></div>
+          <div class="staff-row"><span>Topic</span><strong>${currentMeeting.topic}</strong></div>
+          <div class="staff-row"><span>Started</span><small>${currentMeeting.startedAt || ''}</small></div>
+        `;
+        $('rejoinMeetBtn').style.display = 'inline-flex';
+        $('endMeetBtn').style.display = 'inline-flex';
+      } else {
+        box.innerHTML = `<small style="color:#cbd5e1">No active meeting right now. Enter a topic and click Start.</small>`;
+        $('rejoinMeetBtn').style.display = 'none';
+        $('endMeetBtn').style.display = 'none';
+      }
+    }
+
+    function openMeetingSetup() {
+      $('meetSetupModal').classList.add('open');
+      refreshMeetingStatus();
+    }
+
+    function buildJitsiUrl(room, displayName) {
+      const safeRoom = encodeURIComponent(room || DEFAULT_ROOM);
+      const safeName = encodeURIComponent(displayName || 'CISS Team');
+      return `https://meet.jit.si/${safeRoom}#userInfo.displayName="${safeName}"&config.prejoinPageEnabled=false&config.startWithAudioMuted=false&config.startWithVideoMuted=false`;
+    }
+
+    function launchRoom(room, topic) {
+      const user = getCurrentUser();
+      const displayName = user ? `${user.name} (${user.id})` : 'CISS Team';
+      const url = buildJitsiUrl(room, displayName);
+      closeModals();
+      $('liveRoomTitle').textContent = topic || 'CISS Staff Meeting';
+      $('liveRoomSub').textContent = `Joined as ${displayName}`;
+      $('openExternalMeetBtn').href = url;
+      $('roomEndBtn').classList.toggle('hidden', !(user && user.role === 'boss'));
+      $('jitsiFrame').src = url;
+      $('meetRoomModal').classList.add('open');
+    }
+
+    function leaveMeetingRoom() {
+      $('jitsiFrame').src = 'about:blank';
+      $('meetRoomModal').classList.remove('open');
+    }
+
+    function openActiveRoom() {
+      const room = (currentMeeting && currentMeeting.room) || DEFAULT_ROOM;
+      const topic = (currentMeeting && currentMeeting.topic) || 'CISS Staff Meeting';
+      launchRoom(room, topic);
+    }
+
+    async function startAndPublishMeeting() {
+      const topic = $('meetTopic').value.trim() || 'CISS Staff Meeting';
+      const room = `CISSEngineering_${Date.now()}`;
+      const btn = $('startMeetBtn');
+      btn.disabled = true;
+      btn.textContent = 'Starting...';
+      try {
+        const res = await fetch(`${CISS_WORKER_URL}/publish-meeting`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            action: 'start',
+            room,
+            topic,
+            host: 'Mr. Gayan',
+            startedAt: new Date().toLocaleString('en-GB')
+          })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
+        currentMeeting = data.meeting || { active: true, room, topic };
+        $('bossMeetTag').textContent = 'LIVE NOW';
+        launchRoom(room, topic);
+      } catch (err) {
+        // Fallback so Boss can still open room immediately even if network hiccups
+        launchRoom(DEFAULT_ROOM, topic);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Start & Notify Staff';
+      }
+    }
+
+    async function endStaffMeeting() {
+      if (!confirm('End this meeting for all staff?')) return;
+      leaveMeetingRoom();
+      try {
+        await fetch(`${CISS_WORKER_URL}/publish-meeting`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ action: 'end' })
+        });
+      } catch {}
+      currentMeeting = null;
+      $('bossMeetTag').textContent = 'Video Call';
+      $('staffMeetLabel').textContent = 'Join Staff Meeting';
+      $('staffMeetTag').textContent = 'Meeting Room';
+      renderMeetSetupState();
+    }
+
+    async function joinStaffMeeting() {
+      await refreshMeetingStatus();
+      if (currentMeeting && currentMeeting.active && currentMeeting.room) {
+        launchRoom(currentMeeting.room, currentMeeting.topic || 'CISS Staff Meeting');
+      } else {
+        launchRoom(DEFAULT_ROOM, 'CISS Staff Meeting Room');
+      }
+    }
+
+    /* ---------------- Service Letter ---------------- */
     function openLetterModal() { renderLetter(); $('letterModal').classList.add('open'); }
     function renderLetter() {
       const name = $('slName').value.trim() || '[Employee Name]';
@@ -285,6 +484,7 @@
       $('letterBody').innerHTML = `This is to certify that <strong>${name}</strong> has served with CISS Engineering as <strong>${role}</strong> since <strong>${date}</strong>. During this period, their conduct and work performance have been satisfactory.`;
     }
 
+    /* ---------------- Projects ---------------- */
     function compressFile(file) {
       return new Promise((resolve) => {
         const reader = new FileReader();
