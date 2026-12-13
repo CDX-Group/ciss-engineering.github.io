@@ -104,7 +104,7 @@
     .modal-bg { position: fixed; inset: 0; z-index: 40; background: rgba(4, 11, 28, 0.82); backdrop-filter: blur(8px); display: none; align-items: center; justify-content: center; padding: 20px; }
     .modal-bg.open { display: flex; }
     .modal-box { width: 100%; max-width: 640px; max-height: 90vh; overflow-y: auto; background: #0a1936; border: 1.5px solid rgba(250, 204, 21, 0.55); border-radius: 20px; padding: 26px; }
-    .modal-box.meeting-modal-box { max-width: 980px; width: 96vw; padding: 18px; }
+    .modal-box.meeting-modal-box { max-width: 1020px; width: 96vw; padding: 18px; }
     .modal-box h2 { color: var(--gold-bright); margin-bottom: 14px; }
     .modal-box label { display: block; color: var(--muted); font-size: 0.86rem; margin: 10px 0 4px; }
     .modal-box input, .modal-box textarea { width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid rgba(255, 255, 255, 0.18); background: #050f24; color: #fff; font-size: 0.95rem; }
@@ -116,7 +116,7 @@
     .staff-row { background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.16); border-radius: 12px; padding: 12px 14px; display: flex; justify-content: space-between; align-items: center; gap: 12px; }
 
     .meet-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
-    .meet-frame { width: 100%; height: 68vh; min-height: 420px; border: 1px solid rgba(250, 204, 21, 0.4); border-radius: 14px; background: #050f24; }
+    .meet-frame { width: 100%; height: 68vh; min-height: 440px; border: 1px solid rgba(250, 204, 21, 0.4); border-radius: 14px; background: #050f24; }
     .hidden { display: none !important; }
 
     @media (max-width: 640px) { header { padding: 16px 18px; } .brand-divider { display: none; } .glass-card { padding: 28px 22px; } .meet-frame { height: 62vh; min-height: 360px; } }
@@ -184,7 +184,6 @@
     </section>
   </main>
 
-  <!-- Boss Meeting Setup Modal -->
   <div id="meetSetupModal" class="modal-bg" onclick="if(event.target===this)closeModals()">
     <div class="modal-box">
       <h2>Staff Meeting Room</h2>
@@ -202,16 +201,15 @@
     </div>
   </div>
 
-  <!-- Live Video Meeting Room Modal -->
   <div id="meetRoomModal" class="modal-bg">
     <div class="modal-box meeting-modal-box">
       <div class="meet-head">
         <div>
           <h2 id="liveRoomTitle" style="margin-bottom:2px;">CISS Staff Meeting</h2>
-          <small id="liveRoomSub" style="color:#cbd5e1;">Camera, Mic &amp; Screen Share enabled</small>
+          <small id="liveRoomSub" style="color:#cbd5e1;">No moderator lock &bull; Camera, Mic &amp; Screen Share</small>
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
-          <a id="openExternalMeetBtn" class="glass-pill" href="#" target="_blank" rel="noopener" style="padding:7px 14px;font-size:0.84rem;">Open Fullscreen</a>
+          <a id="openExternalMeetBtn" class="glass-pill" href="#" target="_blank" rel="noopener" style="padding:7px 14px;font-size:0.84rem;">Open in New Tab</a>
           <button type="button" id="roomEndBtn" class="glass-pill hidden" style="padding:7px 14px;font-size:0.84rem;border-color:#fb7185;color:#fecdd3;" onclick="endStaffMeeting()">End for All</button>
           <button type="button" class="glass-pill" style="padding:7px 14px;font-size:0.84rem;" onclick="leaveMeetingRoom()">Leave</button>
         </div>
@@ -220,7 +218,6 @@
     </div>
   </div>
 
-  <!-- Service Letter Modal -->
   <div id="letterModal" class="modal-bg" onclick="if(event.target===this)closeModals()">
     <div class="modal-box">
       <h2>Service Letter Generator</h2>
@@ -241,7 +238,6 @@
     </div>
   </div>
 
-  <!-- Add New Project Modal -->
   <div id="projectModal" class="modal-bg" onclick="if(event.target===this)closeModals()">
     <div class="modal-box">
       <h2>Add New Project</h2>
@@ -272,7 +268,7 @@
       '1007': { name: 'Staff 7', id: 'CISS_ST_007', role: 'staff' }
     };
     const SESSION_KEY = 'ciss_portal_auth';
-    const DEFAULT_ROOM = 'CISSEngineeringStaffRoom2026';
+    const DEFAULT_ROOM = 'CISSEngineeringStaff2026';
     const $ = id => document.getElementById(id);
     let typingTimer = null;
     let pendingProjectImages = [];
@@ -341,14 +337,12 @@
       $('meetSetupModal').classList.remove('open');
     }
 
-    /* ---------------- Staff Video Meeting ---------------- */
     async function refreshMeetingStatus() {
       try {
         const res = await fetch(`./meeting.json?t=${Date.now()}`, { cache: 'no-store' });
         if (res.ok) {
           const data = await res.json();
-          if (data && data.active && data.room) currentMeeting = data;
-          else currentMeeting = null;
+          currentMeeting = (data && data.active && data.room) ? data : null;
         }
       } catch {}
 
@@ -387,19 +381,19 @@
       refreshMeetingStatus();
     }
 
-    function buildJitsiUrl(room, displayName) {
-      const safeRoom = encodeURIComponent(room || DEFAULT_ROOM);
-      const safeName = encodeURIComponent(displayName || 'CISS Team');
-      return `https://meet.jit.si/${safeRoom}#userInfo.displayName="${safeName}"&config.prejoinPageEnabled=false&config.startWithAudioMuted=false&config.startWithVideoMuted=false`;
+    function buildRoomUrl(room, displayName) {
+      const cleanRoom = String(room || DEFAULT_ROOM).replace(/[^a-zA-Z0-9_-]/g, '');
+      const label = encodeURIComponent(displayName || 'CISS Team');
+      return `https://vdo.ninja/?room=${encodeURIComponent(cleanRoom)}&label=${label}&webcam&mic&screenshare`;
     }
 
     function launchRoom(room, topic) {
       const user = getCurrentUser();
       const displayName = user ? `${user.name} (${user.id})` : 'CISS Team';
-      const url = buildJitsiUrl(room, displayName);
+      const url = buildRoomUrl(room, displayName);
       closeModals();
       $('liveRoomTitle').textContent = topic || 'CISS Staff Meeting';
-      $('liveRoomSub').textContent = `Joined as ${displayName}`;
+      $('liveRoomSub').textContent = `Joined as ${displayName} • Direct P2P (No moderator lock)`;
       $('openExternalMeetBtn').href = url;
       $('roomEndBtn').classList.toggle('hidden', !(user && user.role === 'boss'));
       $('jitsiFrame').src = url;
@@ -419,7 +413,7 @@
 
     async function startAndPublishMeeting() {
       const topic = $('meetTopic').value.trim() || 'CISS Staff Meeting';
-      const room = `CISSEngineering_${Date.now()}`;
+      const room = `CISSEngineering${Date.now()}`;
       const btn = $('startMeetBtn');
       btn.disabled = true;
       btn.textContent = 'Starting...';
@@ -440,8 +434,7 @@
         currentMeeting = data.meeting || { active: true, room, topic };
         $('bossMeetTag').textContent = 'LIVE NOW';
         launchRoom(room, topic);
-      } catch (err) {
-        // Fallback so Boss can still open room immediately even if network hiccups
+      } catch {
         launchRoom(DEFAULT_ROOM, topic);
       } finally {
         btn.disabled = false;
@@ -475,7 +468,6 @@
       }
     }
 
-    /* ---------------- Service Letter ---------------- */
     function openLetterModal() { renderLetter(); $('letterModal').classList.add('open'); }
     function renderLetter() {
       const name = $('slName').value.trim() || '[Employee Name]';
@@ -484,7 +476,6 @@
       $('letterBody').innerHTML = `This is to certify that <strong>${name}</strong> has served with CISS Engineering as <strong>${role}</strong> since <strong>${date}</strong>. During this period, their conduct and work performance have been satisfactory.`;
     }
 
-    /* ---------------- Projects ---------------- */
     function compressFile(file) {
       return new Promise((resolve) => {
         const reader = new FileReader();
