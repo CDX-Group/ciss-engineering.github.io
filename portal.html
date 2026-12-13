@@ -206,7 +206,7 @@
       <div class="meet-head">
         <div>
           <h2 id="liveRoomTitle" style="margin-bottom:2px;">CISS Staff Meeting</h2>
-          <small id="liveRoomSub" style="color:#cbd5e1;">No moderator lock &bull; Camera, Mic &amp; Screen Share</small>
+          <small id="liveRoomSub" style="color:#cbd5e1;">Fast P2P Mode &bull; Camera, Mic &amp; Screen Share</small>
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
           <a id="openExternalMeetBtn" class="glass-pill" href="#" target="_blank" rel="noopener" style="padding:7px 14px;font-size:0.84rem;">Open in New Tab</a>
@@ -269,11 +269,15 @@
     };
     const SESSION_KEY = 'ciss_portal_auth';
     const DEFAULT_ROOM = 'CISSEngineeringStaff2026';
+    const MEETING_POLL_MS = 3000;
     const $ = id => document.getElementById(id);
+
     let typingTimer = null;
     let pendingProjectImages = [];
     let publishedProjects = [];
     let currentMeeting = null;
+    let meetingPollTimer = null;
+    let activeSessionId = null;
 
     function getCurrentUser() {
       const code = sessionStorage.getItem(SESSION_KEY);
@@ -307,6 +311,7 @@
 
     function logout() {
       clearTimeout(typingTimer);
+      stopMeetingPolling();
       leaveMeetingRoom();
       sessionStorage.removeItem(SESSION_KEY);
       $('codeInput').value = ''; $('bossGreeting').textContent = '';
@@ -323,9 +328,13 @@
         if (animateBoss) playBossGreeting(`Hello ${user.name}`);
         else { $('bossGreeting').textContent = `Hello ${user.name}`; $('bossGreetingWrap').classList.add('slide-in'); $('typeCursor').classList.add('done'); }
         refreshMeetingStatus();
+        startMeetingPolling();
       } else if (user && user.role === 'staff') {
         $('staffTitle').textContent = `Hello ${user.name}`; $('staffId').textContent = user.id;
         refreshMeetingStatus();
+        startMeetingPolling();
+      } else {
+        stopMeetingPolling();
       }
       if (!user) setTimeout(() => $('codeInput').focus(), 40);
     }
@@ -337,9 +346,52 @@
       $('meetSetupModal').classList.remove('open');
     }
 
+    function startMeetingPolling() {
+      stopMeetingPolling();
+      meetingPollTimer = setInterval(async () => {
+        const user = getCurrentUser();
+        if (!user) return;
+        const prevSession = currentMeeting?.sessionId || null;
+        await refreshMeetingStatus();
+
+        const isInRoom = $('meetRoomModal').classList.contains('open');
+        if (!isInRoom) return;
+
+        const ended = !currentMeeting || !currentMeeting.active;
+        const sessionChanged = activeSessionId && currentMeeting?.sessionId && currentMeeting.sessionId !== activeSessionId;
+
+        if (ended || sessionChanged) {
+          forceCloseRoomForAll('Meeting ended by Mr. Gayan.');
+        } else if (prevSession !== currentMeeting?.sessionId) {
+          activeSessionId = currentMeeting.sessionId;
+        }
+      }, MEETING_POLL_MS);
+    }
+
+    function stopMeetingPolling() {
+      if (meetingPollTimer) {
+        clearInterval(meetingPollTimer);
+        meetingPollTimer = null;
+      }
+    }
+
+    function forceCloseRoomForAll(reason = 'Meeting ended.') {
+      leaveMeetingRoom();
+      activeSessionId = null;
+      currentMeeting = null;
+      $('bossMeetTag').textContent = 'Video Call';
+      $('staffMeetLabel').textContent = 'Join Staff Meeting';
+      $('staffMeetTag').textContent = 'Meeting Room';
+      renderMeetSetupState();
+      alert(reason);
+    }
+
     async function refreshMeetingStatus() {
       try {
-        const res = await fetch(`./meeting.json?t=${Date.now()}`, { cache: 'no-store' });
+        const res = await fetch(`./meeting.json?t=${Date.now()}`, {
+          cache: 'no-store',
+          headers: { 'Cache-Control': 'no-cache', 'Pragma': 'no-cache' }
+        });
         if (res.ok) {
           const data = await res.json();
           currentMeeting = (data && data.active && data.room) ? data : null;
@@ -384,20 +436,22 @@
     function buildRoomUrl(room, displayName) {
       const cleanRoom = String(room || DEFAULT_ROOM).replace(/[^a-zA-Z0-9_-]/g, '');
       const label = encodeURIComponent(displayName || 'CISS Team');
-      return `https://vdo.ninja/?room=${encodeURIComponent(cleanRoom)}&label=${label}&webcam&mic&screenshare`;
+      return `https://vdo.ninja/?room=${encodeURIComponent(cleanRoom)}&label=${label}&webcam&mic&screenshare&quality=0&bitrate=450&fps=20&autostart&cleanish`;
     }
 
-    function launchRoom(room, topic) {
+    function launchRoom(room, topic, sessionId = null) {
       const user = getCurrentUser();
       const displayName = user ? `${user.name} (${user.id})` : 'CISS Team';
       const url = buildRoomUrl(room, displayName);
+      activeSessionId = sessionId || currentMeeting?.sessionId || room;
       closeModals();
       $('liveRoomTitle').textContent = topic || 'CISS Staff Meeting';
-      $('liveRoomSub').textContent = `Joined as ${displayName} • Direct P2P (No moderator lock)`;
+      $('liveRoomSub').textContent = `Joined as ${displayName} • Fast P2P Mode`;
       $('openExternalMeetBtn').href = url;
       $('roomEndBtn').classList.toggle('hidden', !(user && user.role === 'boss'));
       $('jitsiFrame').src = url;
       $('meetRoomModal').classList.add('open');
+      startMeetingPolling();
     }
 
     function leaveMeetingRoom() {
@@ -408,12 +462,14 @@
     function openActiveRoom() {
       const room = (currentMeeting && currentMeeting.room) || DEFAULT_ROOM;
       const topic = (currentMeeting && currentMeeting.topic) || 'CISS Staff Meeting';
-      launchRoom(room, topic);
+      launchRoom(room, topic, currentMeeting?.sessionId || null);
     }
 
     async function startAndPublishMeeting() {
       const topic = $('meetTopic').value.trim() || 'CISS Staff Meeting';
-      const room = `CISSEngineering${Date.now()}`;
+      const now = Date.now();
+      const room = `CISSEngineering${now}`;
+      const sessionId = `sess_${now}`;
       const btn = $('startMeetBtn');
       btn.disabled = true;
       btn.textContent = 'Starting...';
@@ -424,6 +480,7 @@
           body: JSON.stringify({
             action: 'start',
             room,
+            sessionId,
             topic,
             host: 'Mr. Gayan',
             startedAt: new Date().toLocaleString('en-GB')
@@ -431,11 +488,11 @@
         });
         const data = await res.json().catch(() => ({}));
         if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
-        currentMeeting = data.meeting || { active: true, room, topic };
+        currentMeeting = data.meeting || { active: true, room, sessionId, topic };
         $('bossMeetTag').textContent = 'LIVE NOW';
-        launchRoom(room, topic);
+        launchRoom(room, topic, sessionId);
       } catch {
-        launchRoom(DEFAULT_ROOM, topic);
+        launchRoom(DEFAULT_ROOM, topic, sessionId);
       } finally {
         btn.disabled = false;
         btn.textContent = 'Start & Notify Staff';
@@ -444,27 +501,23 @@
 
     async function endStaffMeeting() {
       if (!confirm('End this meeting for all staff?')) return;
-      leaveMeetingRoom();
       try {
         await fetch(`${CISS_WORKER_URL}/publish-meeting`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ action: 'end' })
+          body: JSON.stringify({ action: 'end', sessionId: activeSessionId })
         });
       } catch {}
-      currentMeeting = null;
-      $('bossMeetTag').textContent = 'Video Call';
-      $('staffMeetLabel').textContent = 'Join Staff Meeting';
-      $('staffMeetTag').textContent = 'Meeting Room';
-      renderMeetSetupState();
+      forceCloseRoomForAll('Meeting ended for all staff.');
     }
 
     async function joinStaffMeeting() {
       await refreshMeetingStatus();
+      startMeetingPolling();
       if (currentMeeting && currentMeeting.active && currentMeeting.room) {
-        launchRoom(currentMeeting.room, currentMeeting.topic || 'CISS Staff Meeting');
+        launchRoom(currentMeeting.room, currentMeeting.topic || 'CISS Staff Meeting', currentMeeting.sessionId);
       } else {
-        launchRoom(DEFAULT_ROOM, 'CISS Staff Meeting Room');
+        launchRoom(DEFAULT_ROOM, 'CISS Staff Meeting Room', null);
       }
     }
 
