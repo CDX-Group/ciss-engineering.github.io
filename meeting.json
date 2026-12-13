@@ -1,3 +1,7 @@
 {
-  "active": false
+  "active": true,
+  "room": "CISSEngineering1797168355755",
+  "topic": "CISS Staff Meeting",
+  "host": "Mr. Gayan",
+  "startedAt": "13/12/2026, 18:55:55"
 }
