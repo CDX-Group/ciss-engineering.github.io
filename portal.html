@@ -3,138 +3,388 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CISS Portal | Team Login &amp; Workspace</title>
+  <title>Portal Login | CISS Engineering</title>
+  <link id="dynamic-favicon" rel="icon" type="image/png" href="logo.jpg" />
+  <script>
+    (function () {
+      const img = new Image();
+      img.crossOrigin = "anonymous";
+      img.src = "logo.jpg";
+      img.onload = function () {
+        const size = 128;
+        const canvas = document.createElement("canvas");
+        canvas.width = size;
+        canvas.height = size;
+        const ctx = canvas.getContext("2d");
+        ctx.beginPath(); ctx.arc(size / 2, size / 2, size / 2, 0, Math.PI * 2);
+        ctx.fillStyle = "#ffffff"; ctx.fill(); ctx.clip();
+        const scale = Math.min(size / img.width, size / img.height) * 0.84;
+        const w = img.width * scale, h = img.height * scale;
+        ctx.drawImage(img, (size - w) / 2, (size - h) / 2, w, h);
+        ctx.beginPath(); ctx.arc(size / 2, size / 2, size / 2 - 3, 0, Math.PI * 2);
+        ctx.lineWidth = 6; ctx.strokeStyle = "#f5a623"; ctx.stroke();
+        const link = document.getElementById("dynamic-favicon");
+        if (link) link.href = canvas.toDataURL("image/png");
+      };
+    })();
+  </script>
   <style>
+    :root {
+      --bg-deep: #041029;
+      --bg-mid: #082357;
+      --glass: rgba(6, 17, 42, 0.88);
+      --glass-strong: rgba(255, 255, 255, 0.08);
+      --gold: #fbbf24;
+      --gold-bright: #facc15;
+      --gold-dark: #d97706;
+      --border-gold: rgba(250, 204, 21, 0.88);
+      --text: #f8fafc;
+      --muted: #cbd5e1;
+    }
+
     * { box-sizing: border-box; margin: 0; padding: 0; }
-    html, body { min-height: 100%; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; color: #fff; background: #090d16; overflow-x: hidden; }
-    .bg-scene {
-      position: fixed; inset: 0; z-index: 0;
+
+    body {
+      min-height: 100vh;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      color: var(--text);
+      background: #041028;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    .eng-scene {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
       background:
-        radial-gradient(circle at 18% 22%, rgba(56, 189, 248, 0.28), transparent 36%),
-        radial-gradient(circle at 82% 24%, rgba(250, 204, 21, 0.22), transparent 38%),
-        radial-gradient(circle at 52% 84%, rgba(168, 85, 247, 0.26), transparent 44%),
-        linear-gradient(135deg, #070b14 0%, #111b33 52%, #090d16 100%);
+        radial-gradient(circle at 50% 48%, rgba(6, 17, 42, 0.25), rgba(4, 14, 38, 0.78) 72%),
+        linear-gradient(180deg, rgba(4, 14, 38, 0.52) 0%, rgba(4, 14, 38, 0.74) 100%),
+        url("login-bg.jpg") center / cover no-repeat;
     }
-    .orb { position: fixed; border-radius: 50%; filter: blur(68px); pointer-events: none; z-index: 0; opacity: 0.6; }
-    .orb-1 { width: 320px; height: 320px; left: -80px; top: 8%; background: rgba(59, 130, 246, 0.42); }
-    .orb-2 { width: 340px; height: 340px; right: -90px; bottom: 8%; background: rgba(236, 72, 153, 0.32); }
 
-    .topbar { position: relative; z-index: 2; max-width: 1120px; margin: 0 auto; padding: 20px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
-    .brand { display: flex; align-items: center; gap: 12px; text-decoration: none; color: #fff; font-weight: 700; }
-    .brand img { width: 42px; height: 42px; border-radius: 50%; background: #fff; padding: 3px; border: 2px solid #facc15; object-fit: contain; }
-    .glass-pill { text-decoration: none; color: #fff; font-size: 0.9rem; font-weight: 600; padding: 9px 16px; border-radius: 999px; background: rgba(255, 255, 255, 0.12); border: 1px solid rgba(255, 255, 255, 0.28); backdrop-filter: blur(14px); cursor: pointer; }
-    .glass-pill:hover { background: rgba(250, 204, 21, 0.24); border-color: rgba(250, 204, 21, 0.72); }
+    .ribbon-tl, .ribbon-br {
+      position: fixed;
+      width: 280px;
+      height: 165px;
+      z-index: 2;
+      pointer-events: none;
+    }
 
-    .wrap { position: relative; z-index: 2; min-height: calc(100vh - 86px); display: flex; align-items: center; justify-content: center; padding: 20px; }
+    .ribbon-tl {
+      top: -18px;
+      left: -34px;
+      background: linear-gradient(135deg, #facc15 0%, #f59e0b 58%, #b45309 100%);
+      transform: rotate(-28deg);
+      border-bottom-right-radius: 90px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+    }
+
+    .ribbon-br {
+      bottom: -24px;
+      right: -34px;
+      background: linear-gradient(135deg, #b45309 0%, #f59e0b 45%, #facc15 100%);
+      transform: rotate(-28deg);
+      border-top-left-radius: 90px;
+      box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.45);
+    }
+
+    header {
+      position: relative;
+      z-index: 10;
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 20px 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      text-decoration: none;
+      color: var(--gold-bright);
+      font-weight: 800;
+      letter-spacing: 0.8px;
+      font-size: 1.15rem;
+    }
+
+    .brand img {
+      width: 54px;
+      height: 54px;
+      object-fit: contain;
+      background: #fff;
+      border-radius: 50%;
+      padding: 4px;
+      border: 3px solid var(--gold-bright);
+      box-shadow: 0 0 18px rgba(250, 204, 21, 0.35);
+      flex-shrink: 0;
+    }
+
+    .brand-divider {
+      width: 2px;
+      height: 28px;
+      background: rgba(248, 250, 252, 0.45);
+      border-radius: 2px;
+    }
+
+    .top-actions { display: flex; gap: 10px; align-items: center; }
+
+    .glass-pill {
+      text-decoration: none;
+      color: var(--text);
+      background: rgba(7, 20, 48, 0.78);
+      border: 2px solid var(--gold-bright);
+      backdrop-filter: blur(12px);
+      padding: 9px 22px;
+      border-radius: 999px;
+      font-size: 0.96rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 0 18px rgba(250, 204, 21, 0.22);
+      transition: transform 0.2s ease, background 0.2s ease;
+    }
+
+    .glass-pill:hover { transform: translateY(-1px); background: rgba(250, 204, 21, 0.16); }
+
+    .center-wrap {
+      position: relative;
+      z-index: 5;
+      min-height: calc(100vh - 98px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 20px 64px;
+    }
+
     .glass-card {
-      width: 100%; max-width: 480px; border-radius: 26px; padding: 34px 30px;
-      background: linear-gradient(155deg, rgba(15, 23, 42, 0.82), rgba(15, 23, 42, 0.62));
-      border: 1.5px solid rgba(250, 204, 21, 0.45);
-      backdrop-filter: blur(24px) saturate(150%);
-      box-shadow: 0 28px 80px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+      width: 100%;
+      max-width: 440px;
+      background: var(--glass);
+      border: 2px solid var(--border-gold);
+      backdrop-filter: blur(18px);
+      border-radius: 28px;
+      padding: 36px 34px 34px;
+      box-shadow: 0 0 28px rgba(250, 204, 21, 0.26), 0 28px 65px rgba(0, 0, 0, 0.65), inset 0 0 22px rgba(250, 204, 21, 0.08);
+      position: relative;
     }
-    .dashboard-card { max-width: 920px; display: none; }
 
-    .login-logo-wrap { text-align: center; margin-bottom: 14px; }
-    .login-logo-wrap img { width: 78px; height: 78px; border-radius: 50%; background: #fff; padding: 5px; border: 3px solid #facc15; object-fit: contain; }
-
-    .badge { display: inline-block; font-size: 0.78rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #fde047; background: rgba(250, 204, 21, 0.14); border: 1px solid rgba(250, 204, 21, 0.35); padding: 5px 12px; border-radius: 999px; margin-bottom: 12px; }
-    h1 { font-size: 1.8rem; margin-bottom: 8px; }
-    .sub { color: rgba(255, 255, 255, 0.78); font-size: 0.94rem; margin-bottom: 22px; }
-
-    @keyframes gayanTextIn {
-      0% { opacity: 0; transform: translateY(16px) scale(0.95); filter: blur(8px); letter-spacing: 0.1em; }
-      60% { opacity: 1; transform: translateY(-2px) scale(1.01); filter: blur(0); }
-      100% { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); letter-spacing: 0; }
+    .glass-card::before, .glass-card::after {
+      content: "";
+      position: absolute;
+      left: 14%;
+      right: 14%;
+      height: 3px;
+      background: radial-gradient(circle, rgba(254, 240, 138, 0.95), transparent 72%);
+      pointer-events: none;
     }
-    .gayan-anim {
-      background: linear-gradient(90deg, #ffffff 0%, #fde047 50%, #f59e0b 100%);
+    .glass-card::before { top: -2px; }
+    .glass-card::after { bottom: -2px; }
+
+    .card-logo {
+      display: block;
+      width: 108px;
+      height: 108px;
+      object-fit: contain;
+      background: #fff;
+      border-radius: 50%;
+      padding: 10px;
+      margin: 0 auto 18px;
+      border: 4px solid var(--gold-bright);
+      box-shadow: 0 0 26px rgba(250, 204, 21, 0.45), 0 12px 26px rgba(0, 0, 0, 0.45);
+    }
+
+    .login-title { text-align: center; font-size: 2.05rem; font-weight: 800; letter-spacing: -0.3px; margin-bottom: 6px; color: #fff; }
+    .login-title span { color: var(--gold-bright); }
+    .login-sub { text-align: center; color: var(--muted); font-size: 0.96rem; margin-bottom: 24px; }
+
+    .code-input {
+      width: 100%;
+      padding: 15px 18px;
+      border-radius: 16px;
+      border: 2px solid rgba(250, 204, 21, 0.85);
+      background: rgba(3, 10, 25, 0.88);
+      color: #fff;
+      font-size: 1.25rem;
+      text-align: center;
+      letter-spacing: 8px;
+      outline: none;
+      box-shadow: 0 0 18px rgba(250, 204, 21, 0.18), inset 0 0 12px rgba(0, 0, 0, 0.55);
+    }
+    .code-input:focus { border-color: #fef08a; box-shadow: 0 0 24px rgba(250, 204, 21, 0.38); }
+    .error-msg { color: #fda4af; font-size: 0.88rem; text-align: center; min-height: 22px; margin-top: 10px; }
+
+    .btn-enter {
+      width: 100%;
+      margin-top: 8px;
+      padding: 14px 20px;
+      border-radius: 16px;
+      border: 1px solid rgba(254, 249, 195, 0.65);
+      background: linear-gradient(180deg, #facc15 0%, #f59e0b 65%, #d97706 100%);
+      color: #091122;
+      font-size: 1.15rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      box-shadow: 0 10px 26px rgba(245, 158, 11, 0.35);
+      transition: transform 0.18s ease, filter 0.18s ease;
+    }
+    .btn-enter:hover { transform: translateY(-1.5px); filter: brightness(1.06); }
+    .btn-enter:disabled { opacity: 0.65; cursor: not-allowed; }
+
+    .boss-hub { width: 100%; max-width: 520px; text-align: center; }
+    .boss-greeting-wrap {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 1.25em;
+      transform: translateX(-48px);
+      opacity: 0;
+      transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.35s ease;
+    }
+    .boss-greeting-wrap.slide-in { transform: translateX(0); opacity: 1; }
+    .boss-greeting {
+      font-size: clamp(2.1rem, 5vw, 3.2rem);
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      margin-bottom: 8px;
+      background: linear-gradient(135deg, #ffffff 0%, #fef08a 55%, #f59e0b 100%);
       -webkit-background-clip: text;
-      background-clip: text;
-      color: transparent;
-      animation: gayanTextIn 0.85s cubic-bezier(0.22, 1, 0.36, 1) both;
+      -webkit-text-fill-color: transparent;
+      white-space: nowrap;
     }
+    .type-cursor { display: inline-block; width: 3px; height: 0.9em; margin-left: 4px; margin-bottom: 8px; background: var(--gold-bright); border-radius: 2px; animation: blink 0.8s steps(1) infinite; }
+    .type-cursor.done { opacity: 0; animation: none; transition: opacity 0.4s ease; }
+    @keyframes blink { 0%, 49% { opacity: 1; } 50%, 100% { opacity: 0; } }
+    .boss-sub { color: var(--muted); font-size: 0.98rem; margin-bottom: 28px; }
+    .glass-stack { display: flex; flex-direction: column; gap: 14px; }
+    .glass-action {
+      width: 100%;
+      padding: 17px 22px;
+      border-radius: 18px;
+      background: var(--glass);
+      border: 1.5px solid rgba(250, 204, 21, 0.55);
+      backdrop-filter: blur(18px);
+      color: var(--text);
+      font-size: 1.08rem;
+      font-weight: 700;
+      text-decoration: none;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .glass-action:hover { transform: translateY(-2px); background: rgba(250, 204, 21, 0.16); border-color: var(--gold-bright); }
+    .glass-action span.tag { font-size: 0.78rem; font-weight: 600; color: var(--gold-bright); background: rgba(250, 204, 21, 0.14); border: 1px solid rgba(250, 204, 21, 0.35); padding: 4px 10px; border-radius: 999px; }
+    .glass-action.danger:hover { background: rgba(244, 63, 94, 0.2); border-color: rgba(251, 113, 133, 0.7); }
 
-    .field { margin-bottom: 16px; }
-    label { display: block; font-size: 0.86rem; color: rgba(255, 255, 255, 0.88); margin-bottom: 7px; font-weight: 600; }
-    input, textarea, select { width: 100%; padding: 13px 15px; border-radius: 14px; border: 1px solid rgba(255, 255, 255, 0.22); background: rgba(9, 13, 22, 0.68); color: #fff; font-size: 0.96rem; outline: none; }
-    input:focus, textarea:focus, select:focus { border-color: #facc15; box-shadow: 0 0 0 3px rgba(250, 204, 21, 0.18); }
-    .btn-enter { width: 100%; padding: 13px 18px; border: none; border-radius: 14px; background: linear-gradient(135deg, #facc15, #f59e0b); color: #111827; font-size: 1rem; font-weight: 800; cursor: pointer; }
-    .error-msg { margin-top: 12px; min-height: 20px; color: #fda4af; font-size: 0.9rem; font-weight: 600; }
-
-    .dash-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 22px; padding-bottom: 16px; border-bottom: 1px solid rgba(255, 255, 255, 0.16); }
-    .role-pill { padding: 6px 14px; border-radius: 999px; font-size: 0.85rem; font-weight: 700; background: rgba(56, 189, 248, 0.2); border: 1px solid rgba(125, 211, 252, 0.45); color: #e0f2fe; }
-    .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 16px; }
-    .tile { text-align: left; padding: 20px; border-radius: 18px; background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.18); color: #fff; cursor: pointer; }
-    .tile:hover { transform: translateY(-2px); border-color: rgba(250, 204, 21, 0.65); background: rgba(255, 255, 255, 0.13); }
-    .tile strong { display: block; font-size: 1.05rem; color: #fde047; margin-bottom: 6px; }
-    .tile span { font-size: 0.88rem; color: rgba(255, 255, 255, 0.78); }
-
-    .modal-bg { position: fixed; inset: 0; z-index: 50; display: none; align-items: center; justify-content: center; padding: 18px; background: rgba(4, 7, 15, 0.72); backdrop-filter: blur(10px); }
+    .modal-bg { position: fixed; inset: 0; z-index: 40; background: rgba(4, 11, 28, 0.82); backdrop-filter: blur(8px); display: none; align-items: center; justify-content: center; padding: 20px; }
     .modal-bg.open { display: flex; }
-    .modal-box { width: 100%; max-width: 580px; max-height: 88vh; overflow-y: auto; border-radius: 22px; padding: 26px; background: linear-gradient(160deg, rgba(30, 41, 59, 0.96), rgba(15, 23, 42, 0.98)); border: 1px solid rgba(255, 255, 255, 0.24); }
-    .modal-box h2 { font-size: 1.3rem; color: #fde047; margin-bottom: 14px; }
-    .modal-row { display: flex; gap: 10px; margin-top: 14px; flex-wrap: wrap; }
-    .staff-info { margin-top: 14px; padding: 14px; border-radius: 14px; background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.14); font-size: 0.9rem; line-height: 1.6; }
-    .staff-row { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; border-bottom: 1px solid rgba(255, 255, 255, 0.08); }
-    .staff-row:last-child { border-bottom: none; }
+    .modal-box { width: 100%; max-width: 640px; max-height: 90vh; overflow-y: auto; background: #0a1936; border: 1.5px solid rgba(250, 204, 21, 0.55); border-radius: 20px; padding: 26px; }
+    .modal-box h2 { color: var(--gold-bright); margin-bottom: 14px; }
+    .modal-box label { display: block; color: var(--muted); font-size: 0.86rem; margin: 10px 0 4px; }
+    .modal-box input, .modal-box textarea { width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid rgba(255, 255, 255, 0.18); background: #050f24; color: #fff; font-size: 0.95rem; }
+    .modal-row { display: flex; gap: 10px; margin-top: 16px; flex-wrap: wrap; }
+    .letter-paper { background: #fff; color: #111; padding: 28px; border-radius: 12px; margin-top: 14px; font-family: Georgia, serif; line-height: 1.7; }
+    .staff-info { display: grid; gap: 10px; margin: 18px 0; text-align: left; }
+    .staff-row { background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.16); border-radius: 12px; padding: 12px 14px; display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+    .hidden { display: none !important; }
 
-    .paysheet-paper { margin-top: 14px; padding: 20px; border-radius: 14px; background: #ffffff; color: #0f172a; font-size: 0.92rem; }
-    .paysheet-paper h3 { font-size: 1.1rem; margin-bottom: 4px; color: #0f172a; }
-    .paysheet-meta { font-size: 0.82rem; color: #475569; margin-bottom: 14px; border-bottom: 1px solid #cbd5e1; padding-bottom: 10px; }
-    .paysheet-line { display: flex; justify-content: space-between; padding: 6px 0; border-bottom: 1px dashed #e2e8f0; }
-    .paysheet-total { display: flex; justify-content: space-between; padding-top: 10px; margin-top: 6px; font-weight: 800; font-size: 1rem; border-top: 2px solid #0f172a; }
-    .sig-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-top: 26px; font-size: 0.8rem; color: #334155; }
-    .sig-line { border-top: 1px solid #64748b; padding-top: 6px; text-align: center; }
-
-    @media print {
-      body * { visibility: hidden; }
-      #paysheetPrintArea, #paysheetPrintArea * { visibility: visible; }
-      #paysheetPrintArea { position: fixed; left: 0; top: 0; width: 100%; margin: 0; box-shadow: none; }
+    @media (max-width: 640px) {
+      header { padding: 16px 18px; }
+      .brand-divider { display: none; }
+      .glass-card { padding: 28px 22px; }
     }
+
+    @media print { body * { visibility: hidden !important; } #letterPrintArea, #letterPrintArea * { visibility: visible !important; } #letterPrintArea { position: fixed; inset: 0; margin: 0; border-radius: 0; } }
   </style>
 </head>
 <body>
-  <div class="bg-scene"></div>
-  <div class="orb orb-1"></div>
-  <div class="orb orb-2"></div>
+  <div class="ribbon-tl"></div>
+  <div class="ribbon-br"></div>
+  <div class="eng-scene" aria-hidden="true"></div>
 
-  <header class="topbar">
-    <a class="brand" href="index.html"><img src="logo.jpg" alt="CISS Logo" /><span>CISS ENGINEERING</span></a>
-    <div style="display:flex;gap:10px;align-items:center;">
-      <button type="button" class="glass-pill" id="logoutBtn" style="display:none;" onclick="logoutPortal()">Logout</button>
-      <a class="glass-pill" href="index.html">Back to Website</a>
+  <header>
+    <a class="brand" href="index.html">
+      <img src="logo.jpg" alt="CISS Engineering Logo" />
+      <span class="brand-divider"></span>
+      <span>CISS ENGINEERING</span>
+    </a>
+    <div class="top-actions">
+      <a class="glass-pill" href="index.html"><span>&#8962;</span><span>Home</span></a>
+      <button type="button" id="topLogoutBtn" class="glass-pill hidden" onclick="logout()">Logout</button>
     </div>
   </header>
 
-  <main class="wrap">
-    <section class="glass-card" id="loginCard">
-      <div class="login-logo-wrap"><img src="logo.jpg" alt="CISS Logo" /></div>
-      <div style="text-align:center;"><span class="badge">CISS Access</span></div>
-      <h1 style="text-align:center;">Team Login</h1>
-      <p class="sub" style="text-align:center;">Enter your login code to continue.</p>
-      <form onsubmit="handleLogin(event)">
-        <div class="field">
-          <label for="accessCode">Access Code</label>
-          <input type="password" id="accessCode" placeholder="Enter access code" autocomplete="current-password" required />
-        </div>
-        <button type="submit" class="btn-enter">Enter Portal</button>
-        <div class="error-msg" id="errorMsg"></div>
-      </form>
+  <main class="center-wrap">
+    <section id="loginView" class="glass-card">
+      <img src="logo.jpg" alt="CISS Engineering" class="card-logo" />
+      <h1 class="login-title">Team <span>Login</span></h1>
+      <p class="login-sub">Enter your login code to continue</p>
+      <input type="password" id="codeInput" class="code-input" maxlength="10" placeholder="••••" autocomplete="off" autofocus />
+      <div id="errorMsg" class="error-msg"></div>
+      <button type="button" class="btn-enter" onclick="login()"><span>&#10162;</span><span>Enter</span></button>
     </section>
 
-    <section class="glass-card dashboard-card" id="dashboardCard">
-      <div class="dash-top">
-        <div>
-          <span class="badge">CISS Workspace</span>
-          <h1 id="welcomeTitle">Welcome</h1>
-          <p class="sub" id="welcomeSub" style="margin-bottom:0;"></p>
-        </div>
-        <span class="role-pill" id="rolePill"></span>
+    <section id="bossView" class="boss-hub hidden">
+      <div id="bossGreetingWrap" class="boss-greeting-wrap">
+        <h1 id="bossGreeting" class="boss-greeting"></h1>
+        <span id="typeCursor" class="type-cursor"></span>
       </div>
-      <div class="tiles" id="tilesGrid"></div>
+      <p class="boss-sub">CISS Engineering Management Controls</p>
+      <div class="glass-stack">
+        <a class="glass-action" href="paysheet.html"><span>Pay slip</span><span class="tag">Generator</span></a>
+        <button type="button" class="glass-action" onclick="openLetterModal()"><span>Service Letter</span><span class="tag">Letter</span></button>
+        <button type="button" class="glass-action" onclick="openProjectModal()"><span>Add New Project</span><span class="tag">+ Project</span></button>
+        <button type="button" class="glass-action danger" onclick="logout()"><span>Logout</span><span class="tag">Exit</span></button>
+      </div>
+    </section>
+
+    <section id="staffView" class="glass-card hidden" style="max-width:480px;text-align:center;">
+      <img src="logo.jpg" alt="CISS Engineering" class="card-logo" />
+      <h1 id="staffTitle" class="login-title">Welcome</h1>
+      <p class="login-sub">CISS Engineering Staff Portal</p>
+      <div class="staff-info">
+        <div class="staff-row"><span>Employee ID</span><strong id="staffId">-</strong></div>
+        <div class="staff-row"><span>Role</span><strong>Staff Member</strong></div>
+      </div>
+      <div class="glass-stack">
+        <a class="glass-action" href="quote.html"><span>Submit Site Inquiry</span><span class="tag">Form</span></a>
+        <button type="button" class="glass-action danger" onclick="logout()"><span>Logout</span><span class="tag">Exit</span></button>
+      </div>
     </section>
   </main>
+
+  <div id="letterModal" class="modal-bg" onclick="if(event.target===this)closeModals()">
+    <div class="modal-box">
+      <h2>Service Letter Generator</h2>
+      <label>Employee Name</label><input type="text" id="slName" placeholder="e.g. K.K.C. Deshan" oninput="renderLetter()" />
+      <label>Designation</label><input type="text" id="slRole" placeholder="e.g. Site Supervisor" oninput="renderLetter()" />
+      <label>Joined Date</label><input type="date" id="slDate" oninput="renderLetter()" />
+      <div id="letterPrintArea" class="letter-paper">
+        <p><strong>CISS ENGINEERING</strong><br />Monaragala &amp; Wellawaya, Sri Lanka</p>
+        <hr style="margin:12px 0" />
+        <h3 style="text-align:center;margin-bottom:14px;">TO WHOM IT MAY CONCERN</h3>
+        <p id="letterBody"></p>
+        <p style="margin-top:26px;"><strong>Mr. Gayan</strong><br />Managing Director, CISS Engineering</p>
+      </div>
+      <div class="modal-row">
+        <button type="button" class="btn-enter" style="flex:1" onclick="window.print()">Print / Save PDF</button>
+        <button type="button" class="glass-pill" onclick="closeModals()">Close</button>
+      </div>
+    </div>
+  </div>
 
   <div id="projectModal" class="modal-bg" onclick="if(event.target===this)closeModals()">
     <div class="modal-box">
@@ -153,123 +403,99 @@
     </div>
   </div>
 
-  <div id="paysheetModal" class="modal-bg" onclick="if(event.target===this)closeModals()">
-    <div class="modal-box">
-      <h2>Staff Paysheet Generator</h2>
-      <label>Employee</label>
-      <select id="payEmp" onchange="prefillEmployee()">
-        <option value="Kasun Perera|Site Supervisor|65000">Kasun Perera — Site Supervisor</option>
-        <option value="Nimali Silva|Quantity Surveyor|75000">Nimali Silva — Quantity Surveyor</option>
-        <option value="Tharindu Jayasena|Draftsman|55000">Tharindu Jayasena — Draftsman</option>
-      </select>
-      <label>Pay Month</label><input type="month" id="payMonth" value="2026-12" />
-      <label>Basic Salary (LKR)</label><input type="number" id="payBasic" value="65000" />
-      <label>Allowances (LKR)</label><input type="number" id="payAllow" value="12000" />
-      <label>Deductions (LKR)</label><input type="number" id="payDed" value="2500" />
-      <div class="modal-row">
-        <button type="button" class="btn-enter" style="flex:1" onclick="renderPaysheet()">Generate Paysheet</button>
-        <button type="button" class="glass-pill" onclick="window.print()">Print / PDF</button>
-        <button type="button" class="glass-pill" onclick="closeModals()">Close</button>
-      </div>
-      <div id="paysheetPrintArea"></div>
-    </div>
-  </div>
-
-  <div id="staffModal" class="modal-bg" onclick="if(event.target===this)closeModals()">
-    <div class="modal-box">
-      <h2 id="staffModalTitle">Workspace</h2>
-      <div id="staffModalBody" class="staff-info"></div>
-      <div class="modal-row"><button type="button" class="glass-pill" onclick="closeModals()">Close</button></div>
-    </div>
-  </div>
-
   <script>
     const CISS_WORKER_URL = "https://ciss-gemini-proxy.chamoddeshan52.workers.dev";
-    const ACCOUNTS = {
-      "2005": { name: "Mr. Gayan", role: "BOSS", subtitle: "Full executive access — projects, staff, paysheets & quotations." },
-      "101": { name: "Kasun Perera", role: "STAFF", position: "Site Supervisor", basic: 65000, assignedSite: "Wellawaya Buildings Office" },
-      "102": { name: "Nimali Silva", role: "STAFF", position: "Quantity Surveyor", basic: 75000, assignedSite: "Monaragala Tender & BOQ" },
-      "103": { name: "Tharindu Jayasena", role: "STAFF", position: "Draftsman", basic: 55000, assignedSite: "CAD & Elevation Drawings" }
+    const USERS = {
+      '2005': { name: 'Mr Gayan', id: 'CISS_MD_001', role: 'boss' },
+      '1001': { name: 'Staff 1', id: 'CISS_ST_001', role: 'staff' },
+      '1002': { name: 'Staff 2', id: 'CISS_ST_002', role: 'staff' },
+      '1003': { name: 'Staff 3', id: 'CISS_ST_003', role: 'staff' },
+      '1004': { name: 'Staff 4', id: 'CISS_ST_004', role: 'staff' },
+      '1005': { name: 'Staff 5', id: 'CISS_ST_005', role: 'staff' },
+      '1006': { name: 'Staff 6', id: 'CISS_ST_006', role: 'staff' },
+      '1007': { name: 'Staff 7', id: 'CISS_ST_007', role: 'staff' }
     };
-    const SESSION_KEY = "ciss_portal_session_v1";
-    let currentUser = null;
-    let pendingProjectImage = "";
+    const SESSION_KEY = 'ciss_portal_auth';
+    const $ = id => document.getElementById(id);
+    let typingTimer = null;
+    let pendingProjectImage = '';
     let publishedProjects = [];
-    const $ = (id) => document.getElementById(id);
 
-    function handleLogin(e) {
-      e.preventDefault();
-      const code = $("accessCode").value.trim();
-      const acc = ACCOUNTS[code];
-      if (!acc) { $("errorMsg").textContent = "Invalid access code. Contact CISS administration."; return; }
-      $("errorMsg").textContent = "";
-      currentUser = { code, ...acc };
-      sessionStorage.setItem(SESSION_KEY, JSON.stringify(currentUser));
-      showDashboard();
+    function playBossGreeting(text = 'Hello Mr Gayan') {
+      clearTimeout(typingTimer);
+      const wrap = $('bossGreetingWrap'), el = $('bossGreeting'), cursor = $('typeCursor');
+      wrap.classList.remove('slide-in'); cursor.classList.remove('done'); el.textContent = '';
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        wrap.classList.add('slide-in');
+        let i = 0;
+        function step() {
+          el.textContent = text.slice(0, i + 1); i++;
+          if (i < text.length) typingTimer = setTimeout(step, 70);
+          else typingTimer = setTimeout(() => cursor.classList.add('done'), 900);
+        }
+        typingTimer = setTimeout(step, 140);
+      }));
     }
 
-    function logoutPortal() {
-      sessionStorage.removeItem(SESSION_KEY);
-      currentUser = null;
-      $("accessCode").value = "";
-      $("dashboardCard").style.display = "none";
-      $("logoutBtn").style.display = "none";
-      $("loginCard").style.display = "block";
+    function login() {
+      const code = $('codeInput').value.trim();
+      const user = USERS[code];
+      if (!user) { $('errorMsg').textContent = 'Invalid login code.'; return; }
+      $('errorMsg').textContent = '';
+      sessionStorage.setItem(SESSION_KEY, code);
+      render(user.role === 'boss');
     }
 
-    function showDashboard() {
-      $("loginCard").style.display = "none";
-      $("dashboardCard").style.display = "block";
-      $("logoutBtn").style.display = "inline-block";
-
-      const wt = $("welcomeTitle");
-      wt.classList.remove("gayan-anim");
-      wt.textContent = `Welcome, ${currentUser.name}`;
-      void wt.offsetWidth;
-      wt.classList.add("gayan-anim");
-
-      $("welcomeSub").textContent = currentUser.subtitle || `${currentUser.position} — Assigned: ${currentUser.assignedSite}`;
-      $("rolePill").textContent = currentUser.role === "BOSS" ? "BOSS ACCESS" : "STAFF ACCESS";
-
-      const tiles = currentUser.role === "BOSS"
-        ? [
-            { title: "Add New Project", desc: "Upload photo & publish live to GitHub for all customers.", action: "openProjectModal()" },
-            { title: "Staff Paysheets", desc: "Generate and print monthly salary slips.", action: "openPaysheetModal()" },
-            { title: "Staff Directory", desc: "View active staff accounts and assigned sites.", action: "openStaffDirectory()" },
-            { title: "Quotations", desc: "Open the client quotation request page.", action: "location.href='quote.html'" }
-          ]
-        : [
-            { title: "My Profile & Site", desc: "View your role, code, and assigned project.", action: "openMyProfile()" },
-            { title: "Submit Site Update", desc: "Log daily progress notes for your site.", action: "openSiteUpdate()" },
-            { title: "Quotations", desc: "View the quotation request form.", action: "location.href='quote.html'" }
-          ];
-
-      $("tilesGrid").innerHTML = tiles.map(t => `<button type="button" class="tile" onclick="${t.action}"><strong>${t.title}</strong><span>${t.desc}</span></button>`).join("");
+    function logout() {
+      clearTimeout(typingTimer); sessionStorage.removeItem(SESSION_KEY);
+      $('codeInput').value = ''; $('bossGreeting').textContent = '';
+      $('bossGreetingWrap').classList.remove('slide-in'); render(false);
     }
 
-    function closeModals() {
-      document.querySelectorAll(".modal-bg").forEach(m => m.classList.remove("open"));
+    function render(animateBoss = false) {
+      const code = sessionStorage.getItem(SESSION_KEY);
+      const user = code && USERS[code];
+      $('loginView').classList.toggle('hidden', !!user);
+      $('bossView').classList.toggle('hidden', !(user && user.role === 'boss'));
+      $('staffView').classList.toggle('hidden', !(user && user.role === 'staff'));
+      $('topLogoutBtn').classList.toggle('hidden', !user);
+      if (user && user.role === 'boss') {
+        if (animateBoss) playBossGreeting(`Hello ${user.name}`);
+        else { $('bossGreeting').textContent = `Hello ${user.name}`; $('bossGreetingWrap').classList.add('slide-in'); $('typeCursor').classList.add('done'); }
+      } else if (user && user.role === 'staff') {
+        $('staffTitle').textContent = `Hello ${user.name}`; $('staffId').textContent = user.id;
+      }
+      if (!user) setTimeout(() => $('codeInput').focus(), 40);
+    }
+
+    $('codeInput').addEventListener('keydown', e => { if (e.key === 'Enter') login(); });
+    function closeModals() { $('letterModal').classList.remove('open'); $('projectModal').classList.remove('open'); }
+    function openLetterModal() { renderLetter(); $('letterModal').classList.add('open'); }
+    function renderLetter() {
+      const name = $('slName').value.trim() || '[Employee Name]';
+      const role = $('slRole').value.trim() || '[Designation]';
+      const date = $('slDate').value || '[Joined Date]';
+      $('letterBody').innerHTML = `This is to certify that <strong>${name}</strong> has served with CISS Engineering as <strong>${role}</strong> since <strong>${date}</strong>. During this period, their conduct and work performance have been satisfactory.`;
     }
 
     function previewProjectImage(input) {
       const file = input.files && input.files[0];
-      const preview = $("projPreview");
-      pendingProjectImage = "";
-      if (!file) { preview.style.display = "none"; preview.removeAttribute("src"); return; }
+      const preview = $('projPreview');
+      pendingProjectImage = '';
+      if (!file) { preview.style.display = 'none'; preview.removeAttribute('src'); return; }
       const reader = new FileReader();
       reader.onload = function (ev) {
         const img = new Image();
         img.onload = function () {
           const maxW = 1000;
           const scale = Math.min(1, maxW / img.width);
-          const canvas = document.createElement("canvas");
+          const canvas = document.createElement('canvas');
           canvas.width = Math.round(img.width * scale);
           canvas.height = Math.round(img.height * scale);
-          const ctx = canvas.getContext("2d");
-          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-          pendingProjectImage = canvas.toDataURL("image/jpeg", 0.8);
+          canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+          pendingProjectImage = canvas.toDataURL('image/jpeg', 0.8);
           preview.src = pendingProjectImage;
-          preview.style.display = "block";
+          preview.style.display = 'block';
         };
         img.src = ev.target.result;
       };
@@ -278,7 +504,7 @@
 
     async function fetchPublishedProjects() {
       try {
-        const res = await fetch(`./projects.json?t=${Date.now()}`, { cache: "no-store" });
+        const res = await fetch(`./projects.json?t=${Date.now()}`, { cache: 'no-store' });
         if (res.ok) {
           const data = await res.json();
           if (Array.isArray(data)) publishedProjects = data;
@@ -288,119 +514,76 @@
     }
 
     function openProjectModal() {
-      pendingProjectImage = "";
-      $("projImage").value = "";
-      $("projPreview").style.display = "none";
-      $("projectModal").classList.add("open");
+      pendingProjectImage = '';
+      $('projImage').value = '';
+      $('projPreview').style.display = 'none';
+      $('projectModal').classList.add('open');
       fetchPublishedProjects();
     }
 
     async function saveProject() {
-      const title = $("projTitle").value.trim();
-      const loc = $("projLoc").value.trim();
-      const desc = $("projDesc").value.trim();
-      if (!title) return alert("Enter a project title.");
-
-      const btn = $("saveProjBtn");
-      btn.disabled = true;
-      btn.textContent = "Publishing...";
-
+      const title = $('projTitle').value.trim(), loc = $('projLoc').value.trim(), desc = $('projDesc').value.trim();
+      if (!title) return alert('Enter a project title.');
+      const btn = $('saveProjBtn');
+      btn.disabled = true; btn.textContent = 'Publishing...';
       try {
         const res = await fetch(`${CISS_WORKER_URL}/publish-project`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
             id: Date.now(),
             title,
             loc,
             desc,
-            imageBase64: pendingProjectImage ? pendingProjectImage.split(",")[1] : "",
-            date: new Date().toLocaleDateString("en-GB")
+            imageBase64: pendingProjectImage ? pendingProjectImage.split(',')[1] : '',
+            date: new Date().toLocaleDateString('en-GB')
           })
         });
         const data = await res.json().catch(() => ({}));
         if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
-
         publishedProjects = Array.isArray(data.items) ? data.items : publishedProjects;
-        $("projTitle").value = "";
-        $("projLoc").value = "";
-        $("projDesc").value = "";
-        $("projImage").value = "";
-        $("projPreview").style.display = "none";
-        pendingProjectImage = "";
+        $('projTitle').value = ''; $('projLoc').value = ''; $('projDesc').value = '';
+        $('projImage').value = ''; $('projPreview').style.display = 'none'; pendingProjectImage = '';
         renderProjects();
-        alert("Published to GitHub! All customers will see it after GitHub Pages updates.");
+        alert('Published to GitHub! Live for all customers after GitHub Pages updates.');
       } catch (err) {
-        alert("Publish failed: " + (err.message || err));
+        alert('Publish failed: ' + (err.message || err));
       } finally {
-        btn.disabled = false;
-        btn.textContent = "Publish to GitHub";
+        btn.disabled = false; btn.textContent = 'Publish to GitHub';
       }
     }
 
     async function deleteProject(id) {
-      if (!confirm("Delete this project from GitHub?")) return;
+      if (!confirm('Delete this project from GitHub?')) return;
       try {
         const res = await fetch(`${CISS_WORKER_URL}/publish-project`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ action: "delete", id })
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ action: 'delete', id })
         });
         const data = await res.json().catch(() => ({}));
         if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
         publishedProjects = Array.isArray(data.items) ? data.items : [];
         renderProjects();
       } catch (err) {
-        alert("Delete failed: " + (err.message || err));
+        alert('Delete failed: ' + (err.message || err));
       }
     }
 
     function renderProjects() {
-      $("projectList").innerHTML = publishedProjects.length
+      $('projectList').innerHTML = publishedProjects.length
         ? publishedProjects.map(p => `
-            <div class="staff-row" style="align-items:center;gap:12px;">
-              ${p.image ? `<img src="${p.image}" alt="${p.title}" style="width:62px;height:46px;object-fit:cover;border-radius:8px;flex-shrink:0;" />` : ""}
-              <span style="flex:1"><strong>${p.title}</strong><br><small style="color:#cbd5e1">${p.loc || ""} ${p.desc ? "— " + p.desc : ""}</small></span>
-              <small>${p.date || ""}</small>
+            <div class="staff-row">
+              ${p.image ? `<img src="${p.image}" alt="${p.title}" style="width:64px;height:48px;object-fit:cover;border-radius:8px;flex-shrink:0;" />` : ''}
+              <span style="flex:1"><strong>${p.title}</strong><br><small style="color:#cbd5e1">${p.loc || ''} ${p.desc ? '— ' + p.desc : ''}</small></span>
+              <small>${p.date || ''}</small>
               <button type="button" class="glass-pill" style="padding:5px 10px;font-size:0.78rem;" onclick="deleteProject(${p.id})">Delete</button>
             </div>
-          `).join("")
-        : '<small style="color:#cbd5e1">No published projects in projects.json yet.</small>';
+          `).join('')
+        : '<small style="color:#cbd5e1">No saved projects yet.</small>';
     }
 
-    function openPaysheetModal() { prefillEmployee(); renderPaysheet(); $("paysheetModal").classList.add("open"); }
-    function prefillEmployee() { const [, pos, basic] = $("payEmp").value.split("|"); $("payBasic").value = basic; $("payAllow").value = pos === "Quantity Surveyor" ? 15000 : 12000; $("payDed").value = 2500; }
-    function fmt(n) { return Number(n || 0).toLocaleString("en-LK"); }
-    function renderPaysheet() {
-      const [name, pos] = $("payEmp").value.split("|");
-      const month = $("payMonth").value || "2026-12", basic = Number($("payBasic").value || 0), allow = Number($("payAllow").value || 0), ded = Number($("payDed").value || 0), net = basic + allow - ded;
-      $("paysheetPrintArea").innerHTML = `<div class="paysheet-paper"><h3>CISS ENGINEERING</h3><div class="paysheet-meta">Staff Salary Paysheet &bull; Period: ${month}<br>Employee: <strong>${name}</strong> &bull; Role: ${pos}</div><div class="paysheet-line"><span>Basic Salary</span><span>LKR ${fmt(basic)}</span></div><div class="paysheet-line"><span>Allowances</span><span>LKR ${fmt(allow)}</span></div><div class="paysheet-line"><span>Deductions</span><span>- LKR ${fmt(ded)}</span></div><div class="paysheet-total"><span>Net Pay</span><span>LKR ${fmt(net)}</span></div><div class="sig-grid"><div class="sig-line">Prepared By (Accounts)</div><div class="sig-line">Approved By (Mr. Gayan)</div></div></div>`;
-    }
-    function openStaffDirectory() {
-      const rows = Object.entries(ACCOUNTS).filter(([, v]) => v.role === "STAFF").map(([code, v]) => `<div class="staff-row"><span><strong>${v.name}</strong> (${v.position})<br><small style="color:#cbd5e1">Site: ${v.assignedSite}</small></span><span>Code: <strong>${code}</strong></span></div>`).join("");
-      $("staffModalTitle").textContent = "Staff Directory"; $("staffModalBody").innerHTML = rows; $("staffModal").classList.add("open");
-    }
-    function openMyProfile() {
-      $("staffModalTitle").textContent = "My Staff Profile";
-      $("staffModalBody").innerHTML = `<div class="staff-row"><span>Name</span><strong>${currentUser.name}</strong></div><div class="staff-row"><span>Position</span><strong>${currentUser.position}</strong></div><div class="staff-row"><span>Assigned Site</span><strong>${currentUser.assignedSite}</strong></div><div class="staff-row"><span>Basic Salary</span><strong>LKR ${fmt(currentUser.basic)}</strong></div>`;
-      $("staffModal").classList.add("open");
-    }
-    function openSiteUpdate() {
-      $("staffModalTitle").textContent = "Submit Site Update";
-      $("staffModalBody").innerHTML = `<label>Progress Note (${currentUser.assignedSite})</label><textarea id="siteNoteInput" rows="3" placeholder="Enter today's site progress..."></textarea><div class="modal-row"><button type="button" class="btn-enter" onclick="saveSiteNote()">Save Note</button></div><div id="siteNotesList" style="margin-top:12px;"></div>`;
-      renderSiteNotes(); $("staffModal").classList.add("open");
-    }
-    function saveSiteNote() {
-      const note = $("siteNoteInput").value.trim(); if (!note) return;
-      const key = `ciss_notes_${currentUser.code}`, list = JSON.parse(localStorage.getItem(key) || "[]");
-      list.unshift({ note, date: new Date().toLocaleString() }); localStorage.setItem(key, JSON.stringify(list)); $("siteNoteInput").value = ""; renderSiteNotes();
-    }
-    function renderSiteNotes() {
-      const list = JSON.parse(localStorage.getItem(`ciss_notes_${currentUser.code}`) || "[]");
-      $("siteNotesList").innerHTML = list.map(n => `<div class="staff-row"><span>${n.note}</span><small>${n.date}</small></div>`).join("") || '<small style="color:#cbd5e1">No notes yet.</small>';
-    }
-
-    try { const saved = JSON.parse(sessionStorage.getItem(SESSION_KEY) || "null"); if (saved && ACCOUNTS[saved.code]) { currentUser = saved; showDashboard(); } } catch {}
+    render(false);
   </script>
 </body>
 </html>
