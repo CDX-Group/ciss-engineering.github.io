@@ -166,6 +166,7 @@
       </div>
       <p class="boss-sub">CISS Engineering Management Controls</p>
       <div class="glass-stack">
+        <button type="button" class="glass-action" onclick="openSupportInbox()"><span>Customer Chat Inbox</span><span class="tag support-badge">Live</span></button>
         <button type="button" class="glass-action live-meet" onclick="openMeetingSetup()"><span>Staff Meeting</span><span class="tag" id="bossMeetTag">Video Call</span></button>
         <a class="glass-action" href="paysheet.html"><span>Pay slip</span><span class="tag">Generator</span></a>
         <button type="button" class="glass-action" onclick="openLetterModal()"><span>Service Letter</span><span class="tag">Letter</span></button>
@@ -183,6 +184,7 @@
         <div class="staff-row"><span>Role</span><strong>Accounts &amp; HR</strong></div>
       </div>
       <div class="glass-stack">
+        <button type="button" class="glass-action" onclick="openSupportInbox()"><span>Customer Chat Inbox</span><span class="tag support-badge">Live</span></button>
         <a class="glass-action" href="paysheet.html"><span>Pay slip</span><span class="tag">Generator</span></a>
         <button type="button" class="glass-action" onclick="openLetterModal()"><span>Service Letter</span><span class="tag">Letter</span></button>
         <button type="button" class="glass-action danger" onclick="logout()"><span>Logout</span><span class="tag">Exit</span></button>
@@ -198,6 +200,7 @@
         <div class="staff-row"><span>Role</span><strong>Staff Member</strong></div>
       </div>
       <div class="glass-stack">
+        <button type="button" class="glass-action" onclick="openSupportInbox()"><span>Customer Chat Inbox</span><span class="tag support-badge">Live</span></button>
         <button type="button" class="glass-action live-meet" onclick="joinStaffMeeting()">
           <span id="staffMeetLabel">Join Staff Meeting</span>
           <span class="tag" id="staffMeetTag">Live Room</span>
@@ -207,6 +210,24 @@
       </div>
     </section>
   </main>
+
+  <div id="supportModal" class="modal-bg" onclick="if(event.target===this)closeSupportModal()">
+    <div class="modal-box" style="max-width:860px;">
+      <h2>Customer Live Chat Inbox</h2>
+      <div style="display:grid;grid-template-columns:260px 1fr;gap:14px;min-height:380px;">
+        <div id="ticketList" style="border:1px solid rgba(255,255,255,0.14);border-radius:12px;padding:8px;overflow-y:auto;background:#050f24;"></div>
+        <div style="display:flex;flex-direction:column;border:1px solid rgba(255,255,255,0.14);border-radius:12px;padding:12px;background:#050f24;">
+          <div id="activeTicketHeader" style="font-weight:700;color:#facc15;margin-bottom:8px;">Select a customer chat</div>
+          <div id="agentChatLog" style="flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:8px;padding-right:4px;"></div>
+          <div style="display:flex;gap:8px;margin-top:10px;">
+            <input type="text" id="agentReplyInput" placeholder="Type reply as agent..." onkeydown="if(event.key==='Enter')sendAgentReply()" />
+            <button type="button" class="btn-enter" style="width:auto;margin-top:0;padding:10px 16px;" onclick="sendAgentReply()">Send</button>
+          </div>
+        </div>
+      </div>
+      <div class="modal-row"><button type="button" class="glass-pill" onclick="closeSupportModal()">Close</button></div>
+    </div>
+  </div>
 
   <div id="meetSetupModal" class="modal-bg" onclick="if(event.target===this)closeModals()">
     <div class="modal-box">
@@ -303,6 +324,12 @@
     let meetingPollTimer = null;
     let activeSessionId = null;
     let roomOpenedAt = 0;
+    let activeTicketId = null;
+    let inboxTimer = null;
+
+    function escapeHtml(s) {
+      return String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    }
 
     function getCurrentUser() {
       try {
@@ -359,6 +386,7 @@
     function logout() {
       clearTimeout(typingTimer);
       stopMeetingPolling();
+      closeSupportModal();
       leaveMeetingRoom();
       sessionStorage.removeItem(SESSION_KEY);
       sessionStorage.removeItem(ROLE_KEY);
@@ -379,15 +407,18 @@
         if (animateBoss) playBossGreeting(`Hello ${user.name}`);
         else { $('bossGreeting').textContent = `Hello ${user.name}`; $('bossGreetingWrap').classList.add('slide-in'); $('typeCursor').classList.add('done'); }
         refreshMeetingStatus();
+        loadTickets();
         startMeetingPolling();
       } else if (user && user.role === 'hr') {
         $('hrTitle').textContent = `Hello ${user.name}`;
         $('hrId').textContent = user.id;
+        loadTickets();
         stopMeetingPolling();
       } else if (user && user.role === 'staff') {
         $('staffTitle').textContent = `Hello ${user.name}`;
         $('staffId').textContent = user.id;
         refreshMeetingStatus();
+        loadTickets();
         startMeetingPolling();
       } else {
         stopMeetingPolling();
@@ -402,6 +433,88 @@
       $('meetSetupModal').classList.remove('open');
     }
 
+    function closeSupportModal() {
+      $('supportModal').classList.remove('open');
+      if (inboxTimer) { clearInterval(inboxTimer); inboxTimer = null; }
+    }
+
+    async function openSupportInbox() {
+      $('supportModal').classList.add('open');
+      await loadTickets();
+      if (inboxTimer) clearInterval(inboxTimer);
+      inboxTimer = setInterval(async () => {
+        await loadTickets();
+        if (activeTicketId) await loadTicketMessages(activeTicketId);
+      }, 2500);
+    }
+
+    async function loadTickets() {
+      const token = sessionStorage.getItem(TOKEN_KEY) || '';
+      if (!token) return;
+      try {
+        const res = await fetch(`${CISS_WORKER_URL}/support-tickets`, {
+          headers: { Authorization: `Bearer ${token}` }, cache: 'no-store'
+        });
+        if (!res.ok) return;
+        const data = await res.json();
+        const list = data.tickets || [];
+        const totalUnread = list.reduce((s, t) => s + (t.unreadForAgent || 0), 0);
+        document.querySelectorAll('.support-badge').forEach(el => {
+          el.textContent = totalUnread ? `${totalUnread} New` : 'Live';
+        });
+
+        $('ticketList').innerHTML = list.length ? list.map(t => `
+          <div onclick="selectTicket('${escapeHtml(t.ticketId)}')" style="padding:10px;border-radius:10px;cursor:pointer;margin-bottom:6px;background:${t.ticketId===activeTicketId?'rgba(250,204,21,0.18)':'rgba(255,255,255,0.04)'};">
+            <div style="display:flex;justify-content:space-between;font-weight:700;font-size:0.9rem;">
+              <span>${escapeHtml(t.customerName || 'Visitor')}</span>
+              ${t.unreadForAgent ? `<span style="color:#facc15;">${t.unreadForAgent}</span>` : ''}
+            </div>
+            <small style="color:#cbd5e1;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(t.lastMessage || '')}</small>
+          </div>
+        `).join('') : '<small style="color:#cbd5e1">No customer chats yet.</small>';
+      } catch {}
+    }
+
+    async function selectTicket(ticketId) {
+      activeTicketId = ticketId;
+      $('activeTicketHeader').textContent = `Chat: ${ticketId}`;
+      await loadTicketMessages(ticketId);
+      await loadTickets();
+    }
+
+    async function loadTicketMessages(ticketId) {
+      try {
+        const res = await fetch(`${CISS_WORKER_URL}/support-messages?ticketId=${encodeURIComponent(ticketId)}`, { cache: 'no-store' });
+        if (!res.ok) return;
+        const data = await res.json();
+        const msgs = data.messages || [];
+        $('agentChatLog').innerHTML = msgs.map(m => `
+          <div style="align-self:${m.sender==='agent'?'flex-end':'flex-start'};max-width:78%;padding:9px 12px;border-radius:12px;background:${m.sender==='agent'?'#d97706':'#1e293b'};color:#fff;font-size:0.9rem;">
+            <small style="display:block;opacity:0.8;font-size:0.72rem;">${escapeHtml(m.senderName)}</small>
+            ${escapeHtml(m.text)}
+          </div>
+        `).join('');
+        $('agentChatLog').scrollTop = $('agentChatLog').scrollHeight;
+      } catch {}
+    }
+
+    async function sendAgentReply() {
+      if (!activeTicketId) return alert('Select a ticket first.');
+      const text = $('agentReplyInput').value.trim();
+      if (!text) return;
+      const token = sessionStorage.getItem(TOKEN_KEY) || '';
+      const res = await fetch(`${CISS_WORKER_URL}/support-send`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+        body: JSON.stringify({ ticketId: activeTicketId, sender: 'agent', text })
+      });
+      if (res.ok) {
+        $('agentReplyInput').value = '';
+        await loadTicketMessages(activeTicketId);
+        await loadTickets();
+      }
+    }
+
     function toggleRoomFullscreen() {
       const box = $('meetRoomBox');
       const isFs = box.classList.toggle('fullscreen-mode');
@@ -412,7 +525,9 @@
       stopMeetingPolling();
       meetingPollTimer = setInterval(async () => {
         const user = getCurrentUser();
-        if (!user || user.role === 'hr') return;
+        if (!user) return;
+        await loadTickets();
+        if (user.role === 'hr') return;
         const ok = await refreshMeetingStatus();
         if (!ok) return;
 
@@ -478,8 +593,8 @@
       if (currentMeeting && currentMeeting.active) {
         box.innerHTML = `
           <div class="staff-row"><span>Status</span><strong style="color:#86efac;">LIVE</strong></div>
-          <div class="staff-row"><span>Topic</span><strong>${currentMeeting.topic}</strong></div>
-          <div class="staff-row"><span>Started</span><small>${currentMeeting.startedAt || ''}</small></div>
+          <div class="staff-row"><span>Topic</span><strong>${escapeHtml(currentMeeting.topic)}</strong></div>
+          <div class="staff-row"><span>Started</span><small>${escapeHtml(currentMeeting.startedAt || '')}</small></div>
         `;
         $('rejoinMeetBtn').style.display = 'inline-flex';
         $('endMeetBtn').style.display = 'inline-flex';
@@ -589,9 +704,9 @@
 
     function openLetterModal() { renderLetter(); $('letterModal').classList.add('open'); }
     function renderLetter() {
-      const name = $('slName').value.trim() || '[Employee Name]';
-      const role = $('slRole').value.trim() || '[Designation]';
-      const date = $('slDate').value || '[Joined Date]';
+      const name = escapeHtml($('slName').value.trim() || '[Employee Name]');
+      const role = escapeHtml($('slRole').value.trim() || '[Designation]');
+      const date = escapeHtml($('slDate').value || '[Joined Date]');
       $('letterBody').innerHTML = `This is to certify that <strong>${name}</strong> has served with CISS Engineering as <strong>${role}</strong> since <strong>${date}</strong>. During this period, their conduct and work performance have been satisfactory.`;
     }
 
@@ -705,9 +820,9 @@
             const imgs = Array.isArray(p.images) && p.images.length ? p.images : (p.image ? [p.image] : []);
             return `
               <div class="staff-row">
-                ${imgs[0] ? `<img src="${imgs[0]}" alt="${p.title}" style="width:64px;height:48px;object-fit:cover;border-radius:8px;flex-shrink:0;" />` : ''}
-                <span style="flex:1"><strong>${p.title}</strong> (${imgs.length} photo${imgs.length === 1 ? '' : 's'})<br><small style="color:#cbd5e1">${p.loc || ''} ${p.desc ? '— ' + p.desc : ''}</small></span>
-                <small>${p.date || ''}</small>
+                ${imgs[0] ? `<img src="${escapeHtml(imgs[0])}" alt="${escapeHtml(p.title)}" style="width:64px;height:48px;object-fit:cover;border-radius:8px;flex-shrink:0;" />` : ''}
+                <span style="flex:1"><strong>${escapeHtml(p.title)}</strong> (${imgs.length} photo${imgs.length === 1 ? '' : 's'})<br><small style="color:#cbd5e1">${escapeHtml(p.loc || '')} ${p.desc ? '— ' + escapeHtml(p.desc) : ''}</small></span>
+                <small>${escapeHtml(p.date || '')}</small>
                 <button type="button" class="glass-pill" style="padding:5px 10px;font-size:0.78rem;" onclick="deleteProject(${JSON.stringify(p.id ?? '')}, ${idx}, this)">Delete</button>
               </div>
             `;
