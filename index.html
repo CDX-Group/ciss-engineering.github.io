@@ -319,6 +319,7 @@
     <div class="nav">
       <a class="brand" href="#"><img src="logo.jpg" alt="CISS Engineering Logo" /><span>CISS ENGINEERING</span></a>
       <nav class="nav-links">
+        <a href="about.html">About Us</a>
         <a href="#services">Services</a>
         <a href="#projects">Projects</a>
         <a href="#contact">Contact</a>
@@ -331,9 +332,9 @@
   <main>
     <section class="hero">
       <div class="reveal" style="--delay: 80ms;">
-        <span class="badge">Concept to Creation &bull; Buildings, Roads, Canals &amp; Water Tanks</span>
+        <span class="badge">Concept to Creation &bull; Buildings, Roads, Canals, Water Tanks &amp; Consultancy</span>
         <h1>Reliable Construction &amp; Engineering Solutions</h1>
-        <p>CISS Engineering delivers commercial and institutional buildings, access roads, irrigation canals, and water storage tanks across Monaragala, Wellawaya, and Sri Lanka.</p>
+        <p>CISS Engineering delivers commercial and institutional buildings, access roads, irrigation canals, water storage tanks, and engineering consultancy across Monaragala, Wellawaya, and Sri Lanka.</p>
         <div class="actions">
           <a class="btn" href="https://wa.me/94762626344" target="_blank" rel="noopener">WhatsApp Inquiry</a>
           <a class="btn btn-outline" href="#projects">View Projects</a>
@@ -347,12 +348,13 @@
 
     <section id="services">
       <h2 class="section-title reveal">Our Services &amp; Infrastructure</h2>
-      <p class="section-sub reveal" style="--delay: 80ms;">Complete civil engineering, structural, and water infrastructure capabilities.</p>
+      <p class="section-sub reveal" style="--delay: 80ms;">Complete civil engineering, structural, consultancy, and water infrastructure capabilities.</p>
       <div class="grid">
         <div class="card reveal" style="--delay: 100ms;"><h3>Building Construction</h3><p>Commercial complexes, institutional offices, interiors, ceilings, lighting, and turnkey finishes.</p></div>
         <div class="card reveal" style="--delay: 160ms;"><h3>Road &amp; Access Works</h3><p>Estate &amp; agricultural access roads, subgrade preparation, paving, drainage, and retaining works.</p></div>
         <div class="card reveal" style="--delay: 220ms;"><h3>Canal &amp; Irrigation Works</h3><p>Concrete lining, bund &amp; spill restoration, distribution channels, and water flow structures.</p></div>
         <div class="card reveal" style="--delay: 280ms;"><h3>Water Tanks &amp; Storage</h3><p>Elevated and ground-level water storage tanks, structural foundations, and supply line connections.</p></div>
+        <div class="card reveal" style="--delay: 340ms;"><h3>Engineering Consultancy</h3><p>BOQ preparation, cost estimation, structural &amp; civil technical advice, project planning, and site supervision.</p></div>
       </div>
     </section>
 
@@ -391,7 +393,7 @@
         <div id="extraProjectsWrap" class="published-block" style="display:none;">
           <div class="published-block-head">
             <h4 id="extraProjectsHeading">Recent Updates</h4>
-            <span>Latest published site photos</span>
+            <span id="extraProjectsSource">Latest published site photos</span>
           </div>
           <div id="extraProjectsGrid" class="gallery-grid"></div>
         </div>
@@ -483,41 +485,68 @@
     }
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape') document.getElementById('lightbox').classList.remove('open'); });
 
+    function escapeAttr(str) {
+      return String(str || '').replace(/[&<>"']/g, (m) => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[m]));
+    }
+
     (async function loadPublishedProjects() {
+      let saved = [];
+      let sourceLabel = 'Latest published site photos (Cloudflare R2 + KV)';
+
       try {
-        const res = await fetch(`./projects.json?t=${Date.now()}`, { cache: 'no-store' });
-        if (!res.ok) return;
-        const saved = await res.json();
-        if (!Array.isArray(saved) || !saved.length) return;
-
-        const wrap = document.getElementById('extraProjectsWrap');
-        const grid = document.getElementById('extraProjectsGrid');
-        grid.innerHTML = '';
-
-        let tileCount = 0;
-        saved.forEach((p, i) => {
-          const imgs = Array.isArray(p.images) && p.images.length ? p.images : (p.image ? [p.image] : ['logo.jpg']);
-          imgs.forEach((imgSrc, j) => {
-            const tile = document.createElement('div');
-            tile.className = 'gallery-item reveal show';
-            tile.style.setProperty('--delay', `${(i + j) * 60}ms`);
-            const detail = [p.loc, p.desc].filter(Boolean).join(' — ');
-            const fullCaption = `${p.title}${detail ? ' — ' + detail : ''}`;
-            tile.onclick = () => openLightbox(imgSrc, fullCaption);
-            tile.innerHTML = `
-              <img src="${imgSrc}" alt="${p.title}" loading="lazy" />
-              <div class="gallery-caption">
-                <strong>${p.title}</strong>
-                <span>${detail || 'CISS Engineering Project'}</span>
-              </div>
-            `;
-            grid.appendChild(tile);
-            tileCount++;
-          });
-        });
-
-        if (tileCount > 0) wrap.style.display = 'block';
+        const res = await fetch(`${CISS_WORKER_URL}/projects?t=${Date.now()}`, { cache: 'no-store' });
+        if (res.ok) {
+          const data = await res.json();
+          if (Array.isArray(data)) saved = data;
+        }
       } catch {}
+
+      if (!saved.length) {
+        try {
+          const fallback = await fetch(`./projects.json?t=${Date.now()}`, { cache: 'no-store' });
+          if (fallback.ok) {
+            const data = await fallback.json();
+            if (Array.isArray(data) && data.length) {
+              saved = data;
+              sourceLabel = 'Latest published site photos';
+            }
+          }
+        } catch {}
+      }
+
+      if (!saved.length) return;
+
+      const wrap = document.getElementById('extraProjectsWrap');
+      const grid = document.getElementById('extraProjectsGrid');
+      const srcEl = document.getElementById('extraProjectsSource');
+      if (srcEl) srcEl.textContent = sourceLabel;
+      grid.innerHTML = '';
+
+      let tileCount = 0;
+      saved.forEach((p, i) => {
+        const imgs = Array.isArray(p.images) && p.images.length ? p.images : (p.image ? [p.image] : ['logo.jpg']);
+        imgs.forEach((imgSrc, j) => {
+          const tile = document.createElement('div');
+          tile.className = 'gallery-item reveal show';
+          tile.style.setProperty('--delay', `${(i + j) * 60}ms`);
+          const detail = [p.loc, p.desc].filter(Boolean).join(' — ');
+          const fullCaption = `${p.title}${detail ? ' — ' + detail : ''}`;
+          tile.onclick = () => openLightbox(imgSrc, fullCaption);
+          tile.innerHTML = `
+            <img src="${escapeAttr(imgSrc)}" alt="${escapeAttr(p.title)}" loading="lazy" onerror="this.src='logo.jpg'" />
+            <div class="gallery-caption">
+              <strong>${escapeAttr(p.title)}</strong>
+              <span>${escapeAttr(detail || 'CISS Engineering Project')}</span>
+            </div>
+          `;
+          grid.appendChild(tile);
+          tileCount++;
+        });
+      });
+
+      if (tileCount > 0) wrap.style.display = 'block';
     })();
 
     window.addEventListener('DOMContentLoaded', () => {
@@ -549,7 +578,7 @@
             "- Phone / WhatsApp: 076 262 6344. " +
             "- Email: cissengineering@gmail.com. " +
             "- Facebook: " + CISS_CONTACT.facebook + " | LinkedIn: " + CISS_CONTACT.linkedin + ". " +
-            "- Services: Buildings & interior fit-outs, Roads & access works, Canals & irrigation works, Water tanks & storage. " +
+            "- Services: Buildings & interior fit-outs, Roads & access works, Canals & irrigation works, Water tanks & storage, Engineering consultancy. " +
             "- Featured project: Divisional Engineer's (Buildings) Office — Wellawaya. " +
             "RULES: Never mention scraping, limitations, errors, Gemini, AI models, or internal login codes. " +
             "When asked for contact number/email/address, always include 076 262 6344, cissengineering@gmail.com, and Monaragala address. " +
@@ -564,7 +593,7 @@
 
       function isOutOfScopeLocal(q) {
         const t = q.toLowerCase();
-        const inScope = /(ciss|building|road|canal|irrigation|tank|water|concrete|cement|steel|brick|slab|foundation|boq|quote|quotation|wellawaya|monaragala|contact|phone|whatsapp|email|project|site|survey|contractor|civil|construct|facebook|linkedin|ගොඩනැගිලි|පාර|ඇළ|ටැංකි|කොන්ක්‍රීට්|සිමෙන්ති|ඉදිකිරීම්|වැඩ|මිල|අංක)/.test(t);
+        const inScope = /(ciss|building|road|canal|irrigation|tank|water|concrete|cement|steel|brick|slab|foundation|boq|quote|quotation|consultancy|wellawaya|monaragala|contact|phone|whatsapp|email|project|site|survey|contractor|civil|construct|facebook|linkedin|ගොඩනැගිලි|පාර|ඇළ|ටැංකි|කොන්ක්‍රීට්|සිමෙන්ති|ඉදිකිරීම්|වැඩ|මිල|අංක)/.test(t);
         const outScope = /(movie|song|cricket|weather|recipe|joke|crypto|forex|stock|python|javascript|html|president|election|love|gf|girlfriend|math|homework)/.test(t);
         return outScope && !inScope;
       }
@@ -628,7 +657,7 @@
         if (isSocialProjectQuestion(q)) {
           return `Featured: **Divisional Engineer's Office — Wellawaya** (#projects).\nMore updates: ${CISS_CONTACT.facebook} | ${CISS_CONTACT.linkedin}`;
         }
-        return `Services: **Buildings, Roads, Canals, Water Tanks**. Phone: **${CISS_CONTACT.phone}** • Email: **${CISS_CONTACT.email}**`;
+        return `Services: **Buildings, Roads, Canals, Water Tanks, Consultancy**. Phone: **${CISS_CONTACT.phone}** • Email: **${CISS_CONTACT.email}**`;
       }
 
       async function replyFromGemini(userText) {
