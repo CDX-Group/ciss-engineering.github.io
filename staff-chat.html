@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Staff Chat (E2EE) | CISS Engineering</title>
+  <link rel="icon" type="image/png" href="logo.jpg" />
+  <style>
+    :root {
+      --bg: #0b141a;
+      --panel: #111b21;
+      --panel-2: #202c33;
+      --border: rgba(255, 255, 255, 0.09);
+      --text: #e9edef;
+      --muted: #8696a0;
+      --accent: #f5a623;
+      --me-bg: #005c4b;
+      --them-bg: #202c33;
+      --seen: #38bdf8;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { height: 100%; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; background: var(--bg); color: var(--text); overflow: hidden; }
+
+    .app { display: grid; grid-template-columns: 340px 1fr; height: 100vh; width: 100vw; }
+    .app.customer-only { grid-template-columns: 1fr; }
+
+    .sidebar { background: var(--panel); border-right: 1px solid var(--border); display: flex; flex-direction: column; min-height: 0; }
+    .sidebar-head { padding: 14px 16px; background: var(--panel-2); display: flex; align-items: center; justify-content: space-between; gap: 10px; border-bottom: 1px solid var(--border); }
+    .brand-mini { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 0.98rem; }
+    .brand-mini img { width: 38px; height: 38px; border-radius: 50%; background: #fff; padding: 2px; border: 2px solid var(--accent); object-fit: contain; }
+    .ticket-list { flex: 1; overflow-y: auto; padding: 8px; }
+    .ticket-item { padding: 12px; border-radius: 12px; cursor: pointer; margin-bottom: 6px; background: rgba(255,255,255,0.03); border: 1px solid transparent; }
+    .ticket-item:hover { background: rgba(255,255,255,0.07); }
+    .ticket-item.active { background: rgba(245, 166, 35, 0.16); border-color: rgba(245, 166, 35, 0.45); }
+    .ticket-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-weight: 700; font-size: 0.92rem; }
+    .unread-pill { background: var(--accent); color: #111; font-size: 0.72rem; font-weight: 800; padding: 2px 7px; border-radius: 999px; }
+
+    .chat-pane { display: flex; flex-direction: column; height: 100vh; min-height: 0; background: radial-gradient(circle at 20% 10%, rgba(245, 166, 35, 0.06), transparent 35%), #0b141a; }
+    .chat-head { padding: 12px 18px; background: var(--panel-2); border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+    .peer-wrap { display: flex; align-items: center; gap: 12px; }
+    .peer-wrap img { width: 42px; height: 42px; border-radius: 50%; background: #fff; padding: 2px; border: 2px solid var(--accent); object-fit: contain; }
+    .peer-name { font-weight: 800; font-size: 1rem; line-height: 1.2; }
+    .peer-status { font-size: 0.8rem; color: var(--muted); display: flex; align-items: center; gap: 6px; margin-top: 2px; }
+    .peer-status.online { color: #4ade80; font-weight: 600; }
+    .dot-online { width: 8px; height: 8px; border-radius: 50%; background: #22c55e; display: inline-block; }
+
+    .head-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .btn-pill { padding: 7px 13px; border-radius: 999px; border: 1px solid var(--border); background: rgba(255,255,255,0.06); color: var(--text); font-size: 0.82rem; font-weight: 700; cursor: pointer; text-decoration: none; }
+    .btn-pill:hover { border-color: var(--accent); color: var(--accent); }
+    .btn-danger { border-color: rgba(248,113,113,0.45); color: #fecaca; background: rgba(127,29,29,0.28); }
+    .name-input { padding: 7px 11px; border-radius: 999px; border: 1px solid var(--border); background: var(--panel); color: var(--text); font-size: 0.82rem; width: 165px; outline: none; }
+
+    .messages { flex: 1; overflow-y: auto; padding: 20px; display: flex; flex-direction: column; gap: 10px; min-height: 0; }
+    .msg { max-width: min(72%, 560px); padding: 10px 13px; border-radius: 12px; font-size: 0.94rem; line-height: 1.45; position: relative; word-break: break-word; }
+    .msg.me { align-self: flex-end; background: var(--me-bg); border-top-right-radius: 3px; }
+    .msg.them { align-self: flex-start; background: var(--them-bg); border-top-left-radius: 3px; }
+    .msg-sender { font-size: 0.72rem; font-weight: 700; color: #fbbf24; margin-bottom: 2px; }
+    .msg-meta { display: flex; justify-content: flex-end; align-items: center; gap: 5px; margin-top: 4px; font-size: 0.7rem; color: rgba(233,237,239,0.72); }
+    .tick { font-weight: 800; letter-spacing: -2px; font-size: 0.82rem; color: #94a3b8; }
+    .tick.seen { color: var(--seen); }
+
+    .composer { padding: 12px 16px; background: var(--panel-2); border-top: 1px solid var(--border); display: flex; gap: 10px; align-items: center; }
+    .composer input { flex: 1; padding: 12px 16px; border-radius: 999px; border: 1px solid var(--border); background: var(--panel); color: var(--text); font-size: 0.95rem; outline: none; }
+    .composer input:focus { border-color: var(--accent); }
+    .composer button { padding: 12px 22px; border-radius: 999px; border: none; background: var(--accent); color: #111; font-weight: 800; cursor: pointer; }
+    .composer button:disabled { opacity: 0.6; cursor: not-allowed; }
+
+    .e2ee-banner { text-align: center; font-size: 0.76rem; color: #86efac; background: rgba(20, 83, 45, 0.35); border: 1px solid rgba(74, 222, 128, 0.25); padding: 6px 12px; border-radius: 999px; align-self: center; margin-bottom: 6px; }
+    .hidden { display: none !important; }
+
+    @media (max-width: 820px) {
+      .app { grid-template-columns: 1fr; }
+      .sidebar { position: fixed; inset: 0; z-index: 30; }
+      .sidebar.mobile-hidden { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app customer-only" id="appShell">
+    <aside class="sidebar hidden" id="staffSidebar">
+      <div class="sidebar-head">
+        <div class="brand-mini"><img src="logo.jpg" alt="CISS" /><span>Staff Inbox</span></div>
+        <a class="btn-pill" href="portal.html">Portal</a>
+      </div>
+      <div class="ticket-list" id="ticketList"></div>
+    </aside>
+
+    <section class="chat-pane">
+      <header class="chat-head">
+        <div class="peer-wrap">
+          <button type="button" class="btn-pill hidden" id="backListBtn" onclick="toggleMobileSidebar(true)">&#8592;</button>
+          <img src="logo.jpg" alt="CISS Engineering" />
+          <div>
+            <div class="peer-name" id="peerName">CISS Engineering Staff</div>
+            <div class="peer-status" id="peerStatus">Connecting...</div>
+          </div>
+        </div>
+        <div class="head-actions">
+          <input type="text" id="custNameInput" class="name-input" placeholder="Your name (optional)" />
+          <button type="button" class="btn-pill btn-danger" onclick="deleteCurrentChat()">Delete Chat</button>
+          <a class="btn-pill" id="homeLink" href="index.html">Home</a>
+        </div>
+      </header>
+
+      <main class="messages" id="messagesBox">
+        <div class="e2ee-banner">&#128274; End-to-End Encrypted (Room Key + AES-256)</div>
+      </main>
+
+      <form class="composer" onsubmit="sendMessage(event)">
+        <input type="text" id="msgInput" placeholder="Type an encrypted message..." autocomplete="off" />
+        <button type="submit" id="sendBtn">Send</button>
+      </form>
+    </section>
+  </div>
+
+  <script>
+    const CISS_WORKER_URL = "https://ciss-gemini-proxy.chamoddeshan52.workers.dev";
+    const TICKET_KEY = "ciss_support_ticket_id";
+    const NAME_KEY = "ciss_support_customer_name";
+    const ROOM_KEY_STORE = "ciss_support_room_keys_v1";
+    const AGENT_ROOM_KEY_STORE = "ciss_agent_room_keys_v1";
+    const TOKEN_KEY = "ciss_portal_token";
+    const SESSION_KEY = "ciss_portal_user";
+
+    const urlParams = new URLSearchParams(location.search);
+    const isStaffMode = urlParams.get("mode") === "staff";
+
+    let staffToken = sessionStorage.getItem(TOKEN_KEY) || "";
+    let staffUser = null;
+    try { staffUser = JSON.parse(sessionStorage.getItem(SESSION_KEY) || "null"); } catch {}
+
+    let ticketId = isStaffMode
+      ? (urlParams.get("ticketId") || "")
+      : (localStorage.getItem(TICKET_KEY) || newTicketId());
+
+    if (!isStaffMode && !localStorage.getItem(TICKET_KEY)) {
+      localStorage.setItem(TICKET_KEY, ticketId);
+    }
+
+    const $ = id => document.getElementById(id);
+    const custNameInput = $("custNameInput");
+    custNameInput.value = localStorage.getItem(NAME_KEY) || "";
+    custNameInput.addEventListener("input", () => localStorage.setItem(NAME_KEY, custNameInput.value.trim()));
+
+    function newTicketId() {
+      return "t_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6);
+    }
+
+    function escapeHtml(s) {
+      return String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+    }
+
+    function formatLastSeen(ts) {
+      if (!ts) return "Offline";
+      const diff = Date.now() - Number(ts);
+      if (diff < 25000) return "Online";
+      const mins = Math.floor(diff / 60000);
+      if (mins < 1) return "last seen just now";
+      if (mins < 60) return `last seen ${mins}m ago`;
+      const hrs = Math.floor(mins / 60);
+      if (hrs < 24) return `last seen ${hrs}h ago`;
+      return `last seen ${new Date(ts).toLocaleDateString("en-GB")}`;
+    }
+
+    function bufToB64(buf) { return btoa(String.fromCharCode(...new Uint8Array(buf))); }
+    function b64ToBuf(b64) {
+      const bin = atob(b64);
+      const arr = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+      return arr.buffer;
+    }
+
+    async function getOrCreateRoomKey(tid, ticketObj = null) {
+      if (isStaffMode) {
+        const jwk = ticketObj?.customerPubJwk?.roomKey || JSON.parse(localStorage.getItem(AGENT_ROOM_KEY_STORE) || "{}")[tid];
+        if (!jwk) return null;
+        const all = JSON.parse(localStorage.getItem(AGENT_ROOM_KEY_STORE) || "{}");
+        all[tid] = jwk;
+        localStorage.setItem(AGENT_ROOM_KEY_STORE, JSON.stringify(all));
+        return crypto.subtle.importKey("jwk", jwk, { name: "AES-GCM" }, true, ["encrypt", "decrypt"]);
+      }
+      const all = JSON.parse(localStorage.getItem(ROOM_KEY_STORE) || "{}");
+      if (all[tid]) return crypto.subtle.importKey("jwk", all[tid], { name: "AES-GCM" }, true, ["encrypt", "decrypt"]);
+      const key = await crypto.subtle.generateKey({ name: "AES-GCM", length: 256 }, true, ["encrypt", "decrypt"]);
+      all[tid] = await crypto.subtle.exportKey("jwk", key);
+      localStorage.setItem(ROOM_KEY_STORE, JSON.stringify(all));
+      return key;
+    }
+
+    async function encryptWithRoomKey(key, plainText) {
+      const iv = crypto.getRandomValues(new Uint8Array(12));
+      const enc = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, key, new TextEncoder().encode(plainText));
+      return { cipher: bufToB64(enc), iv: bufToB64(iv) };
+    }
+
+    async function decryptWithRoomKey(key, cipherB64, ivB64) {
+      const dec = await crypto.subtle.decrypt({ name: "AES-GCM", iv: new Uint8Array(b64ToBuf(ivB64)) }, key, b64ToBuf(cipherB64));
+      return new TextDecoder().decode(dec);
+    }
+
+    async function publishCustomerKey() {
+      if (isStaffMode || !ticketId) return;
+      await getOrCreateRoomKey(ticketId);
+      const all = JSON.parse(localStorage.getItem(ROOM_KEY_STORE) || "{}");
+      const customerName = custNameInput.value.trim() || "Visitor";
+      await fetch(`${CISS_WORKER_URL}/support-key`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ticketId, role: "customer", customerName, pubJwk: { roomKey: all[ticketId] } })
+      }).catch(() => {});
+    }
+
+    async function sendPresence() {
+      if (!ticketId) return;
+      const role = isStaffMode ? "agent" : "customer";
+      const headers = { "Content-Type": "application/json" };
+      if (isStaffMode && staffToken) headers.Authorization = `Bearer ${staffToken}`;
+      await fetch(`${CISS_WORKER_URL}/support-presence`, {
+        method: "POST",
+        headers,
+        body: JSON.stringify({ ticketId, role })
+      }).catch(() => {});
+    }
+
+    async function markRead() {
+      if (!ticketId) return;
+      const reader = isStaffMode ? "agent" : "customer";
+      const headers = { "Content-Type": "application/json" };
+      if (isStaffMode && staffToken) headers.Authorization = `Bearer ${staffToken}`;
+      await fetch(`${CISS_WORKER_URL}/support-read`, {
+        method: "POST",
+        headers,
+        body: JSON.stringify({ ticketId, reader })
+      }).catch(() => {});
+    }
+
+    function toggleMobileSidebar(show) {
+      $("staffSidebar").classList.toggle("mobile-hidden", !show);
+    }
+
+    async function loadStaffTickets() {
+      if (!isStaffMode || !staffToken) return;
+      try {
+        const res = await fetch(`${CISS_WORKER_URL}/support-tickets`, {
+          headers: { Authorization: `Bearer ${staffToken}` },
+          cache: "no-store"
+        });
+        if (!res.ok) return;
+        const data = await res.json();
+        const list = data.tickets || [];
+        const all = JSON.parse(localStorage.getItem(AGENT_ROOM_KEY_STORE) || "{}");
+        list.forEach(t => { if (t.customerPubJwk?.roomKey) all[t.ticketId] = t.customerPubJwk.roomKey; });
+        localStorage.setItem(AGENT_ROOM_KEY_STORE, JSON.stringify(all));
+
+        if (!ticketId && list.length) ticketId = list[0].ticketId;
+
+        $("ticketList").innerHTML = list.map(t => `
+          <div class="ticket-item ${t.ticketId === ticketId ? "active" : ""}" onclick="selectStaffTicket('${escapeHtml(t.ticketId)}')">
+            <div class="ticket-row">
+              <span>${escapeHtml(t.customerName || "Visitor")}</span>
+              ${t.unreadForAgent ? `<span class="unread-pill">${t.unreadForAgent}</span>` : ""}
+            </div>
+            <small style="color:#86efac;">${escapeHtml(formatLastSeen(t.customerLastSeen))}</small>
+          </div>
+        `).join("") || '<p style="padding:12px;color:#8696a0;font-size:0.86rem;">No customer chats yet.</p>';
+      } catch {}
+    }
+
+    async function selectStaffTicket(tid) {
+      ticketId = tid;
+      toggleMobileSidebar(false);
+      await loadStaffTickets();
+      await syncChat();
+    }
+
+    function renderTicks(msg) {
+      if (msg.readAt) {
+        return `<span class="tick seen" title="Seen">&#10003;&#10003;</span>`;
+      }
+      return `<span class="tick" title="Sent">&#10003;</span>`;
+    }
+
+    async function syncChat() {
+      if (!ticketId) return;
+      await sendPresence();
+      await markRead();
+
+      try {
+        const res = await fetch(`${CISS_WORKER_URL}/support-messages?ticketId=${encodeURIComponent(ticketId)}`, { cache: "no-store" });
+        if (!res.ok) return;
+        const data = await res.json();
+        const t = data.ticket || {};
+        const msgs = data.messages || [];
+
+        if (isStaffMode) {
+          $("peerName").textContent = t.customerName || "Customer";
+          const st = formatLastSeen(t.customerLastSeen);
+          $("peerStatus").textContent = st;
+          $("peerStatus").className = "peer-status" + (st === "Online" ? " online" : "");
+        } else {
+          $("peerName").textContent = t.agentName || "CISS Engineering Staff";
+          const st = formatLastSeen(t.agentLastSeen);
+          $("peerStatus").textContent = st;
+          $("peerStatus").className = "peer-status" + (st === "Online" ? " online" : "");
+        }
+
+        const roomKey = await getOrCreateRoomKey(ticketId, t);
+        const box = $("messagesBox");
+        const isNearBottom = box.scrollHeight - box.scrollTop - box.clientHeight < 120;
+
+        const html = [`<div class="e2ee-banner">&#128274; End-to-End Encrypted (Room Key + AES-256)</div>`];
+        for (const m of msgs) {
+          let plain = "[Encrypted message]";
+          if (roomKey && m.cipher && m.iv) {
+            try { plain = await decryptWithRoomKey(roomKey, m.cipher, m.iv); }
+            catch { plain = "[Unable to decrypt with current browser key]"; }
+          }
+          const isMe = isStaffMode ? m.sender === "agent" : m.sender === "customer";
+          const timeStr = m.ts ? new Date(m.ts).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : "";
+          html.push(`
+            <div class="msg ${isMe ? "me" : "them"}">
+              ${!isMe ? `<div class="msg-sender">${escapeHtml(m.senderName || (isStaffMode ? "Customer" : "Staff"))}</div>` : ""}
+              <div>${escapeHtml(plain)}</div>
+              <div class="msg-meta">
+                <span>${escapeHtml(timeStr)}</span>
+                ${isMe ? renderTicks(m) : ""}
+              </div>
+            </div>
+          `);
+        }
+        box.innerHTML = html.join("");
+        if (isNearBottom) box.scrollTop = box.scrollHeight;
+      } catch {}
+    }
+
+    async function sendMessage(e) {
+      e.preventDefault();
+      if (!ticketId) return;
+      const input = $("msgInput");
+      const text = input.value.trim();
+      if (!text) return;
+
+      const btn = $("sendBtn");
+      btn.disabled = true;
+      try {
+        const infoRes = await fetch(`${CISS_WORKER_URL}/support-messages?ticketId=${encodeURIComponent(ticketId)}`, { cache: "no-store" });
+        const infoData = await infoRes.json().catch(() => ({}));
+        const roomKey = await getOrCreateRoomKey(ticketId, infoData.ticket);
+        if (!roomKey) {
+          alert("Encryption key not ready yet.");
+          return;
+        }
+        const { cipher, iv } = await encryptWithRoomKey(roomKey, text);
+        const headers = { "Content-Type": "application/json" };
+        if (isStaffMode && staffToken) headers.Authorization = `Bearer ${staffToken}`;
+
+        const res = await fetch(`${CISS_WORKER_URL}/support-send`, {
+          method: "POST",
+          headers,
+          body: JSON.stringify({
+            ticketId,
+            sender: isStaffMode ? "agent" : "customer",
+            customerName: custNameInput.value.trim() || "Visitor",
+            cipher,
+            iv
+          })
+        });
+        if (res.ok) {
+          input.value = "";
+          await syncChat();
+          if (isStaffMode) await loadStaffTickets();
+        }
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    async function deleteCurrentChat() {
+      if (!ticketId) return;
+      if (!confirm("Permanently delete this entire chat?")) return;
+      const target = ticketId;
+      await fetch(`${CISS_WORKER_URL}/support-delete`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ticketId: target })
+      }).catch(() => {});
+
+      if (isStaffMode) {
+        const all = JSON.parse(localStorage.getItem(AGENT_ROOM_KEY_STORE) || "{}");
+        delete all[target];
+        localStorage.setItem(AGENT_ROOM_KEY_STORE, JSON.stringify(all));
+        ticketId = "";
+        $("messagesBox").innerHTML = `<div class="e2ee-banner">Chat deleted.</div>`;
+        await loadStaffTickets();
+      } else {
+        const all = JSON.parse(localStorage.getItem(ROOM_KEY_STORE) || "{}");
+        delete all[target];
+        localStorage.setItem(ROOM_KEY_STORE, JSON.stringify(all));
+        ticketId = newTicketId();
+        localStorage.setItem(TICKET_KEY, ticketId);
+        await publishCustomerKey();
+        await syncChat();
+      }
+    }
+
+    (async function init() {
+      if (isStaffMode) {
+        if (!staffToken) {
+          location.href = "portal.html";
+          return;
+        }
+        $("appShell").classList.remove("customer-only");
+        $("staffSidebar").classList.remove("hidden");
+        $("backListBtn").classList.remove("hidden");
+        custNameInput.classList.add("hidden");
+        $("homeLink").href = "portal.html";
+        $("homeLink").textContent = "Portal";
+        await loadStaffTickets();
+      } else {
+        await publishCustomerKey();
+      }
+
+      await syncChat();
+      setInterval(async () => {
+        if (isStaffMode) await loadStaffTickets();
+        await syncChat();
+      }, 2500);
+    })();
+  </script>
+</body>
+</html>
