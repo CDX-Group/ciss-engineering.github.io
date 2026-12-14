@@ -169,7 +169,7 @@
       </div>
       <p class="boss-sub">CISS Engineering Management Controls</p>
       <div class="glass-stack">
-        <button type="button" class="glass-action" onclick="openSupportInbox()"><span>Customer Chat Inbox (E2EE)</span><span class="tag support-badge">Live</span></button>
+        <button type="button" class="glass-action" onclick="openSupportInbox()"><span>Customer Chat Inbox</span><span class="tag support-badge">Live</span></button>
         <button type="button" class="glass-action live-meet" onclick="openMeetingSetup()"><span>Staff Meeting</span><span class="tag" id="bossMeetTag">Video Call</span></button>
         <a class="glass-action" href="paysheet.html"><span>Pay slip</span><span class="tag">Generator</span></a>
         <button type="button" class="glass-action" onclick="openLetterModal()"><span>Service Letter</span><span class="tag">Letter</span></button>
@@ -187,7 +187,7 @@
         <div class="staff-row"><span>Role</span><strong>Accounts &amp; HR</strong></div>
       </div>
       <div class="glass-stack">
-        <button type="button" class="glass-action" onclick="openSupportInbox()"><span>Customer Chat Inbox (E2EE)</span><span class="tag support-badge">Live</span></button>
+        <button type="button" class="glass-action" onclick="openSupportInbox()"><span>Customer Chat Inbox</span><span class="tag support-badge">Live</span></button>
         <a class="glass-action" href="paysheet.html"><span>Pay slip</span><span class="tag">Generator</span></a>
         <button type="button" class="glass-action" onclick="openLetterModal()"><span>Service Letter</span><span class="tag">Letter</span></button>
         <button type="button" class="glass-action danger" onclick="logout()"><span>Logout</span><span class="tag">Exit</span></button>
@@ -203,7 +203,7 @@
         <div class="staff-row"><span>Role</span><strong>Staff Member</strong></div>
       </div>
       <div class="glass-stack">
-        <button type="button" class="glass-action" onclick="openSupportInbox()"><span>Customer Chat Inbox (E2EE)</span><span class="tag support-badge">Live</span></button>
+        <button type="button" class="glass-action" onclick="openSupportInbox()"><span>Customer Chat Inbox</span><span class="tag support-badge">Live</span></button>
         <button type="button" class="glass-action live-meet" onclick="joinStaffMeeting()">
           <span id="staffMeetLabel">Join Staff Meeting</span>
           <span class="tag" id="staffMeetTag">Live Room</span>
@@ -461,12 +461,14 @@
         return;
       }
 
+      alert('Tip: Mirror/loop වළක්වන්න Entire Screen වෙනුවට වෙන Window එකක් (උදා: PDF/Excel) හෝ වෙන Chrome Tab එකක් තෝරන්න.');
+
       const user = getCurrentUser();
       const room = (currentMeeting && currentMeeting.room) || DEFAULT_ROOM;
       const cleanRoom = String(room).replace(/[^a-zA-Z0-9_-]/g, '');
       const label = encodeURIComponent(`${user ? user.name : 'CISS'} (Screen)`);
 
-      const shareUrl = `https://vdo.ninja/?room=${encodeURIComponent(cleanRoom)}&label=${label}&screenshare&noaudio&quality=1&bitrate=1200&fps=20&autostart&cleanish&noheader&hidehome`;
+      const shareUrl = `https://vdo.ninja/?room=${encodeURIComponent(cleanRoom)}&label=${label}&screenshare&noaudio&hideself&quality=1&bitrate=1200&fps=20&autostart&cleanish&noheader&hidehome`;
 
       const frame = document.createElement('iframe');
       frame.src = shareUrl;
@@ -579,7 +581,7 @@
     function buildRoomUrl(room, displayName) {
       const cleanRoom = String(room || DEFAULT_ROOM).replace(/[^a-zA-Z0-9_-]/g, '');
       const label = encodeURIComponent(displayName || 'CISS Team');
-      return `https://vdo.ninja/?room=${encodeURIComponent(cleanRoom)}&label=${label}&webcam&mic&screenshare&quality=0&bitrate=450&fps=20&autostart&cleanish&noheader&hidehome`;
+      return `https://vdo.ninja/?room=${encodeURIComponent(cleanRoom)}&label=${label}&webcam&mic&screenshare&hideself&quality=0&bitrate=450&fps=20&autostart&cleanish&noheader&hidehome`;
     }
 
     function launchRoom(room, topic, sessionId = null) {
