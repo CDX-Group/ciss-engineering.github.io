@@ -506,8 +506,15 @@
       });
 
       pendingOptimistic = pendingOptimistic.filter(x => x.id !== tempId);
+
+      if (!res.ok) {
+        const errData = await res.json().catch(() => ({}));
+        alert("Send failed: " + (errData.error || `HTTP ${res.status}`));
+        return;
+      }
+
       await syncChat(true);
-      if (res.ok && isStaffMode) loadStaffTickets();
+      if (isStaffMode) loadStaffTickets();
     }
 
     async function sendMessage(e) {
