@@ -4,393 +4,212 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Employee Paysheet Generator | CISS Engineering</title>
-  <link id="dynamic-favicon" rel="icon" type="image/png" href="logo.jpg" />
-  <script>
-    (function () {
-      const img = new Image();
-      img.crossOrigin = "anonymous";
-      img.src = "logo.jpg";
-      img.onload = function () {
-        const size = 128;
-        const canvas = document.createElement("canvas");
-        canvas.width = size; canvas.height = size;
-        const ctx = canvas.getContext("2d");
-        ctx.beginPath(); ctx.arc(size / 2, size / 2, size / 2, 0, Math.PI * 2);
-        ctx.fillStyle = "#ffffff"; ctx.fill(); ctx.clip();
-        const scale = Math.min(size / img.width, size / img.height) * 0.84;
-        const w = img.width * scale, h = img.height * scale;
-        ctx.drawImage(img, (size - w) / 2, (size - h) / 2, w, h);
-        ctx.beginPath(); ctx.arc(size / 2, size / 2, size / 2 - 3, 0, Math.PI * 2);
-        ctx.lineWidth = 6; ctx.strokeStyle = "#f5a623"; ctx.stroke();
-        const link = document.getElementById("dynamic-favicon");
-        if (link) link.href = canvas.toDataURL("image/png");
-      };
-    })();
-  </script>
-  <script>
-    (function () {
-      const WORKER = "https://ciss-gemini-proxy.chamoddeshan52.workers.dev";
-      const TOKEN_KEY = "ciss_portal_token";
-      const ALLOWED = ["boss", "hr"];
-      let verifiedRole = null;
-
-      function deny(msg) {
-        document.documentElement.style.visibility = "visible";
-        document.body.innerHTML = `
-          <main style="min-height:100vh;display:grid;place-items:center;background:#0f1115;color:#f4f5f7;font-family:system-ui,sans-serif;padding:24px;">
-            <div style="max-width:440px;background:#171a21;border:1px solid rgba(245,166,35,0.45);border-radius:16px;padding:28px;text-align:center;">
-              <h2 style="color:#f5a623;margin-bottom:10px;">Access Restricted</h2>
-              <p style="color:#b6bcc8;margin-bottom:20px;">${msg}</p>
-              <a href="portal.html" style="display:inline-block;padding:10px 18px;border-radius:10px;background:#f5a623;color:#111;font-weight:700;text-decoration:none;">Back to Portal Login</a>
-            </div>
-          </main>`;
-      }
-
-      document.documentElement.style.visibility = "hidden";
-
-      window.__CISS_RBAC_READY = (async function enforceSalaryRbac() {
-        const token = sessionStorage.getItem(TOKEN_KEY) || "";
-        if (!token) {
-          deny("Salary management is restricted to authorized Management (Boss) and Accounts &amp; HR personnel.");
-          return null;
-        }
-        try {
-          const res = await fetch(`${WORKER}/auth-verify`, {
-            headers: { Authorization: `Bearer ${token}` }
-          });
-          const data = await res.json().catch(() => ({}));
-          if (!res.ok || !data.ok || !ALLOWED.includes(data.user?.role)) {
-            deny("Your session is not authorized to view or generate salary records.");
-            return null;
-          }
-          verifiedRole = data.user.role;
-          sessionStorage.setItem("ciss_portal_role", verifiedRole);
-          document.documentElement.style.visibility = "visible";
-          return verifiedRole;
-        } catch {
-          deny("Unable to verify salary access right now. Please re-login from the portal.");
-          return null;
-        }
-      })();
-
-      window.__getSalaryRole = () => verifiedRole;
-    })();
-  </script>
+  <link rel="icon" type="image/png" href="logo.jpg" />
   <style>
-    :root { --bg: #0f1115; --surface: #171a21; --card: #1e222b; --text: #f4f5f7; --muted: #b6bcc8; --accent: #f5a623; --slip-amber: #d97706; --border: rgba(255, 255, 255, 0.12); }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body { font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif; background: var(--bg); color: var(--text); line-height: 1.5; }
-    header { background: rgba(15, 17, 21, 0.96); border-bottom: 1px solid var(--border); }
-    .nav { max-width: 1380px; margin: 0 auto; padding: 14px 20px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
-    .brand { display: flex; align-items: center; gap: 12px; font-weight: 700; color: var(--text); text-decoration: none; }
-    .brand img { width: 40px; height: 40px; object-fit: contain; border-radius: 50%; background: #fff; padding: 3px; border: 2px solid var(--accent); }
-    .nav-actions { display: flex; align-items: center; gap: 10px; }
-    .nav-link { padding: 8px 14px; border-radius: 8px; background: var(--card); color: var(--text); text-decoration: none; border: 1px solid var(--border); font-size: 0.9rem; cursor: pointer; }
-    .container { max-width: 1380px; margin: 24px auto; padding: 0 20px 48px; }
-    .workspace { display: grid; grid-template-columns: 380px 1fr; gap: 24px; align-items: start; }
-    .panel { background: var(--surface); border: 1px solid var(--border); padding: 22px; border-radius: 14px; }
-    .panel h2 { color: var(--accent); font-size: 1.25rem; margin-bottom: 4px; }
-    .panel h3 { color: var(--accent); font-size: 0.82rem; text-transform: uppercase; letter-spacing: 0.6px; border-bottom: 1px solid var(--border); padding-bottom: 6px; margin: 20px 0 10px; }
-    label { display: block; font-size: 0.84rem; color: var(--muted); margin: 10px 0 4px; }
-    input[type="text"], input[type="number"], input[type="date"], input[type="file"], select { width: 100%; padding: 9px 11px; background: var(--card); color: var(--text); border: 1px solid var(--border); border-radius: 7px; font-size: 0.9rem; }
-    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    .grid-3 { display: grid; grid-template-columns: 1fr auto auto; gap: 8px; align-items: center; }
-    .check-row { display: flex; align-items: center; gap: 8px; margin-top: 8px; font-size: 0.88rem; cursor: pointer; }
-    .signature-canvas { background: #fff; width: 100%; height: 95px; border-radius: 7px; margin-top: 8px; touch-action: none; cursor: crosshair; display: block; border: 1px solid var(--border); }
-    button { width: 100%; padding: 10px 12px; margin-top: 8px; border: none; border-radius: 8px; font-weight: 600; cursor: pointer; }
-    .btn-sm { width: auto; margin-top: 0; padding: 9px 12px; font-size: 0.84rem; }
-    .btn-primary { background: var(--accent); color: #111; }
-    .btn-secondary { background: #2d333f; color: #fff; }
-    .btn-danger { background: #7f2d2d; color: #fff; }
-    .note-muted { font-size: 0.78rem; color: var(--muted); margin-top: 6px; }
-    .preview-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
-    .preview-header h2 { font-size: 1.1rem; color: var(--muted); }
-    .preview-box { background: #252932; padding: 20px; border-radius: 14px; overflow-x: auto; }
-    .paper { background: #fff; color: #1f2937; width: 100%; max-width: 794px; min-height: 980px; margin: 0 auto; padding: 38px 44px; font-family: Arial, Helvetica, sans-serif; font-size: 12px; }
-    .slip-logo { display: block; width: 285px; height: 78px; object-fit: contain; margin: 0 auto 14px; }
-    .slip-bar { height: 18px; background: var(--slip-amber); margin-bottom: 22px; }
-    .slip-title { text-align: center; font-size: 15.5px; font-weight: 700; color: #111; margin-bottom: 24px; }
-    .meta-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 28px; margin-bottom: 26px; }
-    .meta-row { display: grid; grid-template-columns: 44% 56%; align-items: end; gap: 6px; }
-    .meta-row span { border-bottom: 1px solid #cbd5e1; min-height: 19px; padding-bottom: 2px; color: #334155; }
-    .tables-wrap { display: grid; grid-template-columns: 1fr 1fr; }
-    table { width: 100%; border-collapse: collapse; font-size: 11.5px; }
-    th { background: var(--slip-amber); color: #fff; padding: 9px 8px; text-align: left; }
-    th:last-child { text-align: right; }
-    td { border: 1px solid #e2e8f0; padding: 8px; height: 31px; color: #1e293b; }
-    td:last-child { text-align: right; }
-    tbody tr:nth-child(even) { background: #f8fafc; }
-    .totals-bar { display: grid; grid-template-columns: 1fr 1fr; background: #fef3c7; font-weight: 700; border-top: 1px solid #cbd5e1; border-bottom: 3px double #334155; margin-top: 16px; }
-    .totals-bar div { padding: 9px 8px; display: flex; justify-content: space-between; }
-    .net-bar { display: grid; grid-template-columns: 1fr 1fr; margin-top: 26px; font-weight: 700; font-size: 12.5px; }
-    .net-bar div:first-child { padding: 10px 12px; background: #111; color: #fff; }
-    .net-bar div:last-child { padding: 10px 12px; background: #fef3c7; color: #111; text-align: right; border-top: 2px solid var(--slip-amber); border-bottom: 1px solid #cbd5e1; }
-    .words-line { margin-top: 8px; font-style: italic; color: #334155; }
-    .signatures { display: grid; grid-template-columns: 1fr 1fr; gap: 60px; text-align: center; margin-top: 64px; }
-    .sig-box { height: 58px; display: flex; justify-content: center; align-items: flex-end; }
-    .sig-box img { max-width: 190px; max-height: 54px; object-fit: contain; display: block; }
-    .sig-line { border-bottom: 1px dotted #64748b; margin: 6px auto 8px; width: 75%; }
-    @media (max-width: 920px) { .workspace { grid-template-columns: 1fr; } }
-    @page { size: A4 portrait; margin: 0; }
+    :root {
+      --bg: #0f1115;
+      --surface: #171a21;
+      --card: #1e222b;
+      --text: #f4f5f7;
+      --muted: #b6bcc8;
+      --accent: #f5a623;
+      --accent-dark: #cf8510;
+      --border: rgba(255, 255, 255, 0.14);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      min-height: 100vh;
+    }
+
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; color: var(--accent); text-decoration: none; }
+    .brand img { width: 38px; height: 38px; border-radius: 50%; background: #fff; padding: 2px; border: 2px solid var(--accent); object-fit: contain; }
+    .nav-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    .btn {
+      padding: 10px 16px;
+      border-radius: 9px;
+      border: none;
+      background: var(--accent);
+      color: #111;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: none;
+      font-size: 0.92rem;
+    }
+    .btn:hover { background: var(--accent-dark); }
+    .btn-outline { background: rgba(255,255,255,0.06); color: var(--text); border: 1px solid var(--border); }
+
+    .container { max-width: 980px; margin: 28px auto; padding: 0 18px 48px; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 24px; }
+    .restricted-card { max-width: 480px; margin: 64px auto; text-align: center; }
+    .restricted-card h2 { color: var(--accent); margin-bottom: 10px; }
+    .restricted-card p { color: var(--muted); margin-bottom: 20px; }
+
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; margin-top: 14px; }
+    label { display: block; font-size: 0.85rem; color: var(--muted); margin-bottom: 4px; }
+    input {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 0.95rem;
+    }
+
+    .sheet {
+      margin-top: 24px;
+      background: #fff;
+      color: #111;
+      border-radius: 12px;
+      padding: 28px;
+    }
+    .sheet-head { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #111; padding-bottom: 12px; margin-bottom: 18px; }
+    table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+    th, td { border: 1px solid #cbd5e1; padding: 9px 12px; text-align: left; }
+    th { background: #f1f5f9; }
+    .total-row td { font-weight: 800; background: #fef3c7; }
+    .hidden { display: none !important; }
+
     @media print {
-      html, body { background: #fff !important; margin: 0 !important; padding: 0 !important; }
-      header, .panel, .preview-header { display: none !important; }
-      .container, .workspace, .preview-box { margin: 0 !important; padding: 0 !important; background: none !important; display: block !important; }
-      .paper { width: 210mm !important; min-height: 297mm !important; padding: 14mm !important; }
-      .slip-bar, th, .net-bar div, .totals-bar, tbody tr:nth-child(even) { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+      header, .no-print { display: none !important; }
+      body { background: #fff; }
+      .container { margin: 0; padding: 0; max-width: 100%; }
+      .sheet { border-radius: 0; box-shadow: none; }
     }
   </style>
 </head>
 <body>
   <header>
-    <div class="nav">
-      <a class="brand" href="index.html"><img src="logo.jpg" alt="CISS Engineering Logo" /><span>CISS ENGINEERING</span></a>
-      <div class="nav-actions">
-        <a class="nav-link" href="portal.html">Portal</a>
-        <button type="button" class="nav-link" onclick="logoutPortal()">Logout</button>
-        <a class="nav-link" href="index.html">Home</a>
-      </div>
+    <a class="brand" href="index.html">
+      <img src="logo.jpg" alt="CISS Engineering" />
+      <span>CISS ENGINEERING — Paysheet</span>
+    </a>
+    <div class="nav-actions">
+      <a class="btn btn-outline" href="portal.html">Portal</a>
+      <a class="btn btn-outline" href="index.html">Home</a>
     </div>
   </header>
 
-  <div class="container">
-    <div class="workspace">
-      <section class="panel">
-        <h2>Paysheet Generator</h2>
-        <h3>Saved Employee Presets</h3>
-        <div class="grid-3">
-          <select id="presetSelect" onchange="loadPreset()"><option value="">-- Select Employee --</option></select>
-          <button type="button" class="btn-secondary btn-sm" onclick="savePreset()">Save</button>
-          <button type="button" class="btn-danger btn-sm" onclick="deletePreset()">Del</button>
-        </div>
-        <h3>Employee Details</h3>
-        <label for="name">Employee Name</label><input type="text" id="name" placeholder="e.g. K.K.C. Deshan" />
-        <label for="id">Employee ID</label><input type="text" id="id" placeholder="e.g. CISS_EI_005" />
-        <div class="grid-2">
-          <div><label for="designation">Designation</label><input type="text" id="designation" /></div>
-          <div><label for="department">Department</label><input type="text" id="department" /></div>
-        </div>
-        <h3>Pay Period</h3>
-        <div class="grid-2">
-          <div><label for="start">Start Date</label><input type="date" id="start" /></div>
-          <div><label for="end">End Date</label><input type="date" id="end" /></div>
-        </div>
-        <label for="month">Month</label><input type="text" id="month" placeholder="e.g. May" />
-        <h3>Earnings (LKR)</h3>
-        <div class="grid-2">
-          <div><label for="basic">Basic Salary</label><input type="number" id="basic" value="0" min="0" step="0.01" /></div>
-          <div><label for="fixed">Fixed Allowance</label><input type="number" id="fixed" value="0" min="0" step="0.01" /></div>
-        </div>
-        <div class="grid-2">
-          <div><label for="travel">Site / Travel Allowance</label><input type="number" id="travel" value="0" min="0" step="0.01" /></div>
-          <div><label for="bonus">Performance Bonus</label><input type="number" id="bonus" value="0" min="0" step="0.01" /></div>
-        </div>
-        <h3>Deductions (LKR)</h3>
-        <label for="advance">Salary Advance / Loan</label><input type="number" id="advance" value="0" min="0" step="0.01" />
-        <div class="grid-2">
-          <div><label for="safety">Safety Equip. Recovery</label><input type="number" id="safety" value="0" min="0" step="0.01" /></div>
-          <div><label for="lop">Absences / LOP</label><input type="number" id="lop" value="0" min="0" step="0.01" /></div>
-        </div>
-        <h3>Authorization</h3>
-        <label for="signatory">Authorized Signatory Label</label><input type="text" id="signatory" value="Authorized Signatory" />
-        <label class="check-row"><input type="checkbox" id="useImage" checked /> Use stored/uploaded PNG signature</label>
-        <label for="signFile">Choose PNG signature (local preview)</label><input type="file" id="signFile" accept="image/png,image/jpeg" />
-        <button type="button" class="btn-secondary" id="saveSigKvBtn" style="display:none;" onclick="uploadSignatureToKv()">Save Signature to Private KV (Boss)</button>
-        <div id="sigStatus" class="note-muted">Signature is loaded only after token verification.</div>
-        <label class="check-row"><input type="checkbox" id="useDraw" /> Draw Authorized Signature below</label>
-        <canvas id="canvas" class="signature-canvas"></canvas>
-        <button type="button" class="btn-secondary" onclick="clearSign()">Clear Signature</button>
-        <button type="button" class="btn-primary" onclick="window.print()">Print / Save as PDF</button>
-        <button type="button" class="btn-secondary" onclick="copySummary()">Copy WhatsApp Summary</button>
-        <button type="button" class="btn-danger" onclick="resetForm()">Reset Form</button>
-      </section>
+  <main class="container">
+    <section id="restrictedBox" class="card restricted-card">
+      <h2>Access Restricted</h2>
+      <p>Your session is not authorized to view or generate salary records.</p>
+      <a class="btn" href="portal.html">Back to Portal Login</a>
+    </section>
 
-      <section>
-        <div class="preview-header"><h2>Live A4 Paysheet Preview</h2></div>
-        <div class="preview-box">
-          <div class="paper" id="paper">
-            <img src="logo.jpg" class="slip-logo" alt="CISS Engineering" />
-            <div class="slip-bar"></div>
-            <div class="slip-title">EMPLOYEE PAYSHEET</div>
-            <div class="meta-grid">
-              <div class="meta-row"><b>Employee Name:</b><span id="pname"></span></div>
-              <div class="meta-row"><b>Employee ID:</b><span id="pid"></span></div>
-              <div class="meta-row"><b>Designation:</b><span id="pdesignation"></span></div>
-              <div class="meta-row"><b>Department:</b><span id="pdepartment"></span></div>
-              <div class="meta-row"><b>Pay Period:</b><span id="pperiod"></span></div>
-              <div class="meta-row"><b>Month:</b><span id="pmonth"></span></div>
-            </div>
-            <div class="tables-wrap">
-              <table>
-                <thead><tr><th>Earnings (Inclusions)</th><th>Amount</th></tr></thead>
-                <tbody>
-                  <tr><td>Basic Salary</td><td id="pbasic"></td></tr>
-                  <tr><td>Fixed Allowance</td><td id="pfixed"></td></tr>
-                  <tr><td>Site / Travel Allowance</td><td id="ptravel"></td></tr>
-                  <tr><td>Performance Bonus</td><td id="pbonus"></td></tr>
-                  <tr><td></td><td></td></tr>
-                </tbody>
-              </table>
-              <table>
-                <thead><tr><th>Deductions</th><th>Amount</th></tr></thead>
-                <tbody>
-                  <tr><td>Salary Advance / Loan</td><td id="padvance"></td></tr>
-                  <tr><td>Safety Equipment Recovery</td><td id="psafety"></td></tr>
-                  <tr><td>Unexcused Absences / LOP</td><td id="plop"></td></tr>
-                  <tr><td></td><td></td></tr>
-                  <tr><td></td><td></td></tr>
-                </tbody>
-              </table>
-            </div>
-            <div class="totals-bar"><div><span>Total Gross Earnings (A)</span><span id="pgross">0.00</span></div><div><span>Total Deductions (B)</span><span id="pdeductions">0.00</span></div></div>
-            <div class="net-bar"><div>NET SALARY PAYABLE (A - B):</div><div id="pnet">0.00</div></div>
-            <div class="words-line">Amount in Words: <u id="pwords">Zero Rupees Only</u></div>
-            <div class="signatures">
-              <div>
-                <div class="sig-box"><img id="psign" style="display:none" alt="Authorized Signature" /><img id="pdraw" style="display:none" alt="Drawn Signature" /></div>
-                <div class="sig-line"></div><b id="psignatory">Authorized Signatory</b><br /><b>CISS Engineering</b>
-              </div>
-              <div><div class="sig-box"></div><div class="sig-line"></div><b>Employee</b><br /><b>Signature</b></div>
-            </div>
+    <section id="paysheetApp" class="hidden">
+      <div class="card no-print">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
+          <div>
+            <h1 style="font-size:1.45rem;color:var(--accent);">Employee Paysheet Generator</h1>
+            <small id="authMeta" style="color:var(--muted);"></small>
+          </div>
+          <button type="button" class="btn" onclick="window.print()">Print / Save PDF</button>
+        </div>
+
+        <div class="grid">
+          <div><label>Employee Name</label><input id="empName" type="text" placeholder="e.g. Chamod Deshan" oninput="renderSheet()" /></div>
+          <div><label>Employee ID</label><input id="empId" type="text" placeholder="e.g. EMP-01" oninput="renderSheet()" /></div>
+          <div><label>Designation</label><input id="empRole" type="text" placeholder="e.g. Site Engineer" oninput="renderSheet()" /></div>
+          <div><label>Pay Month</label><input id="payMonth" type="month" oninput="renderSheet()" /></div>
+          <div><label>Basic Salary (LKR)</label><input id="basicSal" type="number" value="0" oninput="renderSheet()" /></div>
+          <div><label>Allowances (LKR)</label><input id="allowSal" type="number" value="0" oninput="renderSheet()" /></div>
+          <div><label>Deductions (LKR)</label><input id="deductSal" type="number" value="0" oninput="renderSheet()" /></div>
+        </div>
+      </div>
+
+      <div class="sheet" id="sheetPreview">
+        <div class="sheet-head">
+          <div>
+            <h2>CISS ENGINEERING</h2>
+            <small>No. 86, Kalulandayaya, Raththanapitiya, Monaragala, Sri Lanka</small>
+          </div>
+          <div style="text-align:right;">
+            <strong>SALARY SLIP</strong><br />
+            <small id="outMonth">-</small>
           </div>
         </div>
-      </section>
-    </div>
-  </div>
+        <p><strong>Employee:</strong> <span id="outName">-</span> (<span id="outId">-</span>) &nbsp;|&nbsp; <strong>Role:</strong> <span id="outRole">-</span></p>
+        <table>
+          <thead><tr><th>Description</th><th>Amount (LKR)</th></tr></thead>
+          <tbody>
+            <tr><td>Basic Salary</td><td id="outBasic">0.00</td></tr>
+            <tr><td>Allowances</td><td id="outAllow">0.00</td></tr>
+            <tr><td>Deductions</td><td id="outDeduct">0.00</td></tr>
+            <tr class="total-row"><td>Net Pay</td><td id="outNet">0.00</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
 
   <script>
-    const WORKER_URL = "https://ciss-gemini-proxy.chamoddeshan52.workers.dev";
-    const TOKEN_KEY = "ciss_portal_token";
-    const STORAGE_KEY = "ciss_employee_presets_v1";
+    const TOKEN_KEYS = ["ciss_portal_token", "portal_token", "auth_token"];
+    const USER_KEYS = ["ciss_portal_user", "portal_user", "auth_user"];
+    const ALLOWED_ROLES = new Set(["boss", "hr", "admin"]);
 
-    function logoutPortal() {
-      sessionStorage.removeItem("ciss_portal_user");
-      sessionStorage.removeItem("ciss_portal_role");
-      sessionStorage.removeItem(TOKEN_KEY);
-      window.location.replace("portal.html");
-    }
+    function readAuth() {
+      const token = TOKEN_KEYS.map(k => sessionStorage.getItem(k) || localStorage.getItem(k) || "").find(Boolean) || "";
+      const rawUser = USER_KEYS.map(k => sessionStorage.getItem(k) || localStorage.getItem(k) || "").find(Boolean) || "";
 
-    const ids = ['name','id','designation','department','start','end','month','basic','fixed','travel','bonus','advance','safety','lop','signatory'];
-    const $ = id => document.getElementById(id), val = id => $(id).value.trim(), num = id => Math.max(0, Number($(id).value) || 0);
-    const fmt = n => n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-    const ones = ['','One','Two','Three','Four','Five','Six','Seven','Eight','Nine','Ten','Eleven','Twelve','Thirteen','Fourteen','Fifteen','Sixteen','Seventeen','Eighteen','Nineteen'];
-    const tens = ['','','Twenty','Thirty','Forty','Fifty','Sixty','Seventy','Eighty','Ninety'];
-
-    function small(n) { let s=''; if(n>=100){s+=ones[Math.floor(n/100)]+' Hundred';n%=100;if(n)s+=' ';} if(n>=20){s+=tens[Math.floor(n/10)];n%=10;if(n)s+=' '+ones[n];} else if(n)s+=ones[n]; return s; }
-    function words(n) { n=Math.floor(Math.abs(n)); if(!n)return 'Zero'; let r=''; for(const [v,l] of [[10000000,'Crore'],[100000,'Lakh'],[1000,'Thousand'],[1,'']]) if(n>=v){const p=Math.floor(n/v);n%=v;r+=small(p)+(l?' '+l:'')+(n?' ':'');} return r.trim(); }
-    function amountWords(n) { const rupees=Math.floor(Math.abs(n)+1e-6), cents=Math.round((Math.abs(n)-rupees)*100); return (n<0?'Minus ':'')+words(rupees)+' Rupees'+(cents?' and '+words(cents)+' Cents':'')+' Only'; }
-    const formatDate = s => s ? s.replace(/-/g, '.') : '';
-
-    const signImg = $('psign');
-    let uploadedSignatureDataUrl = '';
-    let hasRemoteSignature = false;
-
-    async function loadProtectedSignature() {
-      const token = sessionStorage.getItem(TOKEN_KEY) || '';
-      if (!token) return;
-      try {
-        const res = await fetch(`${WORKER_URL}/signature`, {
-          headers: { Authorization: `Bearer ${token}` },
-          cache: 'no-store'
-        });
-        if (!res.ok) {
-          $('sigStatus').textContent = 'No private signature stored yet. Upload or draw below.';
-          return;
-        }
-        const blob = await res.blob();
-        const url = URL.createObjectURL(blob);
-        signImg.src = url;
-        hasRemoteSignature = true;
-        $('sigStatus').textContent = 'Protected signature loaded (Boss/HR session).';
-        update();
-      } catch {
-        $('sigStatus').textContent = 'Could not load protected signature.';
+      let user = null;
+      if (rawUser) {
+        try { user = JSON.parse(rawUser); } catch {}
       }
+
+      const role = String(user?.role || sessionStorage.getItem("ciss_portal_role") || localStorage.getItem("ciss_portal_role") || "").toLowerCase();
+      const hasIdentity = Boolean(token) || Boolean(user && user.id);
+      const roleOk = !role || ALLOWED_ROLES.has(role);
+      return { authorized: hasIdentity && roleOk, user, role };
     }
 
-    $('signFile').addEventListener('change', e => {
-      const file = e.target.files?.[0]; if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        uploadedSignatureDataUrl = reader.result;
-        signImg.src = uploadedSignatureDataUrl;
-        $('useImage').checked = true;
-        $('useDraw').checked = false;
-        $('sigStatus').textContent = 'Local signature selected. Click "Save Signature to Private KV" to store.';
-        update();
-      };
-      reader.readAsDataURL(file);
-    });
+    function fmt(n) {
+      return Number(n || 0).toLocaleString("en-LK", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
 
-    async function uploadSignatureToKv() {
-      const token = sessionStorage.getItem(TOKEN_KEY) || '';
-      const sourceData = uploadedSignatureDataUrl || ($('pdraw').src || '');
-      if (!sourceData) return alert('Choose a PNG file or draw a signature first.');
-      const btn = $('saveSigKvBtn');
-      btn.disabled = true; btn.textContent = 'Saving...';
-      try {
-        const res = await fetch(`${WORKER_URL}/signature`, {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            Authorization: `Bearer ${token}`
-          },
-          body: JSON.stringify({ signatureBase64: sourceData })
-        });
-        const data = await res.json().catch(() => ({}));
-        if (!res.ok || !data.ok) throw new Error(data.error || `HTTP ${res.status}`);
-        hasRemoteSignature = true;
-        $('sigStatus').textContent = 'Saved securely to private KV.';
-        alert('Signature saved to private KV.');
-      } catch (err) {
-        alert('Save failed: ' + (err.message || err));
-      } finally {
-        btn.disabled = false; btn.textContent = 'Save Signature to Private KV (Boss)';
+    function renderSheet() {
+      const basic = Number(document.getElementById("basicSal").value || 0);
+      const allow = Number(document.getElementById("allowSal").value || 0);
+      const deduct = Number(document.getElementById("deductSal").value || 0);
+      const net = basic + allow - deduct;
+
+      document.getElementById("outName").textContent = document.getElementById("empName").value.trim() || "-";
+      document.getElementById("outId").textContent = document.getElementById("empId").value.trim() || "-";
+      document.getElementById("outRole").textContent = document.getElementById("empRole").value.trim() || "-";
+      document.getElementById("outMonth").textContent = document.getElementById("payMonth").value || "-";
+      document.getElementById("outBasic").textContent = fmt(basic);
+      document.getElementById("outAllow").textContent = fmt(allow);
+      document.getElementById("outDeduct").textContent = fmt(deduct);
+      document.getElementById("outNet").textContent = fmt(net);
+    }
+
+    (function init() {
+      const auth = readAuth();
+      if (!auth.authorized) {
+        document.getElementById("restrictedBox").classList.remove("hidden");
+        document.getElementById("paysheetApp").classList.add("hidden");
+        return;
       }
-    }
-
-    function update() {
-      const earnings=['basic','fixed','travel','bonus'], deductions=['advance','safety','lop'];
-      const gross=earnings.reduce((s,id)=>s+num(id),0), ded=deductions.reduce((s,id)=>s+num(id),0), net=gross-ded;
-      for (const k of ['name','id','designation','department','month']) $('p'+k).textContent=val(k);
-      const sD=formatDate(val('start')), eD=formatDate(val('end'));
-      $('pperiod').textContent=(sD||eD)?`${sD} - ${eD}`:'';
-      for (const id of [...earnings,...deductions]) { const v=num(id); $('p'+id).textContent=v>0?fmt(v):''; }
-      $('pgross').textContent=fmt(gross); $('pdeductions').textContent=fmt(ded); $('pnet').textContent=fmt(net);
-      $('pwords').textContent=amountWords(net); $('psignatory').textContent=val('signatory')||'Authorized Signatory';
-      const useImg=$('useImage').checked, useDrw=$('useDraw').checked;
-      const canShowImg = useImg && (hasRemoteSignature || !!uploadedSignatureDataUrl) && !!signImg.src;
-      signImg.style.display = canShowImg ? 'block' : 'none';
-      $('pdraw').style.display = (!canShowImg && useDrw && ink && $('pdraw').src) ? 'block' : 'none';
-    }
-
-    ids.forEach(id=>$(id).addEventListener('input',update));
-    $('useImage').addEventListener('change',update); $('useDraw').addEventListener('change',update);
-
-    const canvas=$('canvas'), ctx=canvas.getContext('2d');
-    let drawing=false, ink=false;
-    (function initCanvas(){ const dpr=window.devicePixelRatio||1; canvas.width=(canvas.clientWidth||330)*dpr; canvas.height=(canvas.clientHeight||95)*dpr; ctx.setTransform(dpr,0,0,dpr,0,0); ctx.strokeStyle='#111'; ctx.lineWidth=2.2; ctx.lineCap='round'; ctx.lineJoin='round'; })();
-    function syncDrawnSignature(){ $('pdraw').src=canvas.toDataURL('image/png'); update(); }
-    canvas.addEventListener('pointerdown',e=>{drawing=true;canvas.setPointerCapture(e.pointerId);const r=canvas.getBoundingClientRect();ctx.beginPath();ctx.moveTo(e.clientX-r.left,e.clientY-r.top);});
-    canvas.addEventListener('pointermove',e=>{if(!drawing)return;const r=canvas.getBoundingClientRect();ctx.lineTo(e.clientX-r.left,e.clientY-r.top);ctx.stroke();ink=true;$('useImage').checked=false;$('useDraw').checked=true;syncDrawnSignature();});
-    ['pointerup','pointercancel'].forEach(ev=>canvas.addEventListener(ev,()=>{drawing=false;if(ink)syncDrawnSignature();}));
-    function clearSign(){ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,canvas.width,canvas.height);ctx.restore();ink=false;$('pdraw').removeAttribute('src');update();}
-
-    const getPresets=()=>{try{return JSON.parse(localStorage.getItem(STORAGE_KEY)||'{}');}catch{return{};}};
-    function refreshPresets(selKey=''){const p=getPresets(),sel=$('presetSelect');sel.innerHTML='<option value="">-- Select Employee --</option>';Object.keys(p).sort().forEach(k=>{const o=document.createElement('option');o.value=k;o.textContent=`${k} (${p[k].name||'No name'})`;if(k===selKey)o.selected=true;sel.appendChild(o);});}
-    function savePreset(){const key=val('id')||val('name');if(!key)return alert('Enter ID or Name first.');const p=getPresets();p[key]={name:val('name'),id:val('id'),designation:val('designation'),department:val('department'),basic:num('basic'),fixed:num('fixed'),travel:num('travel'),bonus:num('bonus')};localStorage.setItem(STORAGE_KEY,JSON.stringify(p));refreshPresets(key);alert(`Saved ${key}`);}
-    function loadPreset(){const p=getPresets()[$('presetSelect').value];if(!p)return;['name','id','designation','department','basic','fixed','travel','bonus'].forEach(f=>$(f).value=p[f]??'');update();}
-    function deletePreset(){const k=$('presetSelect').value;if(!k)return;const p=getPresets();delete p[k];localStorage.setItem(STORAGE_KEY,JSON.stringify(p));refreshPresets();}
-    function resetForm(){if(!confirm('Reset all paysheet fields?'))return;ids.forEach(id=>$(id).value=['basic','fixed','travel','bonus','advance','safety','lop'].includes(id)?0:(id==='signatory'?'Authorized Signatory':''));$('signFile').value='';uploadedSignatureDataUrl='';$('useImage').checked=true;$('useDraw').checked=false;clearSign();loadProtectedSignature();update();}
-    async function copySummary(){const gross=['basic','fixed','travel','bonus'].reduce((s,id)=>s+num(id),0);const ded=['advance','safety','lop'].reduce((s,id)=>s+num(id),0);const text=`*CISS ENGINEERING — EMPLOYEE PAYSHEET*\nEmployee: ${val('name')||'-'}\nID: ${val('id')||'-'}\nGross: LKR ${fmt(gross)}\nDeductions: LKR ${fmt(ded)}\n*Net: LKR ${fmt(gross-ded)}*`;try{await navigator.clipboard.writeText(text);alert('Copied!');}catch{alert('Copy failed.');}}
-
-    (async () => {
-      const role = await window.__CISS_RBAC_READY;
-      if (!role) return;
-      if (role === 'boss') $('saveSigKvBtn').style.display = 'block';
-      refreshPresets();
-      update();
-      await loadProtectedSignature();
+      document.getElementById("restrictedBox").classList.add("hidden");
+      document.getElementById("paysheetApp").classList.remove("hidden");
+      const label = auth.user?.name ? `${auth.user.name} (${auth.role || "authorized"})` : `Role: ${auth.role || "authorized"}`;
+      document.getElementById("authMeta").textContent = `Signed in as ${label}`;
+      renderSheet();
     })();
   </script>
 </body>
