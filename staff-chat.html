@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>Staff Chat (E2EE) | CISS Engineering</title>
+  <title>Staff Chat | CISS Engineering</title>
   <link rel="icon" type="image/png" href="logo.jpg" />
   <style>
     :root {
@@ -30,12 +30,7 @@
       -webkit-text-size-adjust: 100%;
     }
 
-    .app {
-      display: grid;
-      grid-template-columns: 330px 1fr;
-      height: 100dvh;
-      width: 100%;
-    }
+    .app { display: grid; grid-template-columns: 330px 1fr; height: 100dvh; width: 100%; }
     .app.customer-only { grid-template-columns: 1fr; }
 
     .sidebar {
@@ -204,14 +199,13 @@
       cursor: pointer;
       flex-shrink: 0;
     }
-    .composer button:disabled { opacity: 0.6; cursor: not-allowed; }
 
-    .e2ee-banner {
+    .status-banner {
       text-align: center;
       font-size: 0.74rem;
-      color: #86efac;
-      background: rgba(20, 83, 45, 0.35);
-      border: 1px solid rgba(74, 222, 128, 0.25);
+      color: #fde68a;
+      background: rgba(120, 53, 15, 0.35);
+      border: 1px solid rgba(251, 191, 36, 0.28);
       padding: 5px 12px;
       border-radius: 999px;
       align-self: center;
@@ -257,13 +251,13 @@
       </header>
 
       <main class="messages" id="messagesBox">
-        <div class="e2ee-banner">&#128274; End-to-End Encrypted (Room Key + AES-256)</div>
+        <div class="status-banner">CISS Support Chat (Direct HTTPS Channel)</div>
       </main>
 
       <form class="composer" onsubmit="sendMessage(event)">
         <input type="file" id="mediaInput" accept="image/*,video/*,audio/*,.pdf,.doc,.docx,.xls,.xlsx,.csv,.txt" class="hidden" onchange="sendSelectedMedia(this)" />
         <button type="button" class="attach-btn" title="Attach Audio, Photo, Video or Document" onclick="document.getElementById('mediaInput').click()">+</button>
-        <input type="text" id="msgInput" placeholder="Type an encrypted message..." autocomplete="off" />
+        <input type="text" id="msgInput" placeholder="Type a message..." autocomplete="off" />
         <button type="submit" id="sendBtn">Send</button>
       </form>
     </section>
@@ -273,8 +267,6 @@
     const CISS_WORKER_URL = "https://ciss-gemini-proxy.chamoddeshan52.workers.dev";
     const TICKET_KEY = "ciss_support_ticket_id";
     const NAME_KEY = "ciss_support_customer_name";
-    const ROOM_KEY_STORE = "ciss_support_room_keys_v1";
-    const AGENT_ROOM_KEY_STORE = "ciss_agent_room_keys_v1";
     const TOKEN_KEY = "ciss_portal_token";
     const MAX_MEDIA_BYTES = 1800000;
 
@@ -295,12 +287,9 @@
     custNameInput.value = localStorage.getItem(NAME_KEY) || "";
     custNameInput.addEventListener("input", () => localStorage.setItem(NAME_KEY, custNameInput.value.trim()));
 
-    let cachedTicketMeta = null;
-    let cachedRoomKey = null;
     let lastRenderedSig = "";
     let lastPresenceSentAt = 0;
     let pendingOptimistic = [];
-    const decryptedCache = new Map();
 
     function newTicketId() {
       return "t_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6);
@@ -322,75 +311,28 @@
       return `last seen ${new Date(ts).toLocaleDateString("en-GB")}`;
     }
 
-    function bufToB64(buf) {
-      const bytes = new Uint8Array(buf);
-      let bin = "";
-      for (let i = 0; i < bytes.length; i += 8192) {
-        bin += String.fromCharCode(...bytes.subarray(i, i + 8192));
-      }
-      return btoa(bin);
-    }
-
-    function b64ToBuf(b64) {
-      const bin = atob(b64);
-      const arr = new Uint8Array(bin.length);
-      for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
-      return arr.buffer;
-    }
-
-    function parsePayloadObject(rawText) {
-      if (rawText && typeof rawText === "object" && rawText.kind) return rawText;
-      if (typeof rawText === "string") {
-        const trimmed = rawText.trim();
+    function parsePayload(m) {
+      if (m?.payload && typeof m.payload === "object" && m.payload.kind) return m.payload;
+      if (typeof m?.text === "string") {
+        const trimmed = m.text.trim();
         if (trimmed.startsWith("{")) {
           try {
-            const parsed = JSON.parse(trimmed);
-            if (parsed && typeof parsed === "object" && parsed.kind) return parsed;
+            const obj = JSON.parse(trimmed);
+            if (obj && typeof obj === "object" && obj.kind) return obj;
           } catch {}
         }
-        return { kind: "text", text: rawText };
+        return { kind: "text", text: m.text };
       }
       return { kind: "text", text: "" };
     }
 
-    async function getOrCreateRoomKey(tid, ticketObj = null) {
-      if (isStaffMode) {
-        const jwk = ticketObj?.customerPubJwk?.roomKey || JSON.parse(localStorage.getItem(AGENT_ROOM_KEY_STORE) || "{}")[tid];
-        if (!jwk) return null;
-        const all = JSON.parse(localStorage.getItem(AGENT_ROOM_KEY_STORE) || "{}");
-        all[tid] = jwk;
-        localStorage.setItem(AGENT_ROOM_KEY_STORE, JSON.stringify(all));
-        return crypto.subtle.importKey("jwk", jwk, { name: "AES-GCM" }, true, ["encrypt", "decrypt"]);
-      }
-      const all = JSON.parse(localStorage.getItem(ROOM_KEY_STORE) || "{}");
-      if (all[tid]) return crypto.subtle.importKey("jwk", all[tid], { name: "AES-GCM" }, true, ["encrypt", "decrypt"]);
-      const key = await crypto.subtle.generateKey({ name: "AES-GCM", length: 256 }, true, ["encrypt", "decrypt"]);
-      all[tid] = await crypto.subtle.exportKey("jwk", key);
-      localStorage.setItem(ROOM_KEY_STORE, JSON.stringify(all));
-      return key;
-    }
-
-    async function encryptPayload(key, payloadObj) {
-      const iv = crypto.getRandomValues(new Uint8Array(12));
-      const encoded = new TextEncoder().encode(JSON.stringify(payloadObj));
-      const enc = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, key, encoded);
-      return { cipher: bufToB64(enc), iv: bufToB64(iv) };
-    }
-
-    async function decryptPayload(key, cipherB64, ivB64) {
-      const dec = await crypto.subtle.decrypt({ name: "AES-GCM", iv: new Uint8Array(b64ToBuf(ivB64)) }, key, b64ToBuf(cipherB64));
-      return parsePayloadObject(new TextDecoder().decode(dec));
-    }
-
-    async function publishCustomerKey() {
+    async function registerTicket() {
       if (isStaffMode || !ticketId) return;
-      cachedRoomKey = await getOrCreateRoomKey(ticketId);
-      const all = JSON.parse(localStorage.getItem(ROOM_KEY_STORE) || "{}");
       const customerName = custNameInput.value.trim() || "Visitor";
       await fetch(`${CISS_WORKER_URL}/support-key`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ticketId, role: "customer", customerName, pubJwk: { roomKey: all[ticketId] } })
+        body: JSON.stringify({ ticketId, role: "customer", customerName })
       }).catch(() => {});
     }
 
@@ -435,10 +377,6 @@
         if (!res.ok) return;
         const data = await res.json();
         const list = data.tickets || [];
-        const all = JSON.parse(localStorage.getItem(AGENT_ROOM_KEY_STORE) || "{}");
-        list.forEach(t => { if (t.customerPubJwk?.roomKey) all[t.ticketId] = t.customerPubJwk.roomKey; });
-        localStorage.setItem(AGENT_ROOM_KEY_STORE, JSON.stringify(all));
-
         if (!ticketId && list.length) ticketId = list[0].ticketId;
 
         $("ticketList").innerHTML = list.map(t => `
@@ -455,10 +393,8 @@
 
     async function selectStaffTicket(tid) {
       ticketId = tid;
-      cachedRoomKey = null;
       lastRenderedSig = "";
       pendingOptimistic = [];
-      decryptedCache.clear();
       toggleMobileSidebar(false);
       await loadStaffTickets();
       await syncChat(true);
@@ -470,22 +406,15 @@
       return `<span class="tick" title="Sent">&#10003;</span>`;
     }
 
-    function renderPayloadHtml(rawPayload) {
-      const payload = parsePayloadObject(rawPayload);
+    function renderPayloadHtml(payload) {
       if (!payload || payload.kind === "text") {
         return `<div>${escapeHtml(payload?.text || "")}</div>`;
       }
       const safeUrl = String(payload.dataUrl || "").startsWith("data:") ? payload.dataUrl : "";
       const name = escapeHtml(payload.name || "attachment");
-      if (payload.kind === "image" && safeUrl) {
-        return `<img class="media-img" src="${safeUrl}" alt="${name}" />`;
-      }
-      if (payload.kind === "video" && safeUrl) {
-        return `<video class="media-video" controls preload="metadata" src="${safeUrl}"></video>`;
-      }
-      if (payload.kind === "audio" && safeUrl) {
-        return `<audio class="media-audio" controls preload="metadata" src="${safeUrl}"></audio>`;
-      }
+      if (payload.kind === "image" && safeUrl) return `<img class="media-img" src="${safeUrl}" alt="${name}" />`;
+      if (payload.kind === "video" && safeUrl) return `<video class="media-video" controls preload="metadata" src="${safeUrl}"></video>`;
+      if (payload.kind === "audio" && safeUrl) return `<audio class="media-audio" controls preload="metadata" src="${safeUrl}"></audio>`;
       return `<a class="media-doc" href="${safeUrl}" download="${name}">&#128206; ${name}</a>`;
     }
 
@@ -512,7 +441,6 @@
         if (!res.ok) return;
         const data = await res.json();
         const t = data.ticket || {};
-        cachedTicketMeta = t;
         updatePeerHeader(t);
 
         const msgs = data.messages || [];
@@ -531,28 +459,12 @@
         if (!forceRender && sig === lastRenderedSig) return;
         lastRenderedSig = sig;
 
-        if (!cachedRoomKey || forceRender) {
-          cachedRoomKey = await getOrCreateRoomKey(ticketId, t);
-        }
-
         const box = $("messagesBox");
         const isNearBottom = box.scrollHeight - box.scrollTop - box.clientHeight < 140;
 
-        const html = [`<div class="e2ee-banner">&#128274; End-to-End Encrypted (Room Key + AES-256)</div>`];
+        const html = [`<div class="status-banner">CISS Support Chat (Direct HTTPS Channel)</div>`];
         for (const m of combined) {
-          let payload = { kind: "text", text: "[Encrypted message]" };
-          if (m.localPayload) {
-            payload = parsePayloadObject(m.localPayload);
-          } else if (m.id && decryptedCache.has(m.id)) {
-            payload = decryptedCache.get(m.id);
-          } else if (cachedRoomKey && m.cipher && m.iv) {
-            try {
-              payload = await decryptPayload(cachedRoomKey, m.cipher, m.iv);
-              if (m.id) decryptedCache.set(m.id, payload);
-            } catch {
-              payload = { kind: "text", text: "[Unable to decrypt with current browser key]" };
-            }
-          }
+          const payload = parsePayload(m);
           const isMe = isStaffMode ? m.sender === "agent" : m.sender === "customer";
           const timeStr = m.ts ? new Date(m.ts).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : "";
           html.push(`
@@ -571,22 +483,14 @@
       } catch {}
     }
 
-    async function dispatchEncrypted(payloadObj) {
+    async function dispatchPayload(payloadObj) {
       if (!ticketId) return;
-      const roomKey = cachedRoomKey || await getOrCreateRoomKey(ticketId, cachedTicketMeta);
-      if (!roomKey) {
-        alert("Encryption key not ready yet.");
-        return;
-      }
-      cachedRoomKey = roomKey;
-
       const tempId = "opt_" + Date.now() + "_" + Math.random().toString(36).slice(2, 5);
       const now = Date.now();
       const sender = isStaffMode ? "agent" : "customer";
-      pendingOptimistic.push({ id: tempId, sender, ts: now, pending: true, readAt: null, localPayload: payloadObj });
+      pendingOptimistic.push({ id: tempId, sender, ts: now, pending: true, readAt: null, payload: payloadObj });
       await syncChat(true);
 
-      const { cipher, iv } = await encryptPayload(roomKey, payloadObj);
       const headers = { "Content-Type": "application/json" };
       if (isStaffMode && staffToken) headers.Authorization = `Bearer ${staffToken}`;
 
@@ -597,18 +501,13 @@
           ticketId,
           sender,
           customerName: custNameInput.value.trim() || "Visitor",
-          cipher,
-          iv
+          payload: payloadObj
         })
       });
 
       pendingOptimistic = pendingOptimistic.filter(x => x.id !== tempId);
-      if (res.ok) {
-        await syncChat(true);
-        if (isStaffMode) loadStaffTickets();
-      } else {
-        await syncChat(true);
-      }
+      await syncChat(true);
+      if (res.ok && isStaffMode) loadStaffTickets();
     }
 
     async function sendMessage(e) {
@@ -617,7 +516,7 @@
       const text = input.value.trim();
       if (!text) return;
       input.value = "";
-      await dispatchEncrypted({ kind: "text", text });
+      await dispatchPayload({ kind: "text", text });
     }
 
     async function sendSelectedMedia(inputEl) {
@@ -625,23 +524,20 @@
       inputEl.value = "";
       if (!file) return;
       if (file.size > MAX_MEDIA_BYTES) {
-        alert("File too large for direct encrypted chat (max ~1.8MB).");
+        alert("File too large for direct chat (max ~1.8MB).");
         return;
       }
-
       const dataUrl = await new Promise((resolve, reject) => {
         const r = new FileReader();
         r.onload = () => resolve(r.result);
         r.onerror = reject;
         r.readAsDataURL(file);
       });
-
       let kind = "document";
       if (file.type.startsWith("image/")) kind = "image";
       else if (file.type.startsWith("video/")) kind = "video";
       else if (file.type.startsWith("audio/")) kind = "audio";
-
-      await dispatchEncrypted({ kind, name: file.name, mime: file.type, dataUrl });
+      await dispatchPayload({ kind, name: file.name, mime: file.type, dataUrl });
     }
 
     async function deleteCurrentChat() {
@@ -654,46 +550,29 @@
         body: JSON.stringify({ ticketId: target })
       }).catch(() => {});
 
-      cachedRoomKey = null;
       lastRenderedSig = "";
       pendingOptimistic = [];
-      decryptedCache.clear();
 
       if (isStaffMode) {
-        const all = JSON.parse(localStorage.getItem(AGENT_ROOM_KEY_STORE) || "{}");
-        delete all[target];
-        localStorage.setItem(AGENT_ROOM_KEY_STORE, JSON.stringify(all));
         ticketId = "";
-        $("messagesBox").innerHTML = `<div class="e2ee-banner">Chat deleted.</div>`;
+        $("messagesBox").innerHTML = `<div class="status-banner">Chat deleted.</div>`;
         await loadStaffTickets();
       } else {
-        const all = JSON.parse(localStorage.getItem(ROOM_KEY_STORE) || "{}");
-        delete all[target];
-        localStorage.setItem(ROOM_KEY_STORE, JSON.stringify(all));
         ticketId = newTicketId();
         localStorage.setItem(TICKET_KEY, ticketId);
-        await publishCustomerKey();
+        await registerTicket();
         await syncChat(true);
       }
     }
 
     document.addEventListener("visibilitychange", () => {
-      if (!document.hidden) {
-        sendPresence(true);
-        syncChat(false);
-      }
+      if (!document.hidden) { sendPresence(true); syncChat(false); }
     });
-    window.addEventListener("focus", () => {
-      sendPresence(true);
-      syncChat(false);
-    });
+    window.addEventListener("focus", () => { sendPresence(true); syncChat(false); });
 
     (async function init() {
       if (isStaffMode) {
-        if (!staffToken) {
-          location.href = "portal.html";
-          return;
-        }
+        if (!staffToken) { location.href = "portal.html"; return; }
         $("appShell").classList.remove("customer-only");
         $("staffSidebar").classList.remove("hidden");
         $("backListBtn").classList.remove("hidden");
@@ -702,14 +581,14 @@
         $("homeLink").textContent = "Portal";
         await loadStaffTickets();
       } else {
-        await publishCustomerKey();
+        await registerTicket();
       }
 
       await syncChat(true);
       setInterval(async () => {
         if (isStaffMode) loadStaffTickets();
         await syncChat(false);
-      }, 1500);
+      }, 2000);
     })();
   </script>
 </body>
