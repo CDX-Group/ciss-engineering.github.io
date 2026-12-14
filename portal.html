@@ -156,7 +156,7 @@
       <p class="login-sub">Enter your login code to continue</p>
       <input type="password" id="codeInput" class="code-input" maxlength="10" placeholder="••••" autocomplete="off" autofocus />
       <div id="errorMsg" class="error-msg"></div>
-      <button type="button" class="btn-enter" onclick="login()"><span>&#10162;</span><span>Enter</span></button>
+      <button type="button" class="btn-enter" id="loginBtn" onclick="login()"><span>&#10162;</span><span>Enter</span></button>
     </section>
 
     <section id="bossView" class="boss-hub hidden">
@@ -170,6 +170,21 @@
         <a class="glass-action" href="paysheet.html"><span>Pay slip</span><span class="tag">Generator</span></a>
         <button type="button" class="glass-action" onclick="openLetterModal()"><span>Service Letter</span><span class="tag">Letter</span></button>
         <button type="button" class="glass-action" onclick="openProjectModal()"><span>Add New Project</span><span class="tag">+ Project</span></button>
+        <button type="button" class="glass-action danger" onclick="logout()"><span>Logout</span><span class="tag">Exit</span></button>
+      </div>
+    </section>
+
+    <section id="hrView" class="glass-card hidden" style="max-width:480px;text-align:center;">
+      <img src="logo.jpg" alt="CISS Engineering" class="card-logo" />
+      <h1 id="hrTitle" class="login-title">Accounts &amp; HR</h1>
+      <p class="login-sub">Salary &amp; HR Access</p>
+      <div class="staff-info">
+        <div class="staff-row"><span>Employee ID</span><strong id="hrId">-</strong></div>
+        <div class="staff-row"><span>Role</span><strong>Accounts &amp; HR</strong></div>
+      </div>
+      <div class="glass-stack">
+        <a class="glass-action" href="paysheet.html"><span>Pay slip</span><span class="tag">Generator</span></a>
+        <button type="button" class="glass-action" onclick="openLetterModal()"><span>Service Letter</span><span class="tag">Letter</span></button>
         <button type="button" class="glass-action danger" onclick="logout()"><span>Logout</span><span class="tag">Exit</span></button>
       </div>
     </section>
@@ -274,17 +289,8 @@
 
   <script>
     const CISS_WORKER_URL = "https://ciss-gemini-proxy.chamoddeshan52.workers.dev";
-    const USERS = {
-      '2005': { name: 'Mr Gayan', id: 'CISS_MD_001', role: 'boss' },
-      '1001': { name: 'Staff 1', id: 'CISS_ST_001', role: 'staff' },
-      '1002': { name: 'Staff 2', id: 'CISS_ST_002', role: 'staff' },
-      '1003': { name: 'Staff 3', id: 'CISS_ST_003', role: 'staff' },
-      '1004': { name: 'Staff 4', id: 'CISS_ST_004', role: 'staff' },
-      '1005': { name: 'Staff 5', id: 'CISS_ST_005', role: 'staff' },
-      '1006': { name: 'Staff 6', id: 'CISS_ST_006', role: 'staff' },
-      '1007': { name: 'Staff 7', id: 'CISS_ST_007', role: 'staff' }
-    };
-    const SESSION_KEY = 'ciss_portal_auth';
+    const SESSION_KEY = 'ciss_portal_user';
+    const ROLE_KEY = 'ciss_portal_role';
     const DEFAULT_ROOM = 'CISSEngineeringStaff2026';
     const MEETING_POLL_MS = 3000;
     const $ = id => document.getElementById(id);
@@ -298,8 +304,10 @@
     let roomOpenedAt = 0;
 
     function getCurrentUser() {
-      const code = sessionStorage.getItem(SESSION_KEY);
-      return code && USERS[code] ? { code, ...USERS[code] } : null;
+      try {
+        const u = JSON.parse(sessionStorage.getItem(SESSION_KEY) || 'null');
+        return (u && u.role && u.id) ? u : null;
+      } catch { return null; }
     }
 
     function playBossGreeting(text = 'Hello Mr Gayan') {
@@ -318,13 +326,32 @@
       }));
     }
 
-    function login() {
+    async function login() {
       const code = $('codeInput').value.trim();
-      const user = USERS[code];
-      if (!user) { $('errorMsg').textContent = 'Invalid login code.'; return; }
-      $('errorMsg').textContent = '';
-      sessionStorage.setItem(SESSION_KEY, code);
-      render(user.role === 'boss');
+      if (!code) { $('errorMsg').textContent = 'Enter your login code.'; return; }
+      const btn = $('loginBtn');
+      btn.disabled = true;
+      $('errorMsg').textContent = 'Verifying...';
+      try {
+        const res = await fetch(`${CISS_WORKER_URL}/auth-login`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ code })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || !data.ok || !data.user) {
+          $('errorMsg').textContent = data.error || 'Invalid login code.';
+          return;
+        }
+        $('errorMsg').textContent = '';
+        sessionStorage.setItem(SESSION_KEY, JSON.stringify(data.user));
+        sessionStorage.setItem(ROLE_KEY, data.user.role);
+        render(data.user.role === 'boss');
+      } catch {
+        $('errorMsg').textContent = 'Verification failed. Try again.';
+      } finally {
+        btn.disabled = false;
+      }
     }
 
     function logout() {
@@ -332,6 +359,7 @@
       stopMeetingPolling();
       leaveMeetingRoom();
       sessionStorage.removeItem(SESSION_KEY);
+      sessionStorage.removeItem(ROLE_KEY);
       $('codeInput').value = ''; $('bossGreeting').textContent = '';
       $('bossGreetingWrap').classList.remove('slide-in'); render(false);
     }
@@ -340,15 +368,22 @@
       const user = getCurrentUser();
       $('loginView').classList.toggle('hidden', !!user);
       $('bossView').classList.toggle('hidden', !(user && user.role === 'boss'));
+      $('hrView').classList.toggle('hidden', !(user && user.role === 'hr'));
       $('staffView').classList.toggle('hidden', !(user && user.role === 'staff'));
       $('topLogoutBtn').classList.toggle('hidden', !user);
+
       if (user && user.role === 'boss') {
         if (animateBoss) playBossGreeting(`Hello ${user.name}`);
         else { $('bossGreeting').textContent = `Hello ${user.name}`; $('bossGreetingWrap').classList.add('slide-in'); $('typeCursor').classList.add('done'); }
         refreshMeetingStatus();
         startMeetingPolling();
+      } else if (user && user.role === 'hr') {
+        $('hrTitle').textContent = `Hello ${user.name}`;
+        $('hrId').textContent = user.id;
+        stopMeetingPolling();
       } else if (user && user.role === 'staff') {
-        $('staffTitle').textContent = `Hello ${user.name}`; $('staffId').textContent = user.id;
+        $('staffTitle').textContent = `Hello ${user.name}`;
+        $('staffId').textContent = user.id;
         refreshMeetingStatus();
         startMeetingPolling();
       } else {
@@ -374,14 +409,13 @@
       stopMeetingPolling();
       meetingPollTimer = setInterval(async () => {
         const user = getCurrentUser();
-        if (!user) return;
+        if (!user || user.role === 'hr') return;
         const ok = await refreshMeetingStatus();
         if (!ok) return;
 
         const isInRoom = $('meetRoomModal').classList.contains('open');
         if (!isInRoom) return;
 
-        // Boss never gets auto-kicked from their own room; wait 8s grace period for staff sync
         if (user.role === 'boss') return;
         if (Date.now() - roomOpenedAt < 8000) return;
 
@@ -414,9 +448,7 @@
 
     async function refreshMeetingStatus() {
       try {
-        const res = await fetch(`${CISS_WORKER_URL}/meeting-status?t=${Date.now()}`, {
-          cache: 'no-store'
-        });
+        const res = await fetch(`${CISS_WORKER_URL}/meeting-status?t=${Date.now()}`, { cache: 'no-store' });
         if (!res.ok) return false;
         const data = await res.json();
         currentMeeting = (data && data.active && data.room) ? data : null;
@@ -596,7 +628,7 @@
 
     async function fetchPublishedProjects() {
       try {
-        const res = await fetch(`./projects.json?t=${Date.now()}`, { cache: 'no-store' });
+        const res = await fetch(`${CISS_WORKER_URL}/projects?t=${Date.now()}`, { cache: 'no-store' });
         if (res.ok) {
           const data = await res.json();
           if (Array.isArray(data)) publishedProjects = data;
@@ -637,7 +669,7 @@
         $('projTitle').value = ''; $('projLoc').value = ''; $('projDesc').value = '';
         $('projImage').value = ''; $('projPreviewGrid').innerHTML = ''; pendingProjectImages = [];
         renderProjects();
-        alert('Saved! Live for all visitors shortly.');
+        alert('Saved! Live for all visitors now.');
       } catch (err) {
         alert('Save failed: ' + (err.message || err));
       } finally {
