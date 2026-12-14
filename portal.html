@@ -291,6 +291,7 @@
     const CISS_WORKER_URL = "https://ciss-gemini-proxy.chamoddeshan52.workers.dev";
     const SESSION_KEY = 'ciss_portal_user';
     const ROLE_KEY = 'ciss_portal_role';
+    const TOKEN_KEY = 'ciss_portal_token';
     const DEFAULT_ROOM = 'CISSEngineeringStaff2026';
     const MEETING_POLL_MS = 3000;
     const $ = id => document.getElementById(id);
@@ -346,6 +347,7 @@
         $('errorMsg').textContent = '';
         sessionStorage.setItem(SESSION_KEY, JSON.stringify(data.user));
         sessionStorage.setItem(ROLE_KEY, data.user.role);
+        if (data.token) sessionStorage.setItem(TOKEN_KEY, data.token);
         render(data.user.role === 'boss');
       } catch {
         $('errorMsg').textContent = 'Verification failed. Try again.';
@@ -360,6 +362,7 @@
       leaveMeetingRoom();
       sessionStorage.removeItem(SESSION_KEY);
       sessionStorage.removeItem(ROLE_KEY);
+      sessionStorage.removeItem(TOKEN_KEY);
       $('codeInput').value = ''; $('bossGreeting').textContent = '';
       $('bossGreetingWrap').classList.remove('slide-in'); render(false);
     }
