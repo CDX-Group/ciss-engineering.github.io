@@ -715,6 +715,13 @@
         : '<small style="color:#cbd5e1">No saved projects yet.</small>';
     }
 
+    // Auto-logout on every page refresh / reload
+    sessionStorage.removeItem(SESSION_KEY);
+    sessionStorage.removeItem(ROLE_KEY);
+    sessionStorage.removeItem(TOKEN_KEY);
+    stopMeetingPolling();
+    leaveMeetingRoom();
+
     render(false);
   </script>
 </body>
