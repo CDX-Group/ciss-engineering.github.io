@@ -215,7 +215,7 @@
     <div class="modal-box" style="max-width:880px;">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px;">
         <h2 style="margin-bottom:0;">Customer Live Chat Inbox</h2>
-        <span class="live-badge"><span class="live-dot"></span>End-to-End Encrypted (ECDH + AES-256)</span>
+        <span class="live-badge"><span class="live-dot"></span>End-to-End Encrypted (Room Key + AES-256)</span>
       </div>
       <div style="display:grid;grid-template-columns:260px 1fr;gap:14px;min-height:400px;">
         <div id="ticketList" style="border:1px solid rgba(255,255,255,0.14);border-radius:12px;padding:8px;overflow-y:auto;background:#050f24;"></div>
@@ -319,7 +319,7 @@
     const SESSION_KEY = 'ciss_portal_user';
     const ROLE_KEY = 'ciss_portal_role';
     const TOKEN_KEY = 'ciss_portal_token';
-    const AGENT_E2EE_STORE = 'ciss_agent_e2ee_keys_v1';
+    const AGENT_ROOM_KEY_STORE = 'ciss_agent_room_keys_v1';
     const DEFAULT_ROOM = 'CISSEngineeringStaff2026';
     const MEETING_POLL_MS = 3000;
     const $ = id => document.getElementById(id);
@@ -338,10 +338,7 @@
       return String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
     }
 
-    // --- E2EE Crypto Helpers (ECDH P-256 + AES-GCM-256) ---
-    function bufToB64(buf) {
-      return btoa(String.fromCharCode(...new Uint8Array(buf)));
-    }
+    function bufToB64(buf) { return btoa(String.fromCharCode(...new Uint8Array(buf))); }
     function b64ToBuf(b64) {
       const bin = atob(b64);
       const arr = new Uint8Array(bin.length);
@@ -349,51 +346,28 @@
       return arr.buffer;
     }
 
-    async function getOrCreateAgentKeyPair(ticketId) {
-      const all = JSON.parse(localStorage.getItem(AGENT_E2EE_STORE) || '{}');
-      if (all[ticketId]?.privJwk && all[ticketId]?.pubJwk) {
-        const privateKey = await crypto.subtle.importKey(
-          'jwk', all[ticketId].privJwk, { name: 'ECDH', namedCurve: 'P-256' }, true, ['deriveKey']
-        );
-        return { privateKey, pubJwk: all[ticketId].pubJwk };
-      }
-      const kp = await crypto.subtle.generateKey({ name: 'ECDH', namedCurve: 'P-256' }, true, ['deriveKey']);
-      const pubJwk = await crypto.subtle.exportKey('jwk', kp.publicKey);
-      const privJwk = await crypto.subtle.exportKey('jwk', kp.privateKey);
-      all[ticketId] = { pubJwk, privJwk };
-      localStorage.setItem(AGENT_E2EE_STORE, JSON.stringify(all));
-      return { privateKey: kp.privateKey, pubJwk };
+    function saveAgentRoomKeyJwk(tid, jwk) {
+      if (!tid || !jwk) return;
+      const all = JSON.parse(localStorage.getItem(AGENT_ROOM_KEY_STORE) || '{}');
+      all[tid] = jwk;
+      localStorage.setItem(AGENT_ROOM_KEY_STORE, JSON.stringify(all));
     }
 
-    async function deriveSharedAesKey(privateKey, peerPubJwk) {
-      const peerPub = await crypto.subtle.importKey(
-        'jwk', peerPubJwk, { name: 'ECDH', namedCurve: 'P-256' }, false, []
-      );
-      return crypto.subtle.deriveKey(
-        { name: 'ECDH', public: peerPub },
-        privateKey,
-        { name: 'AES-GCM', length: 256 },
-        false,
-        ['encrypt', 'decrypt']
-      );
+    async function getAgentRoomKey(tid, ticketObj) {
+      const jwk = ticketObj?.customerPubJwk?.roomKey || JSON.parse(localStorage.getItem(AGENT_ROOM_KEY_STORE) || '{}')[tid];
+      if (!jwk) return null;
+      saveAgentRoomKeyJwk(tid, jwk);
+      return crypto.subtle.importKey('jwk', jwk, { name: 'AES-GCM' }, true, ['encrypt', 'decrypt']);
     }
 
-    async function e2eeEncrypt(aesKey, plainText) {
+    async function encryptWithRoomKey(key, plainText) {
       const iv = crypto.getRandomValues(new Uint8Array(12));
-      const enc = await crypto.subtle.encrypt(
-        { name: 'AES-GCM', iv },
-        aesKey,
-        new TextEncoder().encode(plainText)
-      );
+      const enc = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, new TextEncoder().encode(plainText));
       return { cipher: bufToB64(enc), iv: bufToB64(iv) };
     }
 
-    async function e2eeDecrypt(aesKey, cipherB64, ivB64) {
-      const dec = await crypto.subtle.decrypt(
-        { name: 'AES-GCM', iv: new Uint8Array(b64ToBuf(ivB64)) },
-        aesKey,
-        b64ToBuf(cipherB64)
-      );
+    async function decryptWithRoomKey(key, cipherB64, ivB64) {
+      const dec = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: new Uint8Array(b64ToBuf(ivB64)) }, key, b64ToBuf(cipherB64));
       return new TextDecoder().decode(dec);
     }
 
@@ -524,6 +498,7 @@
         if (!res.ok) return;
         const data = await res.json();
         const list = data.tickets || [];
+        list.forEach(t => { if (t.customerPubJwk?.roomKey) saveAgentRoomKeyJwk(t.ticketId, t.customerPubJwk.roomKey); });
         const totalUnread = list.reduce((s, t) => s + (t.unreadForAgent || 0), 0);
         document.querySelectorAll('.support-badge').forEach(el => {
           el.textContent = totalUnread ? `${totalUnread} New` : 'Live';
@@ -541,21 +516,10 @@
       } catch {}
     }
 
-    async function ensureAgentPubKeyPublished(ticketId) {
-      const token = sessionStorage.getItem(TOKEN_KEY) || '';
-      const { pubJwk } = await getOrCreateAgentKeyPair(ticketId);
-      await fetch(`${CISS_WORKER_URL}/support-key`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
-        body: JSON.stringify({ ticketId, role: 'agent', pubJwk })
-      });
-    }
-
     async function selectTicket(ticketId) {
       activeTicketId = ticketId;
       $('activeTicketHeader').textContent = `E2EE Chat: ${ticketId}`;
       $('deleteChatBtn').classList.remove('hidden');
-      await ensureAgentPubKeyPublished(ticketId);
       await loadTicketMessages(ticketId);
       await loadTickets();
     }
@@ -566,20 +530,14 @@
         if (!res.ok) return;
         const data = await res.json();
         const msgs = data.messages || [];
-        const customerPubJwk = data.ticket?.customerPubJwk || null;
-        const { privateKey } = await getOrCreateAgentKeyPair(ticketId);
+        const roomKey = await getAgentRoomKey(ticketId, data.ticket);
 
         const rendered = [];
         for (const m of msgs) {
           let plain = '[Encrypted message]';
-          const peerKey = m.senderPubJwk || customerPubJwk;
-          if (peerKey && m.cipher && m.iv) {
-            try {
-              const aes = await deriveSharedAesKey(privateKey, peerKey);
-              plain = await e2eeDecrypt(aes, m.cipher, m.iv);
-            } catch {
-              plain = '[Unable to decrypt with current browser key]';
-            }
+          if (roomKey && m.cipher && m.iv) {
+            try { plain = await decryptWithRoomKey(roomKey, m.cipher, m.iv); }
+            catch { plain = '[Unable to decrypt with current browser key]'; }
           }
           rendered.push(`
             <div style="align-self:${m.sender==='agent'?'flex-end':'flex-start'};max-width:78%;padding:9px 12px;border-radius:12px;background:${m.sender==='agent'?'#d97706':'#1e293b'};color:#fff;font-size:0.9rem;">
@@ -602,25 +560,14 @@
       const token = sessionStorage.getItem(TOKEN_KEY) || '';
       const infoRes = await fetch(`${CISS_WORKER_URL}/support-messages?ticketId=${encodeURIComponent(activeTicketId)}`, { cache: 'no-store' });
       const infoData = await infoRes.json().catch(() => ({}));
-      const customerPubJwk = infoData.ticket?.customerPubJwk;
-      if (!customerPubJwk) {
-        return alert('Customer encryption key is not available yet.');
-      }
+      const roomKey = await getAgentRoomKey(activeTicketId, infoData.ticket);
+      if (!roomKey) return alert('Customer encryption key not found yet.');
 
-      const { privateKey, pubJwk } = await getOrCreateAgentKeyPair(activeTicketId);
-      const aes = await deriveSharedAesKey(privateKey, customerPubJwk);
-      const { cipher, iv } = await e2eeEncrypt(aes, text);
-
+      const { cipher, iv } = await encryptWithRoomKey(roomKey, text);
       const res = await fetch(`${CISS_WORKER_URL}/support-send`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
-        body: JSON.stringify({
-          ticketId: activeTicketId,
-          sender: 'agent',
-          cipher,
-          iv,
-          senderPubJwk: pubJwk
-        })
+        body: JSON.stringify({ ticketId: activeTicketId, sender: 'agent', cipher, iv })
       });
       if (res.ok) {
         $('agentReplyInput').value = '';
@@ -638,9 +585,9 @@
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ ticketId: target })
       });
-      const all = JSON.parse(localStorage.getItem(AGENT_E2EE_STORE) || '{}');
+      const all = JSON.parse(localStorage.getItem(AGENT_ROOM_KEY_STORE) || '{}');
       delete all[target];
-      localStorage.setItem(AGENT_E2EE_STORE, JSON.stringify(all));
+      localStorage.setItem(AGENT_ROOM_KEY_STORE, JSON.stringify(all));
 
       activeTicketId = null;
       $('activeTicketHeader').textContent = 'Select a customer chat';
@@ -964,7 +911,6 @@
         : '<small style="color:#cbd5e1">No saved projects yet.</small>';
     }
 
-    // Auto-logout on every page refresh / reload
     sessionStorage.removeItem(SESSION_KEY);
     sessionStorage.removeItem(ROLE_KEY);
     sessionStorage.removeItem(TOKEN_KEY);
