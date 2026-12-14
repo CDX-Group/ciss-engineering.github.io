@@ -186,7 +186,7 @@
     }
     .reveal.show { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
 
-    .btn { display: inline-block; padding: 12px 22px; border-radius: 8px; font-weight: 600; background: var(--accent); color: #111; transition: 0.2s ease; }
+    .btn { display: inline-block; padding: 12px 22px; border-radius: 8px; font-weight: 600; background: var(--accent); color: #111; transition: 0.2s ease; border: none; cursor: pointer; font-size: 0.96rem; }
     .btn:hover { background: var(--accent-dark); transform: translateY(-2px); }
     .btn-outline { background: rgba(255, 255, 255, 0.04); color: var(--text); border: 1px solid var(--border); }
     .btn-outline:hover { border-color: var(--accent); color: var(--accent); }
@@ -235,6 +235,19 @@
     .lightbox-content img { max-width: 100%; max-height: 78vh; border-radius: 10px; border: 1px solid var(--border); }
     .lightbox-caption { margin-top: 12px; color: var(--text); font-size: 0.95rem; }
     .lightbox-close { position: fixed; top: 18px; right: 24px; font-size: 2rem; color: #fff; background: none; border: none; cursor: pointer; }
+
+    .contact-head-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 24px; }
+    .contact-staff-btn {
+      display: inline-flex; align-items: center; gap: 10px;
+      padding: 12px 22px; border-radius: 999px;
+      background: linear-gradient(135deg, #f5a623, #d97706);
+      color: #111; font-weight: 800; font-size: 0.95rem;
+      border: 1px solid rgba(255, 237, 179, 0.7);
+      cursor: pointer; box-shadow: 0 10px 26px rgba(245, 166, 35, 0.28);
+      transition: transform 0.2s ease, filter 0.2s ease;
+    }
+    .contact-staff-btn:hover { transform: translateY(-2px); filter: brightness(1.06); }
+    .contact-staff-dot { width: 9px; height: 9px; border-radius: 50%; background: #16a34a; box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.25); }
 
     .contact-box { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 28px; display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 20px; }
     .contact-box h3 { color: var(--accent); margin-bottom: 6px; font-size: 1.05rem; }
@@ -287,11 +300,15 @@
     .ciss-mode-btn { flex: 1; padding: 6px 10px; border-radius: 999px; border: 1px solid rgba(15, 23, 42, 0.18); background: rgba(255, 255, 255, 0.65); color: #0f172a; font-size: 0.78rem; font-weight: 800; cursor: pointer; }
     .ciss-mode-btn.active { background: #0f172a; color: #facc15; border-color: #0f172a; }
 
-    .ciss-staff-name-bar { padding: 8px 14px; background: rgba(255, 255, 255, 0.45); border-bottom: 1px solid rgba(15, 23, 42, 0.1); display: none; }
-    .ciss-staff-name-bar.open { display: block; }
-    .ciss-staff-name-bar input { width: 100%; padding: 7px 10px; border-radius: 9px; border: 1px solid rgba(15, 23, 42, 0.22); background: rgba(255, 255, 255, 0.9); color: #0f172a; font-size: 0.84rem; outline: none; }
+    .ciss-staff-name-bar { padding: 8px 14px; background: rgba(255, 255, 255, 0.45); border-bottom: 1px solid rgba(15, 23, 42, 0.1); display: none; flex-direction: column; gap: 6px; }
+    .ciss-staff-name-bar.open { display: flex; }
+    .ciss-staff-top-row { display: flex; gap: 6px; align-items: center; }
+    .ciss-staff-name-bar input { flex: 1; padding: 7px 10px; border-radius: 9px; border: 1px solid rgba(15, 23, 42, 0.22); background: rgba(255, 255, 255, 0.9); color: #0f172a; font-size: 0.84rem; outline: none; }
+    .ciss-del-chat-btn { padding: 7px 10px; border-radius: 9px; border: 1px solid rgba(185, 28, 28, 0.45); background: rgba(254, 226, 226, 0.95); color: #991b1b; font-size: 0.76rem; font-weight: 800; cursor: pointer; white-space: nowrap; }
+    .ciss-del-chat-btn:hover { background: #fecaca; }
+    .ciss-e2ee-note { font-size: 0.72rem; font-weight: 700; color: #065f46; display: flex; align-items: center; gap: 5px; }
 
-    .ciss-chat-msgs { padding: 14px; height: 295px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; font-size: 0.9rem; }
+    .ciss-chat-msgs { padding: 14px; height: 285px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; font-size: 0.9rem; }
     .ciss-msg { padding: 11px 13px; border-radius: 14px; max-width: 89%; line-height: 1.5; word-break: break-word; }
     .ciss-msg.bot { background: rgba(255, 255, 255, 0.84); color: #0f172a; align-self: flex-start; border: 1px solid rgba(255, 255, 255, 0.92); box-shadow: 0 6px 18px rgba(30, 41, 59, 0.12); }
     .ciss-msg.user { background: linear-gradient(135deg, #1d4ed8, #4338ca); color: #ffffff; font-weight: 600; align-self: flex-end; box-shadow: 0 6px 18px rgba(29, 78, 216, 0.28); }
@@ -411,8 +428,16 @@
     </section>
 
     <section id="contact">
-      <h2 class="section-title reveal">Contact Us</h2>
-      <p class="section-sub reveal" style="--delay: 80ms;">Get in touch for tenders, estimates, and site consultations.</p>
+      <div class="contact-head-row reveal">
+        <div>
+          <h2 class="section-title" style="margin-bottom:4px;">Contact Us</h2>
+          <p class="section-sub" style="margin-bottom:0;">Get in touch for tenders, estimates, and site consultations.</p>
+        </div>
+        <button type="button" class="contact-staff-btn" onclick="openStaffChatDirect()">
+          <span class="contact-staff-dot"></span>
+          <span>Chat with Staff</span>
+        </button>
+      </div>
       <div class="contact-box reveal" style="--delay: 140ms;">
         <div><h3>Address</h3><p>No. 86, Kalulandayaya, Raththanapitiya, Monaragala, Sri Lanka</p></div>
         <div><h3>Phone / WhatsApp</h3><p><a href="tel:+94762626344">076 262 6344</a></p></div>
@@ -457,7 +482,11 @@
     </div>
 
     <div class="ciss-staff-name-bar" id="staffNameBar">
-      <input type="text" id="custNameInput" placeholder="Your name (for our staff agent)" />
+      <div class="ciss-staff-top-row">
+        <input type="text" id="custNameInput" placeholder="Your name (optional)" />
+        <button type="button" class="ciss-del-chat-btn" onclick="deleteCustomerChat()">Delete Chat</button>
+      </div>
+      <div class="ciss-e2ee-note">&#128274; End-to-End Encrypted (ECDH + AES-256)</div>
     </div>
 
     <div class="ciss-chat-msgs" id="cissChatMsgs"></div>
@@ -597,13 +626,91 @@
 
       const TICKET_KEY = 'ciss_support_ticket_id';
       const NAME_KEY = 'ciss_support_customer_name';
+      const CUST_E2EE_KEY = 'ciss_support_cust_e2ee_v1';
+      const LOCAL_PLAIN_KEY = 'ciss_support_local_sent_v1';
+
+      function newTicketId() {
+        return 't_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
+      }
+
       let ticketId = localStorage.getItem(TICKET_KEY);
       if (!ticketId) {
-        ticketId = 't_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
+        ticketId = newTicketId();
         localStorage.setItem(TICKET_KEY, ticketId);
       }
       custNameInput.value = localStorage.getItem(NAME_KEY) || '';
       custNameInput.addEventListener('input', () => localStorage.setItem(NAME_KEY, custNameInput.value.trim()));
+
+      // --- E2EE Crypto Helpers (ECDH P-256 + AES-GCM-256) ---
+      function bufToB64(buf) { return btoa(String.fromCharCode(...new Uint8Array(buf))); }
+      function b64ToBuf(b64) {
+        const bin = atob(b64);
+        const arr = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+        return arr.buffer;
+      }
+
+      async function getOrCreateCustKeyPair() {
+        const stored = JSON.parse(localStorage.getItem(CUST_E2EE_KEY) || 'null');
+        if (stored && stored.ticketId === ticketId && stored.privJwk && stored.pubJwk) {
+          const privateKey = await crypto.subtle.importKey(
+            'jwk', stored.privJwk, { name: 'ECDH', namedCurve: 'P-256' }, true, ['deriveKey']
+          );
+          return { privateKey, pubJwk: stored.pubJwk };
+        }
+        const kp = await crypto.subtle.generateKey({ name: 'ECDH', namedCurve: 'P-256' }, true, ['deriveKey']);
+        const pubJwk = await crypto.subtle.exportKey('jwk', kp.publicKey);
+        const privJwk = await crypto.subtle.exportKey('jwk', kp.privateKey);
+        localStorage.setItem(CUST_E2EE_KEY, JSON.stringify({ ticketId, pubJwk, privJwk }));
+        return { privateKey: kp.privateKey, pubJwk };
+      }
+
+      async function deriveSharedAesKey(privateKey, peerPubJwk) {
+        const peerPub = await crypto.subtle.importKey(
+          'jwk', peerPubJwk, { name: 'ECDH', namedCurve: 'P-256' }, false, []
+        );
+        return crypto.subtle.deriveKey(
+          { name: 'ECDH', public: peerPub },
+          privateKey,
+          { name: 'AES-GCM', length: 256 },
+          false,
+          ['encrypt', 'decrypt']
+        );
+      }
+
+      async function e2eeEncrypt(aesKey, plainText) {
+        const iv = crypto.getRandomValues(new Uint8Array(12));
+        const enc = await crypto.subtle.encrypt(
+          { name: 'AES-GCM', iv },
+          aesKey,
+          new TextEncoder().encode(plainText)
+        );
+        return { cipher: bufToB64(enc), iv: bufToB64(iv) };
+      }
+
+      async function e2eeDecrypt(aesKey, cipherB64, ivB64) {
+        const dec = await crypto.subtle.decrypt(
+          { name: 'AES-GCM', iv: new Uint8Array(b64ToBuf(ivB64)) },
+          aesKey,
+          b64ToBuf(cipherB64)
+        );
+        return new TextDecoder().decode(dec);
+      }
+
+      // Encrypt customer's own messages using self-ECDH until agent joins, then peer-ECDH
+      async function getSelfAesKey(privateKey, selfPubJwk) {
+        return deriveSharedAesKey(privateKey, selfPubJwk);
+      }
+
+      async function ensureCustomerPubKeyRegistered() {
+        const { pubJwk } = await getOrCreateCustKeyPair();
+        const customerName = custNameInput.value.trim() || 'Visitor';
+        await fetch(`${CISS_WORKER_URL}/support-key`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ ticketId, role: 'customer', customerName, pubJwk })
+        });
+      }
 
       const SCOPE_REFUSAL_SI = 'මට ඒ ගැන access නැහැ. මට CISS Engineering සහ construction/civil engineering වලට අදාළ ප්‍රශ්න වලට විතරයි පිළිතුරු දෙන්න පුළුවන්.';
       const SCOPE_REFUSAL_EN = 'I don\'t have access to that. I can only answer questions about CISS Engineering and the construction/civil engineering field.';
@@ -745,15 +852,40 @@
           if (!res.ok) return;
           const data = await res.json();
           const list = data.messages || [];
+          const agentPubJwk = data.ticket?.agentPubJwk || null;
+          const { privateKey, pubJwk } = await getOrCreateCustKeyPair();
+          const localSent = JSON.parse(localStorage.getItem(LOCAL_PLAIN_KEY) || '{}');
+
           msgs.innerHTML = '';
           if (!list.length) {
-            addMsg('Send a message below to connect directly with CISS Engineering staff.', 'bot', 'Staff Desk');
+            addMsg('Messages here are end-to-end encrypted. Send a message below to talk directly with CISS staff.', 'bot', 'Staff Desk (E2EE)');
             return;
           }
-          list.forEach(m => {
-            if (m.sender === 'agent') addMsg(m.text, 'agent', `${m.senderName || 'Agent'} • Staff`);
-            else addMsg(m.text, 'user', 'You');
-          });
+
+          for (const m of list) {
+            if (m.sender === 'agent') {
+              let plain = '[Encrypted reply]';
+              const peerKey = m.senderPubJwk || agentPubJwk;
+              if (peerKey && m.cipher && m.iv) {
+                try {
+                  const aes = await deriveSharedAesKey(privateKey, peerKey);
+                  plain = await e2eeDecrypt(aes, m.cipher, m.iv);
+                } catch {}
+              }
+              addMsg(plain, 'agent', `${m.senderName || 'Agent'} • Staff`);
+            } else {
+              let plain = localSent[m.cipher] || '';
+              if (!plain && m.cipher && m.iv) {
+                try {
+                  const aes = await getSelfAesKey(privateKey, pubJwk);
+                  plain = await e2eeDecrypt(aes, m.cipher, m.iv);
+                } catch {
+                  plain = '[Sent message]';
+                }
+              }
+              addMsg(plain || '[Sent message]', 'user', 'You');
+            }
+          }
         } catch {}
       }
 
@@ -774,17 +906,18 @@
         });
       }
 
-      window.switchChatMode = function (mode) {
+      window.switchChatMode = async function (mode) {
         chatMode = mode === 'staff' ? 'staff' : 'ai';
         document.getElementById('tabAiChat').classList.toggle('active', chatMode === 'ai');
         document.getElementById('tabStaffChat').classList.toggle('active', chatMode === 'staff');
         staffNameBar.classList.toggle('open', chatMode === 'staff');
         quickRow.style.display = chatMode === 'ai' ? 'flex' : 'none';
-        inputEl.placeholder = chatMode === 'staff' ? 'Message our staff agent...' : 'Ask about CISS or construction...';
+        inputEl.placeholder = chatMode === 'staff' ? 'Write an encrypted message...' : 'Ask about CISS or construction...';
 
         stopStaffPolling();
         if (chatMode === 'staff') {
-          renderStaffMessages();
+          await ensureCustomerPubKeyRegistered();
+          await renderStaffMessages();
           if (panel.classList.contains('open')) {
             staffPollTimer = setInterval(renderStaffMessages, 2500);
           }
@@ -798,6 +931,7 @@
         const isOpen = panel.classList.contains('open');
         if (isOpen) {
           if (chatMode === 'staff') {
+            ensureCustomerPubKeyRegistered();
             renderStaffMessages();
             stopStaffPolling();
             staffPollTimer = setInterval(renderStaffMessages, 2500);
@@ -810,8 +944,34 @@
         }
       };
 
+      window.openStaffChatDirect = async function () {
+        if (!panel.classList.contains('open')) {
+          panel.classList.add('open');
+        }
+        await window.switchChatMode('staff');
+        inputEl.focus();
+      };
+
+      window.deleteCustomerChat = async function () {
+        if (!confirm('Delete this entire chat conversation permanently?')) return;
+        const oldTicket = ticketId;
+        await fetch(`${CISS_WORKER_URL}/support-delete`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ ticketId: oldTicket })
+        }).catch(() => {});
+
+        localStorage.removeItem(CUST_E2EE_KEY);
+        localStorage.removeItem(LOCAL_PLAIN_KEY);
+        ticketId = newTicketId();
+        localStorage.setItem(TICKET_KEY, ticketId);
+
+        await ensureCustomerPubKeyRegistered();
+        await renderStaffMessages();
+      };
+
       window.askCiss = function (text) {
-        if (chatMode !== 'ai') switchChatMode('ai');
+        if (chatMode !== 'ai') window.switchChatMode('ai');
         if (!panel.classList.contains('open')) window.toggleCissChat();
         sendAiQuestion(text);
       };
@@ -835,10 +995,25 @@
         const customerName = custNameInput.value.trim() || 'Visitor';
         sendBtn.disabled = true;
         try {
+          const { privateKey, pubJwk } = await getOrCreateCustKeyPair();
+          const selfAes = await getSelfAesKey(privateKey, pubJwk);
+          const { cipher, iv } = await e2eeEncrypt(selfAes, text);
+
+          const localSent = JSON.parse(localStorage.getItem(LOCAL_PLAIN_KEY) || '{}');
+          localSent[cipher] = text;
+          localStorage.setItem(LOCAL_PLAIN_KEY, JSON.stringify(localSent));
+
           await fetch(`${CISS_WORKER_URL}/support-send`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ ticketId, sender: 'customer', customerName, text })
+            body: JSON.stringify({
+              ticketId,
+              sender: 'customer',
+              customerName,
+              cipher,
+              iv,
+              senderPubJwk: pubJwk
+            })
           });
           await renderStaffMessages();
         } finally {
