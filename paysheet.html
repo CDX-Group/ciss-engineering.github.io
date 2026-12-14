@@ -32,7 +32,7 @@
       const WORKER = "https://ciss-gemini-proxy.chamoddeshan52.workers.dev";
       const TOKEN_KEY = "ciss_portal_token";
       const ALLOWED = ["boss", "hr"];
-      let verified = false;
+      let verifiedRole = null;
 
       function deny(msg) {
         document.documentElement.style.visibility = "visible";
@@ -52,7 +52,7 @@
         const token = sessionStorage.getItem(TOKEN_KEY) || "";
         if (!token) {
           deny("Salary management is restricted to authorized Management (Boss) and Accounts &amp; HR personnel.");
-          return false;
+          return null;
         }
         try {
           const res = await fetch(`${WORKER}/auth-verify`, {
@@ -61,19 +61,19 @@
           const data = await res.json().catch(() => ({}));
           if (!res.ok || !data.ok || !ALLOWED.includes(data.user?.role)) {
             deny("Your session is not authorized to view or generate salary records.");
-            return false;
+            return null;
           }
-          verified = true;
-          sessionStorage.setItem("ciss_portal_role", data.user.role);
+          verifiedRole = data.user.role;
+          sessionStorage.setItem("ciss_portal_role", verifiedRole);
           document.documentElement.style.visibility = "visible";
-          return true;
+          return verifiedRole;
         } catch {
           deny("Unable to verify salary access right now. Please re-login from the portal.");
-          return false;
+          return null;
         }
       })();
 
-      window.__isSalaryRbacVerified = () => verified;
+      window.__getSalaryRole = () => verifiedRole;
     })();
   </script>
   <style>
@@ -102,6 +102,7 @@
     .btn-primary { background: var(--accent); color: #111; }
     .btn-secondary { background: #2d333f; color: #fff; }
     .btn-danger { background: #7f2d2d; color: #fff; }
+    .note-muted { font-size: 0.78rem; color: var(--muted); margin-top: 6px; }
     .preview-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
     .preview-header h2 { font-size: 1.1rem; color: var(--muted); }
     .preview-box { background: #252932; padding: 20px; border-radius: 14px; overflow-x: auto; }
@@ -192,8 +193,10 @@
         </div>
         <h3>Authorization</h3>
         <label for="signatory">Authorized Signatory Label</label><input type="text" id="signatory" value="Authorized Signatory" />
-        <label class="check-row"><input type="checkbox" id="useImage" checked /> Use PNG signature (signature.png / file)</label>
-        <label for="signFile">Or choose PNG signature</label><input type="file" id="signFile" accept="image/png,image/jpeg" />
+        <label class="check-row"><input type="checkbox" id="useImage" checked /> Use stored/uploaded PNG signature</label>
+        <label for="signFile">Choose PNG signature (local preview)</label><input type="file" id="signFile" accept="image/png,image/jpeg" />
+        <button type="button" class="btn-secondary" id="saveSigKvBtn" style="display:none;" onclick="uploadSignatureToKv()">Save Signature to Private KV (Boss)</button>
+        <div id="sigStatus" class="note-muted">Signature is loaded only after token verification.</div>
         <label class="check-row"><input type="checkbox" id="useDraw" /> Draw Authorized Signature below</label>
         <canvas id="canvas" class="signature-canvas"></canvas>
         <button type="button" class="btn-secondary" onclick="clearSign()">Clear Signature</button>
@@ -244,7 +247,7 @@
             <div class="words-line">Amount in Words: <u id="pwords">Zero Rupees Only</u></div>
             <div class="signatures">
               <div>
-                <div class="sig-box"><img id="psign" src="signature.png" alt="Authorized Signature" /><img id="pdraw" style="display:none" alt="Drawn Signature" /></div>
+                <div class="sig-box"><img id="psign" style="display:none" alt="Authorized Signature" /><img id="pdraw" style="display:none" alt="Drawn Signature" /></div>
                 <div class="sig-line"></div><b id="psignatory">Authorized Signatory</b><br /><b>CISS Engineering</b>
               </div>
               <div><div class="sig-box"></div><div class="sig-line"></div><b>Employee</b><br /><b>Signature</b></div>
@@ -256,14 +259,17 @@
   </div>
 
   <script>
+    const WORKER_URL = "https://ciss-gemini-proxy.chamoddeshan52.workers.dev";
+    const TOKEN_KEY = "ciss_portal_token";
+    const STORAGE_KEY = "ciss_employee_presets_v1";
+
     function logoutPortal() {
-      sessionStorage.removeItem('ciss_portal_user');
-      sessionStorage.removeItem('ciss_portal_role');
-      sessionStorage.removeItem('ciss_portal_token');
-      window.location.replace('portal.html');
+      sessionStorage.removeItem("ciss_portal_user");
+      sessionStorage.removeItem("ciss_portal_role");
+      sessionStorage.removeItem(TOKEN_KEY);
+      window.location.replace("portal.html");
     }
 
-    const STORAGE_KEY = 'ciss_employee_presets_v1';
     const ids = ['name','id','designation','department','start','end','month','basic','fixed','travel','bonus','advance','safety','lop','signatory'];
     const $ = id => document.getElementById(id), val = id => $(id).value.trim(), num = id => Math.max(0, Number($(id).value) || 0);
     const fmt = n => n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -276,13 +282,72 @@
     const formatDate = s => s ? s.replace(/-/g, '.') : '';
 
     const signImg = $('psign');
-    signImg.addEventListener('error', () => { if (!signImg.dataset.custom) signImg.style.display = 'none'; });
+    let uploadedSignatureDataUrl = '';
+    let hasRemoteSignature = false;
+
+    async function loadProtectedSignature() {
+      const token = sessionStorage.getItem(TOKEN_KEY) || '';
+      if (!token) return;
+      try {
+        const res = await fetch(`${WORKER_URL}/signature`, {
+          headers: { Authorization: `Bearer ${token}` },
+          cache: 'no-store'
+        });
+        if (!res.ok) {
+          $('sigStatus').textContent = 'No private signature stored yet. Upload or draw below.';
+          return;
+        }
+        const blob = await res.blob();
+        const url = URL.createObjectURL(blob);
+        signImg.src = url;
+        hasRemoteSignature = true;
+        $('sigStatus').textContent = 'Protected signature loaded (Boss/HR session).';
+        update();
+      } catch {
+        $('sigStatus').textContent = 'Could not load protected signature.';
+      }
+    }
+
     $('signFile').addEventListener('change', e => {
       const file = e.target.files?.[0]; if (!file) return;
       const reader = new FileReader();
-      reader.onload = () => { signImg.dataset.custom='1'; signImg.src=reader.result; $('useImage').checked=true; $('useDraw').checked=false; update(); };
+      reader.onload = () => {
+        uploadedSignatureDataUrl = reader.result;
+        signImg.src = uploadedSignatureDataUrl;
+        $('useImage').checked = true;
+        $('useDraw').checked = false;
+        $('sigStatus').textContent = 'Local signature selected. Click "Save Signature to Private KV" to store.';
+        update();
+      };
       reader.readAsDataURL(file);
     });
+
+    async function uploadSignatureToKv() {
+      const token = sessionStorage.getItem(TOKEN_KEY) || '';
+      const sourceData = uploadedSignatureDataUrl || ($('pdraw').src || '');
+      if (!sourceData) return alert('Choose a PNG file or draw a signature first.');
+      const btn = $('saveSigKvBtn');
+      btn.disabled = true; btn.textContent = 'Saving...';
+      try {
+        const res = await fetch(`${WORKER_URL}/signature`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${token}`
+          },
+          body: JSON.stringify({ signatureBase64: sourceData })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || !data.ok) throw new Error(data.error || `HTTP ${res.status}`);
+        hasRemoteSignature = true;
+        $('sigStatus').textContent = 'Saved securely to private KV.';
+        alert('Signature saved to private KV.');
+      } catch (err) {
+        alert('Save failed: ' + (err.message || err));
+      } finally {
+        btn.disabled = false; btn.textContent = 'Save Signature to Private KV (Boss)';
+      }
+    }
 
     function update() {
       const earnings=['basic','fixed','travel','bonus'], deductions=['advance','safety','lop'];
@@ -294,8 +359,9 @@
       $('pgross').textContent=fmt(gross); $('pdeductions').textContent=fmt(ded); $('pnet').textContent=fmt(net);
       $('pwords').textContent=amountWords(net); $('psignatory').textContent=val('signatory')||'Authorized Signatory';
       const useImg=$('useImage').checked, useDrw=$('useDraw').checked;
-      signImg.style.display=useImg?'block':'none';
-      $('pdraw').style.display=(!useImg&&useDrw&&ink&&$('pdraw').src)?'block':'none';
+      const canShowImg = useImg && (hasRemoteSignature || !!uploadedSignatureDataUrl) && !!signImg.src;
+      signImg.style.display = canShowImg ? 'block' : 'none';
+      $('pdraw').style.display = (!canShowImg && useDrw && ink && $('pdraw').src) ? 'block' : 'none';
     }
 
     ids.forEach(id=>$(id).addEventListener('input',update));
@@ -315,14 +381,16 @@
     function savePreset(){const key=val('id')||val('name');if(!key)return alert('Enter ID or Name first.');const p=getPresets();p[key]={name:val('name'),id:val('id'),designation:val('designation'),department:val('department'),basic:num('basic'),fixed:num('fixed'),travel:num('travel'),bonus:num('bonus')};localStorage.setItem(STORAGE_KEY,JSON.stringify(p));refreshPresets(key);alert(`Saved ${key}`);}
     function loadPreset(){const p=getPresets()[$('presetSelect').value];if(!p)return;['name','id','designation','department','basic','fixed','travel','bonus'].forEach(f=>$(f).value=p[f]??'');update();}
     function deletePreset(){const k=$('presetSelect').value;if(!k)return;const p=getPresets();delete p[k];localStorage.setItem(STORAGE_KEY,JSON.stringify(p));refreshPresets();}
-    function resetForm(){if(!confirm('Reset all paysheet fields?'))return;ids.forEach(id=>$(id).value=['basic','fixed','travel','bonus','advance','safety','lop'].includes(id)?0:(id==='signatory'?'Authorized Signatory':''));$('signFile').value='';delete signImg.dataset.custom;signImg.src='signature.png';$('useImage').checked=true;$('useDraw').checked=false;clearSign();update();}
+    function resetForm(){if(!confirm('Reset all paysheet fields?'))return;ids.forEach(id=>$(id).value=['basic','fixed','travel','bonus','advance','safety','lop'].includes(id)?0:(id==='signatory'?'Authorized Signatory':''));$('signFile').value='';uploadedSignatureDataUrl='';$('useImage').checked=true;$('useDraw').checked=false;clearSign();loadProtectedSignature();update();}
     async function copySummary(){const gross=['basic','fixed','travel','bonus'].reduce((s,id)=>s+num(id),0);const ded=['advance','safety','lop'].reduce((s,id)=>s+num(id),0);const text=`*CISS ENGINEERING — EMPLOYEE PAYSHEET*\nEmployee: ${val('name')||'-'}\nID: ${val('id')||'-'}\nGross: LKR ${fmt(gross)}\nDeductions: LKR ${fmt(ded)}\n*Net: LKR ${fmt(gross-ded)}*`;try{await navigator.clipboard.writeText(text);alert('Copied!');}catch{alert('Copy failed.');}}
 
     (async () => {
-      const ok = await window.__CISS_RBAC_READY;
-      if (!ok) return;
+      const role = await window.__CISS_RBAC_READY;
+      if (!role) return;
+      if (role === 'boss') $('saveSigKvBtn').style.display = 'block';
       refreshPresets();
       update();
+      await loadProtectedSignature();
     })();
   </script>
 </body>
