@@ -283,12 +283,22 @@
     .ciss-status-dot { width: 8px; height: 8px; border-radius: 50%; background: #16a34a; box-shadow: 0 0 8px rgba(22, 163, 74, 0.75); }
     .ciss-chat-close { background: rgba(15, 23, 42, 0.08); border: none; color: #0f172a; width: 30px; height: 30px; border-radius: 50%; font-size: 1.2rem; cursor: pointer; font-weight: 700; }
 
-    .ciss-chat-msgs { padding: 14px; max-height: 325px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; font-size: 0.9rem; }
+    .ciss-mode-tabs { display: flex; gap: 6px; padding: 8px 14px; background: rgba(255, 255, 255, 0.35); border-bottom: 1px solid rgba(15, 23, 42, 0.1); }
+    .ciss-mode-btn { flex: 1; padding: 6px 10px; border-radius: 999px; border: 1px solid rgba(15, 23, 42, 0.18); background: rgba(255, 255, 255, 0.65); color: #0f172a; font-size: 0.78rem; font-weight: 800; cursor: pointer; }
+    .ciss-mode-btn.active { background: #0f172a; color: #facc15; border-color: #0f172a; }
+
+    .ciss-staff-name-bar { padding: 8px 14px; background: rgba(255, 255, 255, 0.45); border-bottom: 1px solid rgba(15, 23, 42, 0.1); display: none; }
+    .ciss-staff-name-bar.open { display: block; }
+    .ciss-staff-name-bar input { width: 100%; padding: 7px 10px; border-radius: 9px; border: 1px solid rgba(15, 23, 42, 0.22); background: rgba(255, 255, 255, 0.9); color: #0f172a; font-size: 0.84rem; outline: none; }
+
+    .ciss-chat-msgs { padding: 14px; height: 295px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; font-size: 0.9rem; }
     .ciss-msg { padding: 11px 13px; border-radius: 14px; max-width: 89%; line-height: 1.5; word-break: break-word; }
     .ciss-msg.bot { background: rgba(255, 255, 255, 0.84); color: #0f172a; align-self: flex-start; border: 1px solid rgba(255, 255, 255, 0.92); box-shadow: 0 6px 18px rgba(30, 41, 59, 0.12); }
     .ciss-msg.user { background: linear-gradient(135deg, #1d4ed8, #4338ca); color: #ffffff; font-weight: 600; align-self: flex-end; box-shadow: 0 6px 18px rgba(29, 78, 216, 0.28); }
+    .ciss-msg.agent { background: #0f172a; color: #f8fafc; align-self: flex-start; border: 1px solid rgba(245, 166, 35, 0.65); }
     .ciss-msg strong { font-weight: 800; color: #0f172a; }
-    .ciss-msg.user strong { color: #ffffff; }
+    .ciss-msg.user strong, .ciss-msg.agent strong { color: #ffffff; }
+    .ciss-msg small { display: block; font-size: 0.7rem; opacity: 0.78; margin-bottom: 2px; }
     .ciss-msg a { color: #1d4ed8; text-decoration: underline; font-weight: 700; }
 
     .ciss-quick-row { display: flex; flex-wrap: wrap; gap: 6px; padding: 0 14px 10px; }
@@ -440,13 +450,25 @@
       </div>
       <button type="button" class="ciss-chat-close" aria-label="Close chat" onclick="toggleCissChat()">&times;</button>
     </div>
+
+    <div class="ciss-mode-tabs">
+      <button type="button" class="ciss-mode-btn active" id="tabAiChat" onclick="switchChatMode('ai')">AI Desk</button>
+      <button type="button" class="ciss-mode-btn" id="tabStaffChat" onclick="switchChatMode('staff')">Talk to Staff</button>
+    </div>
+
+    <div class="ciss-staff-name-bar" id="staffNameBar">
+      <input type="text" id="custNameInput" placeholder="Your name (for our staff agent)" />
+    </div>
+
     <div class="ciss-chat-msgs" id="cissChatMsgs"></div>
-    <div class="ciss-quick-row">
+
+    <div class="ciss-quick-row" id="cissQuickRow">
       <button type="button" class="ciss-quick-btn" onclick="askCiss('Buildings & roads services?')">Services</button>
       <button type="button" class="ciss-quick-btn" onclick="askCiss('Projects & Facebook/LinkedIn?')">Projects</button>
       <button type="button" class="ciss-quick-btn" onclick="askCiss('Quote ekak ganne kohomada?')">Quote</button>
       <button type="button" class="ciss-quick-btn" onclick="askCiss('Contact number, email & address')">Contact</button>
     </div>
+
     <form class="ciss-chat-form" onsubmit="submitCissChat(event)">
       <input type="text" class="ciss-chat-input" id="cissChatInput" placeholder="Ask about CISS or construction..." autocomplete="off" />
       <button type="submit" class="ciss-chat-send" id="cissChatSend">Send</button>
@@ -563,8 +585,25 @@
       const msgs = document.getElementById('cissChatMsgs');
       const panel = document.getElementById('cissChatPanel');
       const sendBtn = document.getElementById('cissChatSend');
+      const inputEl = document.getElementById('cissChatInput');
+      const quickRow = document.getElementById('cissQuickRow');
+      const staffNameBar = document.getElementById('staffNameBar');
+      const custNameInput = document.getElementById('custNameInput');
+
       const history = [];
       let greeted = false;
+      let chatMode = 'ai';
+      let staffPollTimer = null;
+
+      const TICKET_KEY = 'ciss_support_ticket_id';
+      const NAME_KEY = 'ciss_support_customer_name';
+      let ticketId = localStorage.getItem(TICKET_KEY);
+      if (!ticketId) {
+        ticketId = 't_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
+        localStorage.setItem(TICKET_KEY, ticketId);
+      }
+      custNameInput.value = localStorage.getItem(NAME_KEY) || '';
+      custNameInput.addEventListener('input', () => localStorage.setItem(NAME_KEY, custNameInput.value.trim()));
 
       const SCOPE_REFUSAL_SI = 'මට ඒ ගැන access නැහැ. මට CISS Engineering සහ construction/civil engineering වලට අදාළ ප්‍රශ්න වලට විතරයි පිළිතුරු දෙන්න පුළුවන්.';
       const SCOPE_REFUSAL_EN = 'I don\'t have access to that. I can only answer questions about CISS Engineering and the construction/civil engineering field.';
@@ -623,10 +662,17 @@
         if (lastIndex < cleaned.length) container.appendChild(document.createTextNode(cleaned.slice(lastIndex)));
       }
 
-      function addMsg(text, who) {
+      function addMsg(text, who, meta = '') {
         const div = document.createElement('div');
         div.className = `ciss-msg ${who}`;
-        appendFormattedText(div, text);
+        if (meta) {
+          const small = document.createElement('small');
+          small.textContent = meta;
+          div.appendChild(small);
+        }
+        const bodySpan = document.createElement('span');
+        appendFormattedText(bodySpan, text);
+        div.appendChild(bodySpan);
         msgs.appendChild(div);
         msgs.scrollTop = msgs.scrollHeight;
         return div;
@@ -689,21 +735,88 @@
         return reply;
       }
 
-      window.toggleCissChat = function () {
-        panel.classList.toggle('open');
-        if (panel.classList.contains('open') && !greeted) {
+      function stopStaffPolling() {
+        if (staffPollTimer) { clearInterval(staffPollTimer); staffPollTimer = null; }
+      }
+
+      async function renderStaffMessages() {
+        try {
+          const res = await fetch(`${CISS_WORKER_URL}/support-messages?ticketId=${encodeURIComponent(ticketId)}`, { cache: 'no-store' });
+          if (!res.ok) return;
+          const data = await res.json();
+          const list = data.messages || [];
+          msgs.innerHTML = '';
+          if (!list.length) {
+            addMsg('Send a message below to connect directly with CISS Engineering staff.', 'bot', 'Staff Desk');
+            return;
+          }
+          list.forEach(m => {
+            if (m.sender === 'agent') addMsg(m.text, 'agent', `${m.senderName || 'Agent'} • Staff`);
+            else addMsg(m.text, 'user', 'You');
+          });
+        } catch {}
+      }
+
+      function renderAiHistory() {
+        msgs.innerHTML = '';
+        if (!greeted) {
           greeted = true;
           addMsg('Ayubowan! Ask about **CISS Engineering** services, **076 262 6344**, projects, or construction.', 'bot');
+          return;
         }
-        if (panel.classList.contains('open')) document.getElementById('cissChatInput').focus();
+        if (!history.length) {
+          addMsg('Ayubowan! Ask about **CISS Engineering** services, **076 262 6344**, projects, or construction.', 'bot');
+          return;
+        }
+        history.forEach(h => {
+          const txt = h.parts?.map(p => p.text || '').join('') || '';
+          addMsg(txt, h.role === 'user' ? 'user' : 'bot');
+        });
+      }
+
+      window.switchChatMode = function (mode) {
+        chatMode = mode === 'staff' ? 'staff' : 'ai';
+        document.getElementById('tabAiChat').classList.toggle('active', chatMode === 'ai');
+        document.getElementById('tabStaffChat').classList.toggle('active', chatMode === 'staff');
+        staffNameBar.classList.toggle('open', chatMode === 'staff');
+        quickRow.style.display = chatMode === 'ai' ? 'flex' : 'none';
+        inputEl.placeholder = chatMode === 'staff' ? 'Message our staff agent...' : 'Ask about CISS or construction...';
+
+        stopStaffPolling();
+        if (chatMode === 'staff') {
+          renderStaffMessages();
+          if (panel.classList.contains('open')) {
+            staffPollTimer = setInterval(renderStaffMessages, 2500);
+          }
+        } else {
+          renderAiHistory();
+        }
+      };
+
+      window.toggleCissChat = function () {
+        panel.classList.toggle('open');
+        const isOpen = panel.classList.contains('open');
+        if (isOpen) {
+          if (chatMode === 'staff') {
+            renderStaffMessages();
+            stopStaffPolling();
+            staffPollTimer = setInterval(renderStaffMessages, 2500);
+          } else if (!greeted) {
+            renderAiHistory();
+          }
+          inputEl.focus();
+        } else {
+          stopStaffPolling();
+        }
       };
 
       window.askCiss = function (text) {
+        if (chatMode !== 'ai') switchChatMode('ai');
         if (!panel.classList.contains('open')) window.toggleCissChat();
-        sendQuestion(text);
+        sendAiQuestion(text);
       };
 
-      async function sendQuestion(text) {
+      async function sendAiQuestion(text) {
         addMsg(text, 'user');
         const bubble = addMsg('Typing...', 'bot');
         sendBtn.disabled = true;
@@ -718,13 +831,28 @@
         }
       }
 
+      async function sendStaffMessage(text) {
+        const customerName = custNameInput.value.trim() || 'Visitor';
+        sendBtn.disabled = true;
+        try {
+          await fetch(`${CISS_WORKER_URL}/support-send`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ ticketId, sender: 'customer', customerName, text })
+          });
+          await renderStaffMessages();
+        } finally {
+          sendBtn.disabled = false;
+        }
+      }
+
       window.submitCissChat = function (e) {
         e.preventDefault();
-        const input = document.getElementById('cissChatInput');
-        const text = input.value.trim();
+        const text = inputEl.value.trim();
         if (!text || sendBtn.disabled) return;
-        input.value = '';
-        sendQuestion(text);
+        inputEl.value = '';
+        if (chatMode === 'staff') sendStaffMessage(text);
+        else sendAiQuestion(text);
       };
     })();
   </script>
