@@ -166,7 +166,7 @@
       </div>
       <p class="boss-sub">CISS Engineering Management Controls</p>
       <div class="glass-stack">
-        <button type="button" class="glass-action" onclick="openSupportInbox()"><span>Customer Chat Inbox</span><span class="tag support-badge">Live</span></button>
+        <button type="button" class="glass-action" onclick="openSupportInbox()"><span>Customer Chat Inbox (E2EE)</span><span class="tag support-badge">Live</span></button>
         <button type="button" class="glass-action live-meet" onclick="openMeetingSetup()"><span>Staff Meeting</span><span class="tag" id="bossMeetTag">Video Call</span></button>
         <a class="glass-action" href="paysheet.html"><span>Pay slip</span><span class="tag">Generator</span></a>
         <button type="button" class="glass-action" onclick="openLetterModal()"><span>Service Letter</span><span class="tag">Letter</span></button>
@@ -184,7 +184,7 @@
         <div class="staff-row"><span>Role</span><strong>Accounts &amp; HR</strong></div>
       </div>
       <div class="glass-stack">
-        <button type="button" class="glass-action" onclick="openSupportInbox()"><span>Customer Chat Inbox</span><span class="tag support-badge">Live</span></button>
+        <button type="button" class="glass-action" onclick="openSupportInbox()"><span>Customer Chat Inbox (E2EE)</span><span class="tag support-badge">Live</span></button>
         <a class="glass-action" href="paysheet.html"><span>Pay slip</span><span class="tag">Generator</span></a>
         <button type="button" class="glass-action" onclick="openLetterModal()"><span>Service Letter</span><span class="tag">Letter</span></button>
         <button type="button" class="glass-action danger" onclick="logout()"><span>Logout</span><span class="tag">Exit</span></button>
@@ -200,7 +200,7 @@
         <div class="staff-row"><span>Role</span><strong>Staff Member</strong></div>
       </div>
       <div class="glass-stack">
-        <button type="button" class="glass-action" onclick="openSupportInbox()"><span>Customer Chat Inbox</span><span class="tag support-badge">Live</span></button>
+        <button type="button" class="glass-action" onclick="openSupportInbox()"><span>Customer Chat Inbox (E2EE)</span><span class="tag support-badge">Live</span></button>
         <button type="button" class="glass-action live-meet" onclick="joinStaffMeeting()">
           <span id="staffMeetLabel">Join Staff Meeting</span>
           <span class="tag" id="staffMeetTag">Live Room</span>
@@ -212,15 +212,21 @@
   </main>
 
   <div id="supportModal" class="modal-bg" onclick="if(event.target===this)closeSupportModal()">
-    <div class="modal-box" style="max-width:860px;">
-      <h2>Customer Live Chat Inbox</h2>
-      <div style="display:grid;grid-template-columns:260px 1fr;gap:14px;min-height:380px;">
+    <div class="modal-box" style="max-width:880px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px;">
+        <h2 style="margin-bottom:0;">Customer Live Chat Inbox</h2>
+        <span class="live-badge"><span class="live-dot"></span>End-to-End Encrypted (ECDH + AES-256)</span>
+      </div>
+      <div style="display:grid;grid-template-columns:260px 1fr;gap:14px;min-height:400px;">
         <div id="ticketList" style="border:1px solid rgba(255,255,255,0.14);border-radius:12px;padding:8px;overflow-y:auto;background:#050f24;"></div>
         <div style="display:flex;flex-direction:column;border:1px solid rgba(255,255,255,0.14);border-radius:12px;padding:12px;background:#050f24;">
-          <div id="activeTicketHeader" style="font-weight:700;color:#facc15;margin-bottom:8px;">Select a customer chat</div>
-          <div id="agentChatLog" style="flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:8px;padding-right:4px;"></div>
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap;">
+            <div id="activeTicketHeader" style="font-weight:700;color:#facc15;">Select a customer chat</div>
+            <button type="button" id="deleteChatBtn" class="glass-pill hidden" style="padding:5px 12px;font-size:0.78rem;border-color:#fb7185;color:#fecdd3;" onclick="deleteActiveTicket()">Delete Chat</button>
+          </div>
+          <div id="agentChatLog" style="flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:8px;padding-right:4px;max-height:310px;"></div>
           <div style="display:flex;gap:8px;margin-top:10px;">
-            <input type="text" id="agentReplyInput" placeholder="Type reply as agent..." onkeydown="if(event.key==='Enter')sendAgentReply()" />
+            <input type="text" id="agentReplyInput" placeholder="Type encrypted reply..." onkeydown="if(event.key==='Enter')sendAgentReply()" />
             <button type="button" class="btn-enter" style="width:auto;margin-top:0;padding:10px 16px;" onclick="sendAgentReply()">Send</button>
           </div>
         </div>
@@ -313,6 +319,7 @@
     const SESSION_KEY = 'ciss_portal_user';
     const ROLE_KEY = 'ciss_portal_role';
     const TOKEN_KEY = 'ciss_portal_token';
+    const AGENT_E2EE_STORE = 'ciss_agent_e2ee_keys_v1';
     const DEFAULT_ROOM = 'CISSEngineeringStaff2026';
     const MEETING_POLL_MS = 3000;
     const $ = id => document.getElementById(id);
@@ -329,6 +336,65 @@
 
     function escapeHtml(s) {
       return String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    }
+
+    // --- E2EE Crypto Helpers (ECDH P-256 + AES-GCM-256) ---
+    function bufToB64(buf) {
+      return btoa(String.fromCharCode(...new Uint8Array(buf)));
+    }
+    function b64ToBuf(b64) {
+      const bin = atob(b64);
+      const arr = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+      return arr.buffer;
+    }
+
+    async function getOrCreateAgentKeyPair(ticketId) {
+      const all = JSON.parse(localStorage.getItem(AGENT_E2EE_STORE) || '{}');
+      if (all[ticketId]?.privJwk && all[ticketId]?.pubJwk) {
+        const privateKey = await crypto.subtle.importKey(
+          'jwk', all[ticketId].privJwk, { name: 'ECDH', namedCurve: 'P-256' }, true, ['deriveKey']
+        );
+        return { privateKey, pubJwk: all[ticketId].pubJwk };
+      }
+      const kp = await crypto.subtle.generateKey({ name: 'ECDH', namedCurve: 'P-256' }, true, ['deriveKey']);
+      const pubJwk = await crypto.subtle.exportKey('jwk', kp.publicKey);
+      const privJwk = await crypto.subtle.exportKey('jwk', kp.privateKey);
+      all[ticketId] = { pubJwk, privJwk };
+      localStorage.setItem(AGENT_E2EE_STORE, JSON.stringify(all));
+      return { privateKey: kp.privateKey, pubJwk };
+    }
+
+    async function deriveSharedAesKey(privateKey, peerPubJwk) {
+      const peerPub = await crypto.subtle.importKey(
+        'jwk', peerPubJwk, { name: 'ECDH', namedCurve: 'P-256' }, false, []
+      );
+      return crypto.subtle.deriveKey(
+        { name: 'ECDH', public: peerPub },
+        privateKey,
+        { name: 'AES-GCM', length: 256 },
+        false,
+        ['encrypt', 'decrypt']
+      );
+    }
+
+    async function e2eeEncrypt(aesKey, plainText) {
+      const iv = crypto.getRandomValues(new Uint8Array(12));
+      const enc = await crypto.subtle.encrypt(
+        { name: 'AES-GCM', iv },
+        aesKey,
+        new TextEncoder().encode(plainText)
+      );
+      return { cipher: bufToB64(enc), iv: bufToB64(iv) };
+    }
+
+    async function e2eeDecrypt(aesKey, cipherB64, ivB64) {
+      const dec = await crypto.subtle.decrypt(
+        { name: 'AES-GCM', iv: new Uint8Array(b64ToBuf(ivB64)) },
+        aesKey,
+        b64ToBuf(cipherB64)
+      );
+      return new TextDecoder().decode(dec);
     }
 
     function getCurrentUser() {
@@ -469,15 +535,27 @@
               <span>${escapeHtml(t.customerName || 'Visitor')}</span>
               ${t.unreadForAgent ? `<span style="color:#facc15;">${t.unreadForAgent}</span>` : ''}
             </div>
-            <small style="color:#cbd5e1;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(t.lastMessage || '')}</small>
+            <small style="color:#86efac;display:block;">Encrypted chat</small>
           </div>
         `).join('') : '<small style="color:#cbd5e1">No customer chats yet.</small>';
       } catch {}
     }
 
+    async function ensureAgentPubKeyPublished(ticketId) {
+      const token = sessionStorage.getItem(TOKEN_KEY) || '';
+      const { pubJwk } = await getOrCreateAgentKeyPair(ticketId);
+      await fetch(`${CISS_WORKER_URL}/support-key`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+        body: JSON.stringify({ ticketId, role: 'agent', pubJwk })
+      });
+    }
+
     async function selectTicket(ticketId) {
       activeTicketId = ticketId;
-      $('activeTicketHeader').textContent = `Chat: ${ticketId}`;
+      $('activeTicketHeader').textContent = `E2EE Chat: ${ticketId}`;
+      $('deleteChatBtn').classList.remove('hidden');
+      await ensureAgentPubKeyPublished(ticketId);
       await loadTicketMessages(ticketId);
       await loadTickets();
     }
@@ -488,12 +566,30 @@
         if (!res.ok) return;
         const data = await res.json();
         const msgs = data.messages || [];
-        $('agentChatLog').innerHTML = msgs.map(m => `
-          <div style="align-self:${m.sender==='agent'?'flex-end':'flex-start'};max-width:78%;padding:9px 12px;border-radius:12px;background:${m.sender==='agent'?'#d97706':'#1e293b'};color:#fff;font-size:0.9rem;">
-            <small style="display:block;opacity:0.8;font-size:0.72rem;">${escapeHtml(m.senderName)}</small>
-            ${escapeHtml(m.text)}
-          </div>
-        `).join('');
+        const customerPubJwk = data.ticket?.customerPubJwk || null;
+        const { privateKey } = await getOrCreateAgentKeyPair(ticketId);
+
+        const rendered = [];
+        for (const m of msgs) {
+          let plain = '[Encrypted message]';
+          const peerKey = m.senderPubJwk || customerPubJwk;
+          if (peerKey && m.cipher && m.iv) {
+            try {
+              const aes = await deriveSharedAesKey(privateKey, peerKey);
+              plain = await e2eeDecrypt(aes, m.cipher, m.iv);
+            } catch {
+              plain = '[Unable to decrypt with current browser key]';
+            }
+          }
+          rendered.push(`
+            <div style="align-self:${m.sender==='agent'?'flex-end':'flex-start'};max-width:78%;padding:9px 12px;border-radius:12px;background:${m.sender==='agent'?'#d97706':'#1e293b'};color:#fff;font-size:0.9rem;">
+              <small style="display:block;opacity:0.8;font-size:0.72rem;">${escapeHtml(m.senderName)}</small>
+              ${escapeHtml(plain)}
+            </div>
+          `);
+        }
+
+        $('agentChatLog').innerHTML = rendered.join('');
         $('agentChatLog').scrollTop = $('agentChatLog').scrollHeight;
       } catch {}
     }
@@ -502,17 +598,55 @@
       if (!activeTicketId) return alert('Select a ticket first.');
       const text = $('agentReplyInput').value.trim();
       if (!text) return;
+
       const token = sessionStorage.getItem(TOKEN_KEY) || '';
+      const infoRes = await fetch(`${CISS_WORKER_URL}/support-messages?ticketId=${encodeURIComponent(activeTicketId)}`, { cache: 'no-store' });
+      const infoData = await infoRes.json().catch(() => ({}));
+      const customerPubJwk = infoData.ticket?.customerPubJwk;
+      if (!customerPubJwk) {
+        return alert('Customer encryption key is not available yet.');
+      }
+
+      const { privateKey, pubJwk } = await getOrCreateAgentKeyPair(activeTicketId);
+      const aes = await deriveSharedAesKey(privateKey, customerPubJwk);
+      const { cipher, iv } = await e2eeEncrypt(aes, text);
+
       const res = await fetch(`${CISS_WORKER_URL}/support-send`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
-        body: JSON.stringify({ ticketId: activeTicketId, sender: 'agent', text })
+        body: JSON.stringify({
+          ticketId: activeTicketId,
+          sender: 'agent',
+          cipher,
+          iv,
+          senderPubJwk: pubJwk
+        })
       });
       if (res.ok) {
         $('agentReplyInput').value = '';
         await loadTicketMessages(activeTicketId);
         await loadTickets();
       }
+    }
+
+    async function deleteActiveTicket() {
+      if (!activeTicketId) return;
+      if (!confirm('Permanently delete this entire chat history?')) return;
+      const target = activeTicketId;
+      await fetch(`${CISS_WORKER_URL}/support-delete`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ ticketId: target })
+      });
+      const all = JSON.parse(localStorage.getItem(AGENT_E2EE_STORE) || '{}');
+      delete all[target];
+      localStorage.setItem(AGENT_E2EE_STORE, JSON.stringify(all));
+
+      activeTicketId = null;
+      $('activeTicketHeader').textContent = 'Select a customer chat';
+      $('deleteChatBtn').classList.add('hidden');
+      $('agentChatLog').innerHTML = '';
+      await loadTickets();
     }
 
     function toggleRoomFullscreen() {
