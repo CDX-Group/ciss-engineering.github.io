@@ -51,7 +51,7 @@
       --border: rgba(255, 255, 255, 0.12);
     }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
     html { scroll-behavior: smooth; }
     body {
       font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
@@ -296,26 +296,12 @@
     .ciss-status-dot { width: 8px; height: 8px; border-radius: 50%; background: #16a34a; box-shadow: 0 0 8px rgba(22, 163, 74, 0.75); }
     .ciss-chat-close { background: rgba(15, 23, 42, 0.08); border: none; color: #0f172a; width: 30px; height: 30px; border-radius: 50%; font-size: 1.2rem; cursor: pointer; font-weight: 700; }
 
-    .ciss-mode-tabs { display: flex; gap: 6px; padding: 8px 14px; background: rgba(255, 255, 255, 0.35); border-bottom: 1px solid rgba(15, 23, 42, 0.1); }
-    .ciss-mode-btn { flex: 1; padding: 6px 10px; border-radius: 999px; border: 1px solid rgba(15, 23, 42, 0.18); background: rgba(255, 255, 255, 0.65); color: #0f172a; font-size: 0.78rem; font-weight: 800; cursor: pointer; }
-    .ciss-mode-btn.active { background: #0f172a; color: #facc15; border-color: #0f172a; }
-
-    .ciss-staff-name-bar { padding: 8px 14px; background: rgba(255, 255, 255, 0.45); border-bottom: 1px solid rgba(15, 23, 42, 0.1); display: none; flex-direction: column; gap: 6px; }
-    .ciss-staff-name-bar.open { display: flex; }
-    .ciss-staff-top-row { display: flex; gap: 6px; align-items: center; }
-    .ciss-staff-name-bar input { flex: 1; padding: 7px 10px; border-radius: 9px; border: 1px solid rgba(15, 23, 42, 0.22); background: rgba(255, 255, 255, 0.9); color: #0f172a; font-size: 0.84rem; outline: none; }
-    .ciss-del-chat-btn { padding: 7px 10px; border-radius: 9px; border: 1px solid rgba(185, 28, 28, 0.45); background: rgba(254, 226, 226, 0.95); color: #991b1b; font-size: 0.76rem; font-weight: 800; cursor: pointer; white-space: nowrap; }
-    .ciss-del-chat-btn:hover { background: #fecaca; }
-    .ciss-e2ee-note { font-size: 0.72rem; font-weight: 700; color: #065f46; display: flex; align-items: center; gap: 5px; }
-
     .ciss-chat-msgs { padding: 14px; height: 285px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; font-size: 0.9rem; }
     .ciss-msg { padding: 11px 13px; border-radius: 14px; max-width: 89%; line-height: 1.5; word-break: break-word; }
     .ciss-msg.bot { background: rgba(255, 255, 255, 0.84); color: #0f172a; align-self: flex-start; border: 1px solid rgba(255, 255, 255, 0.92); box-shadow: 0 6px 18px rgba(30, 41, 59, 0.12); }
     .ciss-msg.user { background: linear-gradient(135deg, #1d4ed8, #4338ca); color: #ffffff; font-weight: 600; align-self: flex-end; box-shadow: 0 6px 18px rgba(29, 78, 216, 0.28); }
-    .ciss-msg.agent { background: #0f172a; color: #f8fafc; align-self: flex-start; border: 1px solid rgba(245, 166, 35, 0.65); }
     .ciss-msg strong { font-weight: 800; color: #0f172a; }
-    .ciss-msg.user strong, .ciss-msg.agent strong { color: #ffffff; }
-    .ciss-msg small { display: block; font-size: 0.7rem; opacity: 0.78; margin-bottom: 2px; }
+    .ciss-msg.user strong { color: #ffffff; }
     .ciss-msg a { color: #1d4ed8; text-decoration: underline; font-weight: 700; }
 
     .ciss-quick-row { display: flex; flex-wrap: wrap; gap: 6px; padding: 0 14px 10px; }
@@ -461,7 +447,7 @@
     <span class="ciss-fab-dot" aria-hidden="true"></span>
   </button>
 
-  <div class="ciss-chat-panel" id="cissChatPanel" role="dialog" aria-label="CISS Engineering Support">
+  <div class="ciss-chat-panel" id="cissChatPanel" role="dialog" aria-label="CISS Engineering AI Desk">
     <div class="ciss-chat-head">
       <div class="ciss-profile">
         <div class="ciss-avatar-wrap">
@@ -469,24 +455,11 @@
           <img src="logo.jpg" alt="" class="ciss-mini-logo" aria-hidden="true" />
         </div>
         <div class="ciss-profile-meta">
-          <strong>CISS Engineering Desk</strong>
+          <strong>CISS Engineering AI Desk</strong>
           <span class="ciss-status-row"><span class="ciss-status-dot"></span>Online</span>
         </div>
       </div>
       <button type="button" class="ciss-chat-close" aria-label="Close chat" onclick="toggleCissChat()">&times;</button>
-    </div>
-
-    <div class="ciss-mode-tabs">
-      <button type="button" class="ciss-mode-btn active" id="tabAiChat" onclick="switchChatMode('ai')">AI Desk</button>
-      <button type="button" class="ciss-mode-btn" id="tabStaffChat" onclick="switchChatMode('staff')">Talk to Staff</button>
-    </div>
-
-    <div class="ciss-staff-name-bar" id="staffNameBar">
-      <div class="ciss-staff-top-row">
-        <input type="text" id="custNameInput" placeholder="Your name (optional)" />
-        <button type="button" class="ciss-del-chat-btn" onclick="deleteCustomerChat()">Delete Chat</button>
-      </div>
-      <div class="ciss-e2ee-note">&#128274; End-to-End Encrypted (Room Key + AES-256)</div>
     </div>
 
     <div class="ciss-chat-msgs" id="cissChatMsgs"></div>
@@ -513,6 +486,10 @@
       address: "No. 86, Kalulandayaya, Raththanapitiya, Monaragala, Sri Lanka",
       facebook: "https://www.facebook.com/search/top?q=CISS%20Engineering%20Sri%20Lanka",
       linkedin: "https://www.linkedin.com/search/results/all/?keywords=CISS%20Engineering"
+    };
+
+    window.openStaffChatDirect = function () {
+      window.open("staff-chat.html", "_self");
     };
 
     (function () {
@@ -615,75 +592,11 @@
       const panel = document.getElementById('cissChatPanel');
       const sendBtn = document.getElementById('cissChatSend');
       const inputEl = document.getElementById('cissChatInput');
-      const quickRow = document.getElementById('cissQuickRow');
-      const staffNameBar = document.getElementById('staffNameBar');
-      const custNameInput = document.getElementById('custNameInput');
-
       const history = [];
       let greeted = false;
-      let chatMode = 'ai';
-      let staffPollTimer = null;
-
-      const TICKET_KEY = 'ciss_support_ticket_id';
-      const NAME_KEY = 'ciss_support_customer_name';
-      const ROOM_KEY_STORE = 'ciss_support_room_keys_v1';
-
-      function newTicketId() {
-        return 't_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
-      }
-
-      let ticketId = localStorage.getItem(TICKET_KEY);
-      if (!ticketId) {
-        ticketId = newTicketId();
-        localStorage.setItem(TICKET_KEY, ticketId);
-      }
-      custNameInput.value = localStorage.getItem(NAME_KEY) || '';
-      custNameInput.addEventListener('input', () => localStorage.setItem(NAME_KEY, custNameInput.value.trim()));
-
-      function bufToB64(buf) { return btoa(String.fromCharCode(...new Uint8Array(buf))); }
-      function b64ToBuf(b64) {
-        const bin = atob(b64);
-        const arr = new Uint8Array(bin.length);
-        for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
-        return arr.buffer;
-      }
-
-      async function getOrCreateRoomKey(tid) {
-        const all = JSON.parse(localStorage.getItem(ROOM_KEY_STORE) || '{}');
-        if (all[tid]) {
-          return crypto.subtle.importKey('jwk', all[tid], { name: 'AES-GCM' }, true, ['encrypt', 'decrypt']);
-        }
-        const key = await crypto.subtle.generateKey({ name: 'AES-GCM', length: 256 }, true, ['encrypt', 'decrypt']);
-        all[tid] = await crypto.subtle.exportKey('jwk', key);
-        localStorage.setItem(ROOM_KEY_STORE, JSON.stringify(all));
-        return key;
-      }
-
-      async function encryptWithRoomKey(key, plainText) {
-        const iv = crypto.getRandomValues(new Uint8Array(12));
-        const enc = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, new TextEncoder().encode(plainText));
-        return { cipher: bufToB64(enc), iv: bufToB64(iv) };
-      }
-
-      async function decryptWithRoomKey(key, cipherB64, ivB64) {
-        const dec = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: new Uint8Array(b64ToBuf(ivB64)) }, key, b64ToBuf(cipherB64));
-        return new TextDecoder().decode(dec);
-      }
-
-      async function publishRoomKeyJwk(tid) {
-        const all = JSON.parse(localStorage.getItem(ROOM_KEY_STORE) || '{}');
-        if (!all[tid]) await getOrCreateRoomKey(tid);
-        const updated = JSON.parse(localStorage.getItem(ROOM_KEY_STORE) || '{}');
-        const customerName = custNameInput.value.trim() || 'Visitor';
-        await fetch(`${CISS_WORKER_URL}/support-key`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ ticketId: tid, role: 'customer', customerName, pubJwk: { roomKey: updated[tid] } })
-        }).catch(() => {});
-      }
 
       const SCOPE_REFUSAL_SI = 'මට ඒ ගැන access නැහැ. මට CISS Engineering සහ construction/civil engineering වලට අදාළ ප්‍රශ්න වලට විතරයි පිළිතුරු දෙන්න පුළුවන්.';
-      const SCOPE_REFUSAL_EN = 'I don\'t have access to that. I can only answer questions about CISS Engineering and the construction/civil engineering field.';
+      const SCOPE_REFUSAL_EN = "I don't have access to that. I can only answer questions about CISS Engineering and the construction/civil engineering field.";
 
       const systemInstruction = {
         parts: [{
@@ -739,17 +652,10 @@
         if (lastIndex < cleaned.length) container.appendChild(document.createTextNode(cleaned.slice(lastIndex)));
       }
 
-      function addMsg(text, who, meta = '') {
+      function addMsg(text, who) {
         const div = document.createElement('div');
         div.className = `ciss-msg ${who}`;
-        if (meta) {
-          const small = document.createElement('small');
-          small.textContent = meta;
-          div.appendChild(small);
-        }
-        const bodySpan = document.createElement('span');
-        appendFormattedText(bodySpan, text);
-        div.appendChild(bodySpan);
+        appendFormattedText(div, text);
         msgs.appendChild(div);
         msgs.scrollTop = msgs.scrollHeight;
         return div;
@@ -812,118 +718,18 @@
         return reply;
       }
 
-      function stopStaffPolling() {
-        if (staffPollTimer) { clearInterval(staffPollTimer); staffPollTimer = null; }
-      }
-
-      async function renderStaffMessages() {
-        try {
-          const res = await fetch(`${CISS_WORKER_URL}/support-messages?ticketId=${encodeURIComponent(ticketId)}`, { cache: 'no-store' });
-          if (!res.ok) return;
-          const data = await res.json();
-          const list = data.messages || [];
-          const roomKey = await getOrCreateRoomKey(ticketId);
-
-          msgs.innerHTML = '';
-          if (!list.length) {
-            addMsg('Messages here are end-to-end encrypted. Send a message below to talk directly with CISS staff.', 'bot', 'Staff Desk (E2EE)');
-            return;
-          }
-
-          for (const m of list) {
-            let plain = '[Encrypted message]';
-            if (m.cipher && m.iv) {
-              try { plain = await decryptWithRoomKey(roomKey, m.cipher, m.iv); } catch {}
-            }
-            if (m.sender === 'agent') addMsg(plain, 'agent', `${m.senderName || 'Agent'} • Staff`);
-            else addMsg(plain, 'user', 'You');
-          }
-        } catch {}
-      }
-
-      function renderAiHistory() {
-        msgs.innerHTML = '';
-        if (!greeted) {
-          greeted = true;
-          addMsg('Ayubowan! Ask about **CISS Engineering** services, **076 262 6344**, projects, or construction.', 'bot');
-          return;
-        }
-        if (!history.length) {
-          addMsg('Ayubowan! Ask about **CISS Engineering** services, **076 262 6344**, projects, or construction.', 'bot');
-          return;
-        }
-        history.forEach(h => {
-          const txt = h.parts?.map(p => p.text || '').join('') || '';
-          addMsg(txt, h.role === 'user' ? 'user' : 'bot');
-        });
-      }
-
-      window.switchChatMode = async function (mode) {
-        chatMode = mode === 'staff' ? 'staff' : 'ai';
-        document.getElementById('tabAiChat').classList.toggle('active', chatMode === 'ai');
-        document.getElementById('tabStaffChat').classList.toggle('active', chatMode === 'staff');
-        staffNameBar.classList.toggle('open', chatMode === 'staff');
-        quickRow.style.display = chatMode === 'ai' ? 'flex' : 'none';
-        inputEl.placeholder = chatMode === 'staff' ? 'Write an encrypted message...' : 'Ask about CISS or construction...';
-
-        stopStaffPolling();
-        if (chatMode === 'staff') {
-          await publishRoomKeyJwk(ticketId);
-          await renderStaffMessages();
-          if (panel.classList.contains('open')) {
-            staffPollTimer = setInterval(renderStaffMessages, 2500);
-          }
-        } else {
-          renderAiHistory();
-        }
-      };
-
       window.toggleCissChat = function () {
         panel.classList.toggle('open');
-        const isOpen = panel.classList.contains('open');
-        if (isOpen) {
-          if (chatMode === 'staff') {
-            publishRoomKeyJwk(ticketId);
-            renderStaffMessages();
-            stopStaffPolling();
-            staffPollTimer = setInterval(renderStaffMessages, 2500);
-          } else if (!greeted) {
-            renderAiHistory();
+        if (panel.classList.contains('open')) {
+          if (!greeted) {
+            greeted = true;
+            addMsg('Ayubowan! Ask about **CISS Engineering** services, **076 262 6344**, projects, or construction.', 'bot');
           }
           inputEl.focus();
-        } else {
-          stopStaffPolling();
         }
-      };
-
-      window.openStaffChatDirect = async function () {
-        if (!panel.classList.contains('open')) panel.classList.add('open');
-        await window.switchChatMode('staff');
-        inputEl.focus();
-      };
-
-      window.deleteCustomerChat = async function () {
-        if (!confirm('Delete this entire chat conversation permanently?')) return;
-        const oldTicket = ticketId;
-        await fetch(`${CISS_WORKER_URL}/support-delete`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ ticketId: oldTicket })
-        }).catch(() => {});
-
-        const all = JSON.parse(localStorage.getItem(ROOM_KEY_STORE) || '{}');
-        delete all[oldTicket];
-        localStorage.setItem(ROOM_KEY_STORE, JSON.stringify(all));
-
-        ticketId = newTicketId();
-        localStorage.setItem(TICKET_KEY, ticketId);
-
-        await publishRoomKeyJwk(ticketId);
-        await renderStaffMessages();
       };
 
       window.askCiss = function (text) {
-        if (chatMode !== 'ai') window.switchChatMode('ai');
         if (!panel.classList.contains('open')) window.toggleCissChat();
         sendAiQuestion(text);
       };
@@ -943,39 +749,12 @@
         }
       }
 
-      async function sendStaffMessage(text) {
-        const customerName = custNameInput.value.trim() || 'Visitor';
-        sendBtn.disabled = true;
-        try {
-          const roomKey = await getOrCreateRoomKey(ticketId);
-          const { cipher, iv } = await encryptWithRoomKey(roomKey, text);
-          const all = JSON.parse(localStorage.getItem(ROOM_KEY_STORE) || '{}');
-
-          await fetch(`${CISS_WORKER_URL}/support-send`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              ticketId,
-              sender: 'customer',
-              customerName,
-              cipher,
-              iv,
-              senderPubJwk: { roomKey: all[ticketId] }
-            })
-          });
-          await renderStaffMessages();
-        } finally {
-          sendBtn.disabled = false;
-        }
-      }
-
       window.submitCissChat = function (e) {
         e.preventDefault();
         const text = inputEl.value.trim();
         if (!text || sendBtn.disabled) return;
         inputEl.value = '';
-        if (chatMode === 'staff') sendStaffMessage(text);
-        else sendAiQuestion(text);
+        sendAiQuestion(text);
       };
     })();
   </script>
