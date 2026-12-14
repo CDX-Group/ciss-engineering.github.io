@@ -276,7 +276,7 @@
     const ROOM_KEY_STORE = "ciss_support_room_keys_v1";
     const AGENT_ROOM_KEY_STORE = "ciss_agent_room_keys_v1";
     const TOKEN_KEY = "ciss_portal_token";
-    const MAX_MEDIA_BYTES = 1800000; // ~1.8MB safe for KV
+    const MAX_MEDIA_BYTES = 1800000;
 
     const urlParams = new URLSearchParams(location.search);
     const isStaffMode = urlParams.get("mode") === "staff";
@@ -300,6 +300,7 @@
     let lastRenderedSig = "";
     let lastPresenceSentAt = 0;
     let pendingOptimistic = [];
+    const decryptedCache = new Map();
 
     function newTicketId() {
       return "t_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6);
@@ -337,6 +338,21 @@
       return arr.buffer;
     }
 
+    function parsePayloadObject(rawText) {
+      if (rawText && typeof rawText === "object" && rawText.kind) return rawText;
+      if (typeof rawText === "string") {
+        const trimmed = rawText.trim();
+        if (trimmed.startsWith("{")) {
+          try {
+            const parsed = JSON.parse(trimmed);
+            if (parsed && typeof parsed === "object" && parsed.kind) return parsed;
+          } catch {}
+        }
+        return { kind: "text", text: rawText };
+      }
+      return { kind: "text", text: "" };
+    }
+
     async function getOrCreateRoomKey(tid, ticketObj = null) {
       if (isStaffMode) {
         const jwk = ticketObj?.customerPubJwk?.roomKey || JSON.parse(localStorage.getItem(AGENT_ROOM_KEY_STORE) || "{}")[tid];
@@ -363,12 +379,7 @@
 
     async function decryptPayload(key, cipherB64, ivB64) {
       const dec = await crypto.subtle.decrypt({ name: "AES-GCM", iv: new Uint8Array(b64ToBuf(ivB64)) }, key, b64ToBuf(cipherB64));
-      const text = new TextDecoder().decode(dec);
-      try {
-        const obj = JSON.parse(text);
-        if (obj && typeof obj === "object" && obj.kind) return obj;
-      } catch {}
-      return { kind: "text", text };
+      return parsePayloadObject(new TextDecoder().decode(dec));
     }
 
     async function publishCustomerKey() {
@@ -447,6 +458,7 @@
       cachedRoomKey = null;
       lastRenderedSig = "";
       pendingOptimistic = [];
+      decryptedCache.clear();
       toggleMobileSidebar(false);
       await loadStaffTickets();
       await syncChat(true);
@@ -458,7 +470,8 @@
       return `<span class="tick" title="Sent">&#10003;</span>`;
     }
 
-    function renderPayloadHtml(payload) {
+    function renderPayloadHtml(rawPayload) {
+      const payload = parsePayloadObject(rawPayload);
       if (!payload || payload.kind === "text") {
         return `<div>${escapeHtml(payload?.text || "")}</div>`;
       }
@@ -508,7 +521,6 @@
         );
         if (hasIncomingUnread) markRead();
 
-        // Remove optimistic items once server echoes similar sender/time
         if (msgs.length > 0 && pendingOptimistic.length > 0) {
           const latestServerTs = msgs[msgs.length - 1].ts || 0;
           pendingOptimistic = pendingOptimistic.filter(p => (latestServerTs - p.ts) < 2000 && p.pending);
@@ -530,10 +542,16 @@
         for (const m of combined) {
           let payload = { kind: "text", text: "[Encrypted message]" };
           if (m.localPayload) {
-            payload = m.localPayload;
+            payload = parsePayloadObject(m.localPayload);
+          } else if (m.id && decryptedCache.has(m.id)) {
+            payload = decryptedCache.get(m.id);
           } else if (cachedRoomKey && m.cipher && m.iv) {
-            try { payload = await decryptPayload(cachedRoomKey, m.cipher, m.iv); }
-            catch { payload = { kind: "text", text: "[Unable to decrypt with current browser key]" }; }
+            try {
+              payload = await decryptPayload(cachedRoomKey, m.cipher, m.iv);
+              if (m.id) decryptedCache.set(m.id, payload);
+            } catch {
+              payload = { kind: "text", text: "[Unable to decrypt with current browser key]" };
+            }
           }
           const isMe = isStaffMode ? m.sender === "agent" : m.sender === "customer";
           const timeStr = m.ts ? new Date(m.ts).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : "";
@@ -639,6 +657,7 @@
       cachedRoomKey = null;
       lastRenderedSig = "";
       pendingOptimistic = [];
+      decryptedCache.clear();
 
       if (isStaffMode) {
         const all = JSON.parse(localStorage.getItem(AGENT_ROOM_KEY_STORE) || "{}");
@@ -657,6 +676,17 @@
         await syncChat(true);
       }
     }
+
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden) {
+        sendPresence(true);
+        syncChat(false);
+      }
+    });
+    window.addEventListener("focus", () => {
+      sendPresence(true);
+      syncChat(false);
+    });
 
     (async function init() {
       if (isStaffMode) {
