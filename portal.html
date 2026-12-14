@@ -41,7 +41,7 @@
       --muted: #cbd5e1;
     }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
     body { min-height: 100vh; font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif; color: var(--text); background: #041028; overflow-x: hidden; position: relative; }
 
     .eng-scene {
@@ -65,6 +65,7 @@
     .glass-pill { text-decoration: none; color: var(--text); background: rgba(7, 20, 48, 0.78); border: 2px solid var(--gold-bright); backdrop-filter: blur(12px); padding: 9px 22px; border-radius: 999px; font-size: 0.96rem; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; box-shadow: 0 0 18px rgba(250, 204, 21, 0.22); transition: transform 0.2s ease, background 0.2s ease; }
     .glass-pill:hover:not(:disabled) { transform: translateY(-1px); background: rgba(250, 204, 21, 0.16); }
     .glass-pill:disabled { opacity: 0.65; cursor: not-allowed; }
+    .glass-pill.active-share { background: rgba(250, 204, 21, 0.24); border-color: #fef08a; color: #fef08a; }
 
     .center-wrap { position: relative; z-index: 5; min-height: calc(100vh - 98px); display: flex; align-items: center; justify-content: center; padding: 24px 20px 64px; }
     .glass-card { width: 100%; max-width: 440px; background: var(--glass); border: 2px solid var(--border-gold); backdrop-filter: blur(18px); border-radius: 28px; padding: 36px 34px 34px; box-shadow: 0 0 28px rgba(250, 204, 21, 0.26), 0 28px 65px rgba(0, 0, 0, 0.65), inset 0 0 22px rgba(250, 204, 21, 0.08); position: relative; }
@@ -120,15 +121,52 @@
     .meet-brand-title { display: flex; align-items: center; gap: 10px; }
     .meet-brand-title img { width: 34px; height: 34px; border-radius: 50%; background: #fff; padding: 2px; border: 2px solid var(--gold-bright); object-fit: contain; }
     .live-badge { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 999px; background: rgba(34, 197, 94, 0.18); border: 1px solid rgba(74, 222, 128, 0.5); color: #86efac; font-size: 0.74rem; font-weight: 700; }
+    .share-badge { display: none; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 999px; background: rgba(250, 204, 21, 0.22); border: 1px solid rgba(250, 204, 21, 0.75); color: #fef08a; font-size: 0.74rem; font-weight: 800; }
+    .share-badge.active { display: inline-flex; }
     .live-dot { width: 7px; height: 7px; border-radius: 50%; background: #22c55e; animation: pulseDot 1.4s infinite; }
     @keyframes pulseDot { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
 
     .meet-frame-wrap { position: relative; width: 100%; height: 70vh; min-height: 440px; border: 1px solid rgba(250, 204, 21, 0.45); border-radius: 14px; overflow: hidden; background: #050f24; }
     .fullscreen-mode .meet-frame-wrap { height: calc(100vh - 82px); }
     .meet-frame { width: 100%; height: 100%; border: none; display: block; background: #050f24; }
+    .screen-pip {
+      position: fixed;
+      right: 22px;
+      bottom: 22px;
+      z-index: 60;
+      width: 280px;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 2px solid var(--gold-bright);
+      background: #040d1f;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.65);
+      display: none;
+    }
+    .screen-pip.active { display: block; }
+    .screen-pip video { width: 100%; height: 158px; object-fit: contain; display: block; background: #000; }
+    .screen-pip-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 6px 10px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      background: rgba(6, 17, 42, 0.95);
+      color: var(--gold-bright);
+    }
+    .screen-pip-bar button {
+      border: none;
+      border-radius: 999px;
+      padding: 3px 9px;
+      background: #ef4444;
+      color: #fff;
+      font-size: 0.72rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
     .hidden { display: none !important; }
 
-    @media (max-width: 640px) { header { padding: 16px 18px; } .brand-divider { display: none; } .glass-card { padding: 28px 22px; } .meet-frame-wrap { height: 64vh; min-height: 360px; } }
+    @media (max-width: 640px) { header { padding: 16px 18px; } .brand-divider { display: none; } .glass-card { padding: 28px 22px; } .meet-frame-wrap { height: 64vh; min-height: 360px; } .screen-pip { width: 210px; right: 12px; bottom: 12px; } }
     @media print { body * { visibility: hidden !important; } #letterPrintArea, #letterPrintArea * { visibility: visible !important; } #letterPrintArea { position: fixed; inset: 0; margin: 0; border-radius: 0; } }
   </style>
 </head>
@@ -237,11 +275,13 @@
             <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
               <h2 id="liveRoomTitle" style="margin-bottom:0;">CISS Staff Meeting</h2>
               <span class="live-badge"><span class="live-dot"></span>CISS LIVE</span>
+              <span id="shareBadge" class="share-badge">Sharing Screen</span>
             </div>
             <small id="liveRoomSub" style="color:#cbd5e1;">CISS Engineering Secure Conference</small>
           </div>
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button type="button" id="shareScreenBtn" class="glass-pill" style="padding:7px 14px;font-size:0.84rem;" onclick="toggleScreenShare()">Share Screen</button>
           <button type="button" id="toggleFsBtn" class="glass-pill" style="padding:7px 14px;font-size:0.84rem;" onclick="toggleRoomFullscreen()">Fullscreen</button>
           <button type="button" id="roomEndBtn" class="glass-pill hidden" style="padding:7px 14px;font-size:0.84rem;border-color:#fb7185;color:#fecdd3;" onclick="endStaffMeeting()">End for All</button>
           <button type="button" class="glass-pill" style="padding:7px 14px;font-size:0.84rem;" onclick="leaveMeetingRoom()">Leave</button>
@@ -250,6 +290,14 @@
       <div class="meet-frame-wrap">
         <iframe id="jitsiFrame" class="meet-frame" allow="camera; microphone; fullscreen; display-capture; autoplay" allowfullscreen></iframe>
       </div>
+    </div>
+  </div>
+
+  <div id="screenPip" class="screen-pip" aria-label="Local Screen Share Preview">
+    <video id="screenPipVideo" autoplay playsinline muted></video>
+    <div class="screen-pip-bar">
+      <span>Local Screen Capture</span>
+      <button type="button" onclick="stopScreenShare()">Stop</button>
     </div>
   </div>
 
@@ -283,7 +331,7 @@
       <div id="projPreviewGrid" class="preview-grid"></div>
       <label>Notes</label><textarea id="projDesc" rows="3" placeholder="Scope, status, or client details"></textarea>
       <div class="modal-row">
-        <button type="button" class="btn-enter" id="saveProjBtn" style="flex:1" onclick="saveProject()">Publick</button>
+        <button type="button" class="btn-enter" id="saveProjBtn" style="flex:1" onclick="saveProject()">Publish</button>
         <button type="button" class="glass-pill" onclick="closeModals()">Close</button>
       </div>
       <div id="projectList" class="staff-info" style="margin-top:16px;"></div>
@@ -306,6 +354,7 @@
     let meetingPollTimer = null;
     let activeSessionId = null;
     let roomOpenedAt = 0;
+    let screenShareStream = null;
 
     function openSupportInbox() {
       location.href = "staff-chat.html?mode=staff";
@@ -439,6 +488,64 @@
       $('toggleFsBtn').textContent = isFs ? 'Exit Fullscreen' : 'Fullscreen';
     }
 
+    function updateScreenShareUi(active) {
+      const btn = $('shareScreenBtn');
+      const badge = $('shareBadge');
+      const pip = $('screenPip');
+      if (btn) {
+        btn.textContent = active ? 'Stop Share' : 'Share Screen';
+        btn.classList.toggle('active-share', active);
+      }
+      if (badge) badge.classList.toggle('active', active);
+      if (pip) pip.classList.toggle('active', active);
+    }
+
+    async function toggleScreenShare() {
+      if (screenShareStream) {
+        stopScreenShare();
+        return;
+      }
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getDisplayMedia) {
+        alert('Screen sharing is not supported in this browser.');
+        return;
+      }
+      try {
+        const stream = await navigator.mediaDevices.getDisplayMedia({
+          video: { frameRate: 24 },
+          audio: true
+        });
+        screenShareStream = stream;
+        const video = $('screenPipVideo');
+        if (video) video.srcObject = stream;
+        updateScreenShareUi(true);
+
+        const track = stream.getVideoTracks()[0];
+        if (track) track.onended = () => stopScreenShare();
+
+        // Also signal inside the embedded conference frame if supported
+        const frameWin = $('jitsiFrame')?.contentWindow;
+        if (frameWin) {
+          frameWin.postMessage({ type: 'ciss-screenshare', active: true }, '*');
+        }
+      } catch {
+        stopScreenShare();
+      }
+    }
+
+    function stopScreenShare() {
+      if (screenShareStream) {
+        screenShareStream.getTracks().forEach(t => t.stop());
+        screenShareStream = null;
+      }
+      const video = $('screenPipVideo');
+      if (video) video.srcObject = null;
+      updateScreenShareUi(false);
+      const frameWin = $('jitsiFrame')?.contentWindow;
+      if (frameWin) {
+        frameWin.postMessage({ type: 'ciss-screenshare', active: false }, '*');
+      }
+    }
+
     function startMeetingPolling() {
       stopMeetingPolling();
       meetingPollTimer = setInterval(async () => {
@@ -543,6 +650,7 @@
       closeModals();
       $('meetRoomBox').classList.remove('fullscreen-mode');
       $('toggleFsBtn').textContent = 'Fullscreen';
+      updateScreenShareUi(false);
       $('liveRoomTitle').textContent = topic || 'CISS Staff Meeting';
       $('liveRoomSub').textContent = `CISS Engineering Conference • Joined as ${displayName}`;
       $('roomEndBtn').classList.toggle('hidden', !(user && user.role === 'boss'));
@@ -552,6 +660,7 @@
     }
 
     function leaveMeetingRoom() {
+      stopScreenShare();
       $('jitsiFrame').src = 'about:blank';
       $('meetRoomBox').classList.remove('fullscreen-mode');
       $('meetRoomModal').classList.remove('open');
@@ -709,7 +818,7 @@
       } catch (err) {
         alert('Save failed: ' + (err.message || err));
       } finally {
-        btn.disabled = false; btn.textContent = 'Publick';
+        btn.disabled = false; btn.textContent = 'Publish';
       }
     }
 
