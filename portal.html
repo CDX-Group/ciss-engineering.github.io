@@ -211,30 +211,6 @@
     </section>
   </main>
 
-  <div id="supportModal" class="modal-bg" onclick="if(event.target===this)closeSupportModal()">
-    <div class="modal-box" style="max-width:880px;">
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px;">
-        <h2 style="margin-bottom:0;">Customer Live Chat Inbox</h2>
-        <span class="live-badge"><span class="live-dot"></span>End-to-End Encrypted (Room Key + AES-256)</span>
-      </div>
-      <div style="display:grid;grid-template-columns:260px 1fr;gap:14px;min-height:400px;">
-        <div id="ticketList" style="border:1px solid rgba(255,255,255,0.14);border-radius:12px;padding:8px;overflow-y:auto;background:#050f24;"></div>
-        <div style="display:flex;flex-direction:column;border:1px solid rgba(255,255,255,0.14);border-radius:12px;padding:12px;background:#050f24;">
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap;">
-            <div id="activeTicketHeader" style="font-weight:700;color:#facc15;">Select a customer chat</div>
-            <button type="button" id="deleteChatBtn" class="glass-pill hidden" style="padding:5px 12px;font-size:0.78rem;border-color:#fb7185;color:#fecdd3;" onclick="deleteActiveTicket()">Delete Chat</button>
-          </div>
-          <div id="agentChatLog" style="flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:8px;padding-right:4px;max-height:310px;"></div>
-          <div style="display:flex;gap:8px;margin-top:10px;">
-            <input type="text" id="agentReplyInput" placeholder="Type encrypted reply..." onkeydown="if(event.key==='Enter')sendAgentReply()" />
-            <button type="button" class="btn-enter" style="width:auto;margin-top:0;padding:10px 16px;" onclick="sendAgentReply()">Send</button>
-          </div>
-        </div>
-      </div>
-      <div class="modal-row"><button type="button" class="glass-pill" onclick="closeSupportModal()">Close</button></div>
-    </div>
-  </div>
-
   <div id="meetSetupModal" class="modal-bg" onclick="if(event.target===this)closeModals()">
     <div class="modal-box">
       <h2>CISS Staff Meeting</h2>
@@ -319,7 +295,6 @@
     const SESSION_KEY = 'ciss_portal_user';
     const ROLE_KEY = 'ciss_portal_role';
     const TOKEN_KEY = 'ciss_portal_token';
-    const AGENT_ROOM_KEY_STORE = 'ciss_agent_room_keys_v1';
     const DEFAULT_ROOM = 'CISSEngineeringStaff2026';
     const MEETING_POLL_MS = 3000;
     const $ = id => document.getElementById(id);
@@ -331,44 +306,13 @@
     let meetingPollTimer = null;
     let activeSessionId = null;
     let roomOpenedAt = 0;
-    let activeTicketId = null;
-    let inboxTimer = null;
+
+    function openSupportInbox() {
+      location.href = "staff-chat.html?mode=staff";
+    }
 
     function escapeHtml(s) {
       return String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-    }
-
-    function bufToB64(buf) { return btoa(String.fromCharCode(...new Uint8Array(buf))); }
-    function b64ToBuf(b64) {
-      const bin = atob(b64);
-      const arr = new Uint8Array(bin.length);
-      for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
-      return arr.buffer;
-    }
-
-    function saveAgentRoomKeyJwk(tid, jwk) {
-      if (!tid || !jwk) return;
-      const all = JSON.parse(localStorage.getItem(AGENT_ROOM_KEY_STORE) || '{}');
-      all[tid] = jwk;
-      localStorage.setItem(AGENT_ROOM_KEY_STORE, JSON.stringify(all));
-    }
-
-    async function getAgentRoomKey(tid, ticketObj) {
-      const jwk = ticketObj?.customerPubJwk?.roomKey || JSON.parse(localStorage.getItem(AGENT_ROOM_KEY_STORE) || '{}')[tid];
-      if (!jwk) return null;
-      saveAgentRoomKeyJwk(tid, jwk);
-      return crypto.subtle.importKey('jwk', jwk, { name: 'AES-GCM' }, true, ['encrypt', 'decrypt']);
-    }
-
-    async function encryptWithRoomKey(key, plainText) {
-      const iv = crypto.getRandomValues(new Uint8Array(12));
-      const enc = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, new TextEncoder().encode(plainText));
-      return { cipher: bufToB64(enc), iv: bufToB64(iv) };
-    }
-
-    async function decryptWithRoomKey(key, cipherB64, ivB64) {
-      const dec = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: new Uint8Array(b64ToBuf(ivB64)) }, key, b64ToBuf(cipherB64));
-      return new TextDecoder().decode(dec);
     }
 
     function getCurrentUser() {
@@ -426,7 +370,6 @@
     function logout() {
       clearTimeout(typingTimer);
       stopMeetingPolling();
-      closeSupportModal();
       leaveMeetingRoom();
       sessionStorage.removeItem(SESSION_KEY);
       sessionStorage.removeItem(ROLE_KEY);
@@ -447,18 +390,18 @@
         if (animateBoss) playBossGreeting(`Hello ${user.name}`);
         else { $('bossGreeting').textContent = `Hello ${user.name}`; $('bossGreetingWrap').classList.add('slide-in'); $('typeCursor').classList.add('done'); }
         refreshMeetingStatus();
-        loadTickets();
+        loadTicketBadge();
         startMeetingPolling();
       } else if (user && user.role === 'hr') {
         $('hrTitle').textContent = `Hello ${user.name}`;
         $('hrId').textContent = user.id;
-        loadTickets();
+        loadTicketBadge();
         stopMeetingPolling();
       } else if (user && user.role === 'staff') {
         $('staffTitle').textContent = `Hello ${user.name}`;
         $('staffId').textContent = user.id;
         refreshMeetingStatus();
-        loadTickets();
+        loadTicketBadge();
         startMeetingPolling();
       } else {
         stopMeetingPolling();
@@ -473,22 +416,7 @@
       $('meetSetupModal').classList.remove('open');
     }
 
-    function closeSupportModal() {
-      $('supportModal').classList.remove('open');
-      if (inboxTimer) { clearInterval(inboxTimer); inboxTimer = null; }
-    }
-
-    async function openSupportInbox() {
-      $('supportModal').classList.add('open');
-      await loadTickets();
-      if (inboxTimer) clearInterval(inboxTimer);
-      inboxTimer = setInterval(async () => {
-        await loadTickets();
-        if (activeTicketId) await loadTicketMessages(activeTicketId);
-      }, 2500);
-    }
-
-    async function loadTickets() {
+    async function loadTicketBadge() {
       const token = sessionStorage.getItem(TOKEN_KEY) || '';
       if (!token) return;
       try {
@@ -498,102 +426,11 @@
         if (!res.ok) return;
         const data = await res.json();
         const list = data.tickets || [];
-        list.forEach(t => { if (t.customerPubJwk?.roomKey) saveAgentRoomKeyJwk(t.ticketId, t.customerPubJwk.roomKey); });
         const totalUnread = list.reduce((s, t) => s + (t.unreadForAgent || 0), 0);
         document.querySelectorAll('.support-badge').forEach(el => {
           el.textContent = totalUnread ? `${totalUnread} New` : 'Live';
         });
-
-        $('ticketList').innerHTML = list.length ? list.map(t => `
-          <div onclick="selectTicket('${escapeHtml(t.ticketId)}')" style="padding:10px;border-radius:10px;cursor:pointer;margin-bottom:6px;background:${t.ticketId===activeTicketId?'rgba(250,204,21,0.18)':'rgba(255,255,255,0.04)'};">
-            <div style="display:flex;justify-content:space-between;font-weight:700;font-size:0.9rem;">
-              <span>${escapeHtml(t.customerName || 'Visitor')}</span>
-              ${t.unreadForAgent ? `<span style="color:#facc15;">${t.unreadForAgent}</span>` : ''}
-            </div>
-            <small style="color:#86efac;display:block;">Encrypted chat</small>
-          </div>
-        `).join('') : '<small style="color:#cbd5e1">No customer chats yet.</small>';
       } catch {}
-    }
-
-    async function selectTicket(ticketId) {
-      activeTicketId = ticketId;
-      $('activeTicketHeader').textContent = `E2EE Chat: ${ticketId}`;
-      $('deleteChatBtn').classList.remove('hidden');
-      await loadTicketMessages(ticketId);
-      await loadTickets();
-    }
-
-    async function loadTicketMessages(ticketId) {
-      try {
-        const res = await fetch(`${CISS_WORKER_URL}/support-messages?ticketId=${encodeURIComponent(ticketId)}`, { cache: 'no-store' });
-        if (!res.ok) return;
-        const data = await res.json();
-        const msgs = data.messages || [];
-        const roomKey = await getAgentRoomKey(ticketId, data.ticket);
-
-        const rendered = [];
-        for (const m of msgs) {
-          let plain = '[Encrypted message]';
-          if (roomKey && m.cipher && m.iv) {
-            try { plain = await decryptWithRoomKey(roomKey, m.cipher, m.iv); }
-            catch { plain = '[Unable to decrypt with current browser key]'; }
-          }
-          rendered.push(`
-            <div style="align-self:${m.sender==='agent'?'flex-end':'flex-start'};max-width:78%;padding:9px 12px;border-radius:12px;background:${m.sender==='agent'?'#d97706':'#1e293b'};color:#fff;font-size:0.9rem;">
-              <small style="display:block;opacity:0.8;font-size:0.72rem;">${escapeHtml(m.senderName)}</small>
-              ${escapeHtml(plain)}
-            </div>
-          `);
-        }
-
-        $('agentChatLog').innerHTML = rendered.join('');
-        $('agentChatLog').scrollTop = $('agentChatLog').scrollHeight;
-      } catch {}
-    }
-
-    async function sendAgentReply() {
-      if (!activeTicketId) return alert('Select a ticket first.');
-      const text = $('agentReplyInput').value.trim();
-      if (!text) return;
-
-      const token = sessionStorage.getItem(TOKEN_KEY) || '';
-      const infoRes = await fetch(`${CISS_WORKER_URL}/support-messages?ticketId=${encodeURIComponent(activeTicketId)}`, { cache: 'no-store' });
-      const infoData = await infoRes.json().catch(() => ({}));
-      const roomKey = await getAgentRoomKey(activeTicketId, infoData.ticket);
-      if (!roomKey) return alert('Customer encryption key not found yet.');
-
-      const { cipher, iv } = await encryptWithRoomKey(roomKey, text);
-      const res = await fetch(`${CISS_WORKER_URL}/support-send`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
-        body: JSON.stringify({ ticketId: activeTicketId, sender: 'agent', cipher, iv })
-      });
-      if (res.ok) {
-        $('agentReplyInput').value = '';
-        await loadTicketMessages(activeTicketId);
-        await loadTickets();
-      }
-    }
-
-    async function deleteActiveTicket() {
-      if (!activeTicketId) return;
-      if (!confirm('Permanently delete this entire chat history?')) return;
-      const target = activeTicketId;
-      await fetch(`${CISS_WORKER_URL}/support-delete`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ ticketId: target })
-      });
-      const all = JSON.parse(localStorage.getItem(AGENT_ROOM_KEY_STORE) || '{}');
-      delete all[target];
-      localStorage.setItem(AGENT_ROOM_KEY_STORE, JSON.stringify(all));
-
-      activeTicketId = null;
-      $('activeTicketHeader').textContent = 'Select a customer chat';
-      $('deleteChatBtn').classList.add('hidden');
-      $('agentChatLog').innerHTML = '';
-      await loadTickets();
     }
 
     function toggleRoomFullscreen() {
@@ -607,7 +444,7 @@
       meetingPollTimer = setInterval(async () => {
         const user = getCurrentUser();
         if (!user) return;
-        await loadTickets();
+        await loadTicketBadge();
         if (user.role === 'hr') return;
         const ok = await refreshMeetingStatus();
         if (!ok) return;
