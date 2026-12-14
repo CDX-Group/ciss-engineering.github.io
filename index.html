@@ -486,7 +486,7 @@
         <input type="text" id="custNameInput" placeholder="Your name (optional)" />
         <button type="button" class="ciss-del-chat-btn" onclick="deleteCustomerChat()">Delete Chat</button>
       </div>
-      <div class="ciss-e2ee-note">&#128274; End-to-End Encrypted (ECDH + AES-256)</div>
+      <div class="ciss-e2ee-note">&#128274; End-to-End Encrypted (Room Key + AES-256)</div>
     </div>
 
     <div class="ciss-chat-msgs" id="cissChatMsgs"></div>
@@ -626,8 +626,7 @@
 
       const TICKET_KEY = 'ciss_support_ticket_id';
       const NAME_KEY = 'ciss_support_customer_name';
-      const CUST_E2EE_KEY = 'ciss_support_cust_e2ee_v1';
-      const LOCAL_PLAIN_KEY = 'ciss_support_local_sent_v1';
+      const ROOM_KEY_STORE = 'ciss_support_room_keys_v1';
 
       function newTicketId() {
         return 't_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
@@ -641,7 +640,6 @@
       custNameInput.value = localStorage.getItem(NAME_KEY) || '';
       custNameInput.addEventListener('input', () => localStorage.setItem(NAME_KEY, custNameInput.value.trim()));
 
-      // --- E2EE Crypto Helpers (ECDH P-256 + AES-GCM-256) ---
       function bufToB64(buf) { return btoa(String.fromCharCode(...new Uint8Array(buf))); }
       function b64ToBuf(b64) {
         const bin = atob(b64);
@@ -650,66 +648,38 @@
         return arr.buffer;
       }
 
-      async function getOrCreateCustKeyPair() {
-        const stored = JSON.parse(localStorage.getItem(CUST_E2EE_KEY) || 'null');
-        if (stored && stored.ticketId === ticketId && stored.privJwk && stored.pubJwk) {
-          const privateKey = await crypto.subtle.importKey(
-            'jwk', stored.privJwk, { name: 'ECDH', namedCurve: 'P-256' }, true, ['deriveKey']
-          );
-          return { privateKey, pubJwk: stored.pubJwk };
+      async function getOrCreateRoomKey(tid) {
+        const all = JSON.parse(localStorage.getItem(ROOM_KEY_STORE) || '{}');
+        if (all[tid]) {
+          return crypto.subtle.importKey('jwk', all[tid], { name: 'AES-GCM' }, true, ['encrypt', 'decrypt']);
         }
-        const kp = await crypto.subtle.generateKey({ name: 'ECDH', namedCurve: 'P-256' }, true, ['deriveKey']);
-        const pubJwk = await crypto.subtle.exportKey('jwk', kp.publicKey);
-        const privJwk = await crypto.subtle.exportKey('jwk', kp.privateKey);
-        localStorage.setItem(CUST_E2EE_KEY, JSON.stringify({ ticketId, pubJwk, privJwk }));
-        return { privateKey: kp.privateKey, pubJwk };
+        const key = await crypto.subtle.generateKey({ name: 'AES-GCM', length: 256 }, true, ['encrypt', 'decrypt']);
+        all[tid] = await crypto.subtle.exportKey('jwk', key);
+        localStorage.setItem(ROOM_KEY_STORE, JSON.stringify(all));
+        return key;
       }
 
-      async function deriveSharedAesKey(privateKey, peerPubJwk) {
-        const peerPub = await crypto.subtle.importKey(
-          'jwk', peerPubJwk, { name: 'ECDH', namedCurve: 'P-256' }, false, []
-        );
-        return crypto.subtle.deriveKey(
-          { name: 'ECDH', public: peerPub },
-          privateKey,
-          { name: 'AES-GCM', length: 256 },
-          false,
-          ['encrypt', 'decrypt']
-        );
-      }
-
-      async function e2eeEncrypt(aesKey, plainText) {
+      async function encryptWithRoomKey(key, plainText) {
         const iv = crypto.getRandomValues(new Uint8Array(12));
-        const enc = await crypto.subtle.encrypt(
-          { name: 'AES-GCM', iv },
-          aesKey,
-          new TextEncoder().encode(plainText)
-        );
+        const enc = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, new TextEncoder().encode(plainText));
         return { cipher: bufToB64(enc), iv: bufToB64(iv) };
       }
 
-      async function e2eeDecrypt(aesKey, cipherB64, ivB64) {
-        const dec = await crypto.subtle.decrypt(
-          { name: 'AES-GCM', iv: new Uint8Array(b64ToBuf(ivB64)) },
-          aesKey,
-          b64ToBuf(cipherB64)
-        );
+      async function decryptWithRoomKey(key, cipherB64, ivB64) {
+        const dec = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: new Uint8Array(b64ToBuf(ivB64)) }, key, b64ToBuf(cipherB64));
         return new TextDecoder().decode(dec);
       }
 
-      // Encrypt customer's own messages using self-ECDH until agent joins, then peer-ECDH
-      async function getSelfAesKey(privateKey, selfPubJwk) {
-        return deriveSharedAesKey(privateKey, selfPubJwk);
-      }
-
-      async function ensureCustomerPubKeyRegistered() {
-        const { pubJwk } = await getOrCreateCustKeyPair();
+      async function publishRoomKeyJwk(tid) {
+        const all = JSON.parse(localStorage.getItem(ROOM_KEY_STORE) || '{}');
+        if (!all[tid]) await getOrCreateRoomKey(tid);
+        const updated = JSON.parse(localStorage.getItem(ROOM_KEY_STORE) || '{}');
         const customerName = custNameInput.value.trim() || 'Visitor';
         await fetch(`${CISS_WORKER_URL}/support-key`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ ticketId, role: 'customer', customerName, pubJwk })
-        });
+          body: JSON.stringify({ ticketId: tid, role: 'customer', customerName, pubJwk: { roomKey: updated[tid] } })
+        }).catch(() => {});
       }
 
       const SCOPE_REFUSAL_SI = 'මට ඒ ගැන access නැහැ. මට CISS Engineering සහ construction/civil engineering වලට අදාළ ප්‍රශ්න වලට විතරයි පිළිතුරු දෙන්න පුළුවන්.';
@@ -852,9 +822,7 @@
           if (!res.ok) return;
           const data = await res.json();
           const list = data.messages || [];
-          const agentPubJwk = data.ticket?.agentPubJwk || null;
-          const { privateKey, pubJwk } = await getOrCreateCustKeyPair();
-          const localSent = JSON.parse(localStorage.getItem(LOCAL_PLAIN_KEY) || '{}');
+          const roomKey = await getOrCreateRoomKey(ticketId);
 
           msgs.innerHTML = '';
           if (!list.length) {
@@ -863,28 +831,12 @@
           }
 
           for (const m of list) {
-            if (m.sender === 'agent') {
-              let plain = '[Encrypted reply]';
-              const peerKey = m.senderPubJwk || agentPubJwk;
-              if (peerKey && m.cipher && m.iv) {
-                try {
-                  const aes = await deriveSharedAesKey(privateKey, peerKey);
-                  plain = await e2eeDecrypt(aes, m.cipher, m.iv);
-                } catch {}
-              }
-              addMsg(plain, 'agent', `${m.senderName || 'Agent'} • Staff`);
-            } else {
-              let plain = localSent[m.cipher] || '';
-              if (!plain && m.cipher && m.iv) {
-                try {
-                  const aes = await getSelfAesKey(privateKey, pubJwk);
-                  plain = await e2eeDecrypt(aes, m.cipher, m.iv);
-                } catch {
-                  plain = '[Sent message]';
-                }
-              }
-              addMsg(plain || '[Sent message]', 'user', 'You');
+            let plain = '[Encrypted message]';
+            if (m.cipher && m.iv) {
+              try { plain = await decryptWithRoomKey(roomKey, m.cipher, m.iv); } catch {}
             }
+            if (m.sender === 'agent') addMsg(plain, 'agent', `${m.senderName || 'Agent'} • Staff`);
+            else addMsg(plain, 'user', 'You');
           }
         } catch {}
       }
@@ -916,7 +868,7 @@
 
         stopStaffPolling();
         if (chatMode === 'staff') {
-          await ensureCustomerPubKeyRegistered();
+          await publishRoomKeyJwk(ticketId);
           await renderStaffMessages();
           if (panel.classList.contains('open')) {
             staffPollTimer = setInterval(renderStaffMessages, 2500);
@@ -931,7 +883,7 @@
         const isOpen = panel.classList.contains('open');
         if (isOpen) {
           if (chatMode === 'staff') {
-            ensureCustomerPubKeyRegistered();
+            publishRoomKeyJwk(ticketId);
             renderStaffMessages();
             stopStaffPolling();
             staffPollTimer = setInterval(renderStaffMessages, 2500);
@@ -945,9 +897,7 @@
       };
 
       window.openStaffChatDirect = async function () {
-        if (!panel.classList.contains('open')) {
-          panel.classList.add('open');
-        }
+        if (!panel.classList.contains('open')) panel.classList.add('open');
         await window.switchChatMode('staff');
         inputEl.focus();
       };
@@ -961,12 +911,14 @@
           body: JSON.stringify({ ticketId: oldTicket })
         }).catch(() => {});
 
-        localStorage.removeItem(CUST_E2EE_KEY);
-        localStorage.removeItem(LOCAL_PLAIN_KEY);
+        const all = JSON.parse(localStorage.getItem(ROOM_KEY_STORE) || '{}');
+        delete all[oldTicket];
+        localStorage.setItem(ROOM_KEY_STORE, JSON.stringify(all));
+
         ticketId = newTicketId();
         localStorage.setItem(TICKET_KEY, ticketId);
 
-        await ensureCustomerPubKeyRegistered();
+        await publishRoomKeyJwk(ticketId);
         await renderStaffMessages();
       };
 
@@ -995,13 +947,9 @@
         const customerName = custNameInput.value.trim() || 'Visitor';
         sendBtn.disabled = true;
         try {
-          const { privateKey, pubJwk } = await getOrCreateCustKeyPair();
-          const selfAes = await getSelfAesKey(privateKey, pubJwk);
-          const { cipher, iv } = await e2eeEncrypt(selfAes, text);
-
-          const localSent = JSON.parse(localStorage.getItem(LOCAL_PLAIN_KEY) || '{}');
-          localSent[cipher] = text;
-          localStorage.setItem(LOCAL_PLAIN_KEY, JSON.stringify(localSent));
+          const roomKey = await getOrCreateRoomKey(ticketId);
+          const { cipher, iv } = await encryptWithRoomKey(roomKey, text);
+          const all = JSON.parse(localStorage.getItem(ROOM_KEY_STORE) || '{}');
 
           await fetch(`${CISS_WORKER_URL}/support-send`, {
             method: 'POST',
@@ -1012,7 +960,7 @@
               customerName,
               cipher,
               iv,
-              senderPubJwk: pubJwk
+              senderPubJwk: { roomKey: all[ticketId] }
             })
           });
           await renderStaffMessages();
