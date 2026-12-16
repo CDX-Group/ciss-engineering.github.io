@@ -550,17 +550,33 @@
     let loadedPublishedProjects = [];
     let activeProjectCategory = 'All';
 
-    function detectProjectCategory(p) {
-      if (p && p.category) return String(p.category);
-      const text = `${p?.title || ''} ${p?.desc || ''} ${p?.loc || ''}`.toLowerCase();
-      if (/(canal|tank|wewa|irrigation|bund|spill|sluice|ඇළ|ටැංකි|වැව)/.test(text)) {
+    function detectPhotoCategory(p, imgSrc = '') {
+      const photoName = String(imgSrc || '').split('/').pop().split('?')[0].toLowerCase();
+      const projectText = `${p?.title || ''} ${p?.desc || ''} ${p?.loc || ''}`.toLowerCase();
+
+      // 1. Check photo filename first so individual photos go to their own category
+      if (/(canal|tank|wewa|irrigation|bund|spill|sluice|ඇළ|ටැංකි|වැව)/.test(photoName)) {
         return 'Irrigation & Tank';
       }
-      if (/(building|office|house|floor|roof|interior|room|hall|ගොඩනැගිලි|නිවාස)/.test(text)) {
+      if (/(building|office|house|floor|roof|interior|room|hall|ගොඩනැගිලි|නිවාස)/.test(photoName)) {
         return 'Building';
       }
-      if (/(road|culvert|bridge|crossing|paving|access|පාර|බෝක්කු)/.test(text)) {
+      if (/(road|culvert|bridge|crossing|paving|access|පාර|බෝක්කු)/.test(photoName)) {
         return 'Roads & Culverts';
+      }
+
+      // 2. Fallback to project text / selected category
+      if (/(canal|tank|wewa|irrigation|bund|spill|sluice|ඇළ|ටැංකි|වැව)/.test(projectText)) {
+        return 'Irrigation & Tank';
+      }
+      if (/(building|office|house|floor|roof|interior|room|hall|ගොඩනැගිලි|නිවාස)/.test(projectText)) {
+        return 'Building';
+      }
+      if (/(road|culvert|bridge|crossing|paving|access|පාර|බෝක්කු)/.test(projectText)) {
+        return 'Roads & Culverts';
+      }
+      if (p && p.category) {
+        return String(p.category);
       }
       return 'Civil Engineering';
     }
@@ -570,38 +586,39 @@
       const emptyEl = document.getElementById('filterEmptyMsg');
       if (!grid) return;
 
-      const filtered = activeProjectCategory === 'All'
-        ? loadedPublishedProjects
-        : loadedPublishedProjects.filter((p) => detectProjectCategory(p) === activeProjectCategory);
-
-      grid.innerHTML = '';
-      let tileCount = 0;
-
-      filtered.forEach((p, i) => {
-        const cat = detectProjectCategory(p);
+      const photoTiles = [];
+      loadedPublishedProjects.forEach((p, i) => {
         const imgs = Array.isArray(p.images) && p.images.length ? p.images : (p.image ? [p.image] : ['logo.jpg']);
         imgs.forEach((imgSrc, j) => {
-          const tile = document.createElement('div');
-          tile.className = 'gallery-item reveal show';
-          tile.style.setProperty('--delay', `${(i + j) * 60}ms`);
-          const detail = [p.loc, p.desc].filter(Boolean).join(' — ');
-          const fullCaption = `${p.title} [${cat}]${detail ? ' — ' + detail : ''}`;
-          tile.onclick = () => openLightbox(imgSrc, fullCaption);
-          tile.innerHTML = `
-            <img src="${escapeAttr(imgSrc)}" alt="${escapeAttr(p.title)}" loading="lazy" onerror="this.src='logo.jpg'" />
-            <div class="gallery-caption">
-              <strong>${escapeAttr(p.title)}</strong>
-              <span>${escapeAttr(detail || cat)}</span>
-            </div>
-          `;
-          grid.appendChild(tile);
-          tileCount++;
+          const cat = detectPhotoCategory(p, imgSrc);
+          if (activeProjectCategory === 'All' || cat === activeProjectCategory) {
+            photoTiles.push({ project: p, imgSrc, cat, delay: (i + j) * 60 });
+          }
         });
       });
 
+      grid.innerHTML = '';
+
+      photoTiles.forEach(({ project: p, imgSrc, cat, delay }) => {
+        const tile = document.createElement('div');
+        tile.className = 'gallery-item reveal show';
+        tile.style.setProperty('--delay', `${delay}ms`);
+        const detail = [p.loc, p.desc].filter(Boolean).join(' — ');
+        const fullCaption = `${p.title} [${cat}]${detail ? ' — ' + detail : ''}`;
+        tile.onclick = () => openLightbox(imgSrc, fullCaption);
+        tile.innerHTML = `
+          <img src="${escapeAttr(imgSrc)}" alt="${escapeAttr(p.title)}" loading="lazy" onerror="this.src='logo.jpg'" />
+          <div class="gallery-caption">
+            <strong>${escapeAttr(p.title)}</strong>
+            <span>${escapeAttr(detail || cat)}</span>
+          </div>
+        `;
+        grid.appendChild(tile);
+      });
+
       if (emptyEl) {
-        if (tileCount === 0) {
-          emptyEl.textContent = `No published photos under "${activeProjectCategory}" yet.`;
+        if (photoTiles.length === 0) {
+          emptyEl.textContent = `No photos under "${activeProjectCategory}" yet.`;
           emptyEl.style.display = 'block';
         } else {
           emptyEl.style.display = 'none';
@@ -619,7 +636,7 @@
 
     (async function loadPublishedProjects() {
       let saved = [];
-      let sourceLabel = 'Latest published site photos (Cloudflare R2 + KV)';
+      const sourceLabel = 'Latest published site photos';
 
       try {
         const res = await fetch(`${CISS_WORKER_URL}/projects?t=${Date.now()}`, { cache: 'no-store' });
@@ -634,10 +651,7 @@
           const fallback = await fetch(`./projects.json?t=${Date.now()}`, { cache: 'no-store' });
           if (fallback.ok) {
             const data = await fallback.json();
-            if (Array.isArray(data) && data.length) {
-              saved = data;
-              sourceLabel = 'Latest published site photos';
-            }
+            if (Array.isArray(data) && data.length) saved = data;
           }
         } catch {}
       }
