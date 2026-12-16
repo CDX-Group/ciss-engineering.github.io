@@ -229,6 +229,26 @@
     .published-block-head h4 { color: var(--accent); font-size: 1.12rem; }
     .published-block-head span { color: var(--muted); font-size: 0.86rem; }
 
+    .filter-bar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+    .filter-btn {
+      padding: 7px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--muted);
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.18s ease;
+    }
+    .filter-btn:hover { border-color: var(--accent); color: var(--text); }
+    .filter-btn.active {
+      background: var(--accent);
+      color: #111;
+      border-color: var(--accent);
+    }
+    .filter-empty { color: var(--muted); font-size: 0.92rem; padding: 8px 0; }
+
     .lightbox { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.9); display: none; align-items: center; justify-content: center; padding: 20px; z-index: 100; }
     .lightbox.open { display: flex; }
     .lightbox-content { max-width: 920px; width: 100%; text-align: center; }
@@ -408,7 +428,15 @@
             <h4 id="extraProjectsHeading">Recent Updates</h4>
             <span id="extraProjectsSource">Latest published site photos</span>
           </div>
+          <div id="projectFilters" class="filter-bar" role="tablist" aria-label="Filter projects by category">
+            <button type="button" class="filter-btn active" data-category="All" onclick="setProjectCategory('All')">All</button>
+            <button type="button" class="filter-btn" data-category="Civil Engineering" onclick="setProjectCategory('Civil Engineering')">Civil Engineering</button>
+            <button type="button" class="filter-btn" data-category="Irrigation & Tank" onclick="setProjectCategory('Irrigation & Tank')">Irrigation &amp; Tank</button>
+            <button type="button" class="filter-btn" data-category="Building" onclick="setProjectCategory('Building')">Building</button>
+            <button type="button" class="filter-btn" data-category="Roads & Culverts" onclick="setProjectCategory('Roads & Culverts')">Roads &amp; Culverts</button>
+          </div>
           <div id="extraProjectsGrid" class="gallery-grid"></div>
+          <div id="filterEmptyMsg" class="filter-empty" style="display:none;"></div>
         </div>
       </div>
     </section>
@@ -519,6 +547,76 @@
       }[m]));
     }
 
+    let loadedPublishedProjects = [];
+    let activeProjectCategory = 'All';
+
+    function detectProjectCategory(p) {
+      if (p && p.category) return String(p.category);
+      const text = `${p?.title || ''} ${p?.desc || ''} ${p?.loc || ''}`.toLowerCase();
+      if (/(canal|tank|wewa|irrigation|bund|spill|sluice|ඇළ|ටැංකි|වැව)/.test(text)) {
+        return 'Irrigation & Tank';
+      }
+      if (/(building|office|house|floor|roof|interior|room|hall|ගොඩනැගිලි|නිවාස)/.test(text)) {
+        return 'Building';
+      }
+      if (/(road|culvert|bridge|crossing|paving|access|පාර|බෝක්කු)/.test(text)) {
+        return 'Roads & Culverts';
+      }
+      return 'Civil Engineering';
+    }
+
+    function renderFilteredExtraProjects() {
+      const grid = document.getElementById('extraProjectsGrid');
+      const emptyEl = document.getElementById('filterEmptyMsg');
+      if (!grid) return;
+
+      const filtered = activeProjectCategory === 'All'
+        ? loadedPublishedProjects
+        : loadedPublishedProjects.filter((p) => detectProjectCategory(p) === activeProjectCategory);
+
+      grid.innerHTML = '';
+      let tileCount = 0;
+
+      filtered.forEach((p, i) => {
+        const cat = detectProjectCategory(p);
+        const imgs = Array.isArray(p.images) && p.images.length ? p.images : (p.image ? [p.image] : ['logo.jpg']);
+        imgs.forEach((imgSrc, j) => {
+          const tile = document.createElement('div');
+          tile.className = 'gallery-item reveal show';
+          tile.style.setProperty('--delay', `${(i + j) * 60}ms`);
+          const detail = [p.loc, p.desc].filter(Boolean).join(' — ');
+          const fullCaption = `${p.title} [${cat}]${detail ? ' — ' + detail : ''}`;
+          tile.onclick = () => openLightbox(imgSrc, fullCaption);
+          tile.innerHTML = `
+            <img src="${escapeAttr(imgSrc)}" alt="${escapeAttr(p.title)}" loading="lazy" onerror="this.src='logo.jpg'" />
+            <div class="gallery-caption">
+              <strong>${escapeAttr(p.title)}</strong>
+              <span>${escapeAttr(detail || cat)}</span>
+            </div>
+          `;
+          grid.appendChild(tile);
+          tileCount++;
+        });
+      });
+
+      if (emptyEl) {
+        if (tileCount === 0) {
+          emptyEl.textContent = `No published photos under "${activeProjectCategory}" yet.`;
+          emptyEl.style.display = 'block';
+        } else {
+          emptyEl.style.display = 'none';
+        }
+      }
+    }
+
+    window.setProjectCategory = function (category) {
+      activeProjectCategory = category;
+      document.querySelectorAll('#projectFilters .filter-btn').forEach((btn) => {
+        btn.classList.toggle('active', btn.dataset.category === category);
+      });
+      renderFilteredExtraProjects();
+    };
+
     (async function loadPublishedProjects() {
       let saved = [];
       let sourceLabel = 'Latest published site photos (Cloudflare R2 + KV)';
@@ -546,35 +644,12 @@
 
       if (!saved.length) return;
 
+      loadedPublishedProjects = saved;
       const wrap = document.getElementById('extraProjectsWrap');
-      const grid = document.getElementById('extraProjectsGrid');
       const srcEl = document.getElementById('extraProjectsSource');
       if (srcEl) srcEl.textContent = sourceLabel;
-      grid.innerHTML = '';
-
-      let tileCount = 0;
-      saved.forEach((p, i) => {
-        const imgs = Array.isArray(p.images) && p.images.length ? p.images : (p.image ? [p.image] : ['logo.jpg']);
-        imgs.forEach((imgSrc, j) => {
-          const tile = document.createElement('div');
-          tile.className = 'gallery-item reveal show';
-          tile.style.setProperty('--delay', `${(i + j) * 60}ms`);
-          const detail = [p.loc, p.desc].filter(Boolean).join(' — ');
-          const fullCaption = `${p.title}${detail ? ' — ' + detail : ''}`;
-          tile.onclick = () => openLightbox(imgSrc, fullCaption);
-          tile.innerHTML = `
-            <img src="${escapeAttr(imgSrc)}" alt="${escapeAttr(p.title)}" loading="lazy" onerror="this.src='logo.jpg'" />
-            <div class="gallery-caption">
-              <strong>${escapeAttr(p.title)}</strong>
-              <span>${escapeAttr(detail || 'CISS Engineering Project')}</span>
-            </div>
-          `;
-          grid.appendChild(tile);
-          tileCount++;
-        });
-      });
-
-      if (tileCount > 0) wrap.style.display = 'block';
+      if (wrap) wrap.style.display = 'block';
+      renderFilteredExtraProjects();
     })();
 
     window.addEventListener('DOMContentLoaded', () => {
