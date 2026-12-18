@@ -320,6 +320,7 @@
     const ROLE_KEY = 'ciss_portal_role';
     const TOKEN_KEY = 'ciss_portal_token';
     const NEWS_STORAGE_KEY = 'ciss_published_news';
+    const NEWS_DELETED_KEY = 'ciss_deleted_news_ids';
     const DEFAULT_ROOM = 'CISSEngineeringStaff2026';
     const MEETING_POLL_MS = 3000;
     const $ = id => document.getElementById(id);
@@ -848,17 +849,32 @@
       try { localStorage.setItem(NEWS_STORAGE_KEY, JSON.stringify(list)); } catch {}
     }
 
+    function readDeletedNewsIds() {
+      try {
+        const list = JSON.parse(localStorage.getItem(NEWS_DELETED_KEY) || '[]');
+        return Array.isArray(list) ? list.map(String) : [];
+      } catch { return []; }
+    }
+
+    function writeDeletedNewsIds(ids) {
+      try { localStorage.setItem(NEWS_DELETED_KEY, JSON.stringify([...new Set(ids.map(String))])); } catch {}
+    }
+
     async function fetchPublishedNews() {
-      publishedNews = readLocalNews();
+      const deletedSet = new Set(readDeletedNewsIds());
+      let list = readLocalNews();
+
       try {
         const res = await fetch(`${CISS_WORKER_URL}/news?t=${Date.now()}`, { cache: 'no-store' });
         if (res.ok) {
           const data = await res.json();
-          if (Array.isArray(data)) publishedNews = data;
-          else if (Array.isArray(data?.items)) publishedNews = data.items;
-          writeLocalNews(publishedNews);
+          const remote = Array.isArray(data) ? data : (Array.isArray(data?.items) ? data.items : []);
+          if (remote.length) list = remote;
         }
       } catch {}
+
+      publishedNews = list.filter(n => !deletedSet.has(String(n?.id ?? '')));
+      writeLocalNews(publishedNews);
       renderNewsList();
     }
 
@@ -891,6 +907,9 @@
         images: pendingNewsImages.length ? pendingNewsImages : ['project1.jpg']
       };
 
+      const deleted = readDeletedNewsIds().filter(id => id !== String(newItem.id));
+      writeDeletedNewsIds(deleted);
+
       try {
         const res = await fetch(`${CISS_WORKER_URL}/publish-news`, {
           method: 'POST',
@@ -902,7 +921,8 @@
         });
         const data = await res.json().catch(() => ({}));
         if (res.ok && Array.isArray(data.items)) {
-          publishedNews = data.items;
+          const deletedSet = new Set(readDeletedNewsIds());
+          publishedNews = data.items.filter(n => !deletedSet.has(String(n?.id ?? '')));
         } else {
           publishedNews = [newItem, ...publishedNews];
         }
@@ -926,21 +946,33 @@
     async function deleteNewsEvent(id, index, btnEl) {
       if (!confirm('Delete this news/event item?')) return;
       if (btnEl) { btnEl.disabled = true; btnEl.textContent = 'Deleting...'; }
+
+      const target = publishedNews[index] || publishedNews.find(n => String(n?.id ?? '') === String(id ?? ''));
+      const targetId = String(target?.id ?? id ?? '');
+
+      if (targetId) {
+        const deleted = readDeletedNewsIds();
+        deleted.push(targetId);
+        writeDeletedNewsIds(deleted);
+      }
+
       try {
         const res = await fetch(`${CISS_WORKER_URL}/publish-news`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ action: 'delete', id, index })
+          body: JSON.stringify({ action: 'delete', id: targetId, index })
         });
         const data = await res.json().catch(() => ({}));
         if (res.ok && Array.isArray(data.items)) {
-          publishedNews = data.items;
+          const deletedSet = new Set(readDeletedNewsIds());
+          publishedNews = data.items.filter(n => !deletedSet.has(String(n?.id ?? '')));
         } else {
-          publishedNews = publishedNews.filter((n, i) => !(String(n.id) === String(id) || i === index));
+          publishedNews = publishedNews.filter((n, i) => i !== index && String(n?.id ?? '') !== targetId);
         }
       } catch {
-        publishedNews = publishedNews.filter((n, i) => !(String(n.id) === String(id) || i === index));
+        publishedNews = publishedNews.filter((n, i) => i !== index && String(n?.id ?? '') !== targetId);
       }
+
       writeLocalNews(publishedNews);
       renderNewsList();
     }
