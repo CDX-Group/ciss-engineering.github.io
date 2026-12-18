@@ -2,7 +2,7 @@
   "name": "CISS Engineering Portal",
   "short_name": "CISS Portal",
   "description": "CISS Engineering Staff & Management Portal",
-  "start_url": "/portal.html",
+  "start_url": "/app.html",
   "scope": "/",
   "display": "standalone",
   "background_color": "#041028",
