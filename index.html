@@ -265,7 +265,6 @@
     .hub-search:focus, .hub-select:focus { border-color: var(--accent); }
     .filter-empty { color: var(--muted); font-size: 0.92rem; padding: 10px 0; }
 
-    /* Quick Project Summary & Stats Strip */
     .hub-stats-block {
       margin-top: 28px;
       padding-top: 24px;
@@ -295,7 +294,6 @@
       font-size: 0.85rem;
     }
 
-    /* News & Events Card Grid */
     .news-events-section { margin-top: 28px; padding-top: 24px; border-top: 1px solid var(--border); }
     .news-events-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 10px; margin-bottom: 18px; }
     .news-events-head h4 { color: var(--accent); font-size: 1.2rem; }
@@ -334,7 +332,6 @@
     }
     .news-read-btn:hover { background: var(--accent-dark); }
 
-    /* Project Details Modal */
     .project-modal {
       position: fixed;
       inset: 0;
@@ -629,7 +626,6 @@
     </section>
   </main>
 
-  <!-- Project Details Modal -->
   <div class="project-modal" id="projectModal" onclick="closeProjectModal(event)">
     <div class="project-modal-card" onclick="event.stopPropagation()">
       <div class="project-modal-top">
@@ -704,6 +700,7 @@
       facebook: "https://www.facebook.com/search/top?q=CISS%20Engineering%20Sri%20Lanka",
       linkedin: "https://www.linkedin.com/search/results/all/?keywords=CISS%20Engineering"
     };
+    const NEWS_STORAGE_KEY = "ciss_published_news";
 
     window.openStaffChatDirect = function () {
       window.open("staff-chat.html", "_self");
@@ -741,12 +738,11 @@
       }[m]));
     }
 
-    // Project Details Modal
     function openProjectModalData(project) {
       const imgs = Array.isArray(project.images) && project.images.length
         ? project.images
         : (project.image ? [project.image] : ['logo.jpg']);
-      const cat = detectPhotoCategory(project, imgs[0]);
+      const cat = project.category || detectPhotoCategory(project, imgs[0]);
       const status = detectProjectStatus(project);
 
       document.getElementById('modalProjectTitle').textContent = project.title || 'Project';
@@ -800,6 +796,7 @@
     };
 
     let loadedPublishedProjects = [];
+    let loadedNewsEvents = [];
     let activeProjectCategory = 'All';
 
     const DEFAULT_CISS_NEWS = [
@@ -812,34 +809,14 @@
         loc: "Wellawaya",
         desc: "Turnkey construction and interior finishing covering the timber slat reception wall, front elevation, covered porch, glass lobby, and staff workspace hall.",
         images: ["project1.jpg", "project2.jpg", "project3.jpg", "project4.jpg", "project5.jpg"]
-      },
-      {
-        id: "news-tenders",
-        date: "2026 Notices",
-        title: "Supplier & Subcontractor Registration Open",
-        category: "Civil Engineering",
-        status: "Tender",
-        loc: "Monaragala",
-        desc: "Applications are invited from material suppliers, equipment owners, and civil subcontractors for upcoming building, road, and irrigation works.",
-        images: ["project2.jpg", "project3.jpg"]
-      },
-      {
-        id: "news-infra",
-        date: "Service Focus",
-        title: "Building, Road, Canal & Water Tank Delivery",
-        category: "Irrigation & Tank",
-        status: "Ongoing",
-        loc: "Monaragala & Wellawaya",
-        desc: "End-to-end BOQ preparation, structural supervision, canal lining, and elevated/ground water storage solutions across Uva Province.",
-        images: ["project4.jpg", "project5.jpg"]
       }
     ];
 
-    function renderNewsEventsCards(projects) {
+    function renderNewsEventsCards(items) {
       const grid = document.getElementById("newsEventsGrid");
       if (!grid) return;
 
-      const list = (Array.isArray(projects) && projects.length ? projects : DEFAULT_CISS_NEWS).slice(0, 6);
+      const list = (Array.isArray(items) && items.length ? items : DEFAULT_CISS_NEWS).slice(0, 9);
       grid.innerHTML = "";
 
       list.forEach((p) => {
@@ -862,7 +839,38 @@
       });
     }
 
-    renderNewsEventsCards(DEFAULT_CISS_NEWS);
+    function syncNewsEventsSection() {
+      const merged = [...loadedNewsEvents];
+      const hasFeatured = merged.some(item => String(item.id) === "news-wellawaya");
+      if (!hasFeatured) merged.push(...DEFAULT_CISS_NEWS);
+      renderNewsEventsCards(merged);
+    }
+
+    syncNewsEventsSection();
+
+    (async function loadNewsEvents() {
+      let savedNews = [];
+
+      try {
+        const res = await fetch(`${CISS_WORKER_URL}/news?t=${Date.now()}`, { cache: "no-store" });
+        if (res.ok) {
+          const data = await res.json();
+          if (Array.isArray(data)) savedNews = data;
+          else if (Array.isArray(data?.items)) savedNews = data.items;
+        }
+      } catch {}
+
+      if (!savedNews.length) {
+        try {
+          const cached = JSON.parse(localStorage.getItem(NEWS_STORAGE_KEY) || "[]");
+          if (Array.isArray(cached) && cached.length) savedNews = cached;
+        } catch {}
+      }
+
+      if (!savedNews.length) return;
+      loadedNewsEvents = savedNews;
+      syncNewsEventsSection();
+    })();
 
     function detectProjectStatus(p) {
       const raw = String(p?.status || '').toLowerCase();
@@ -980,7 +988,6 @@
       if (!saved.length) return;
 
       loadedPublishedProjects = saved;
-      renderNewsEventsCards(saved);
       const wrap = document.getElementById('extraProjectsWrap');
       const srcEl = document.getElementById('extraProjectsSource');
       if (srcEl) srcEl.textContent = sourceLabel;
