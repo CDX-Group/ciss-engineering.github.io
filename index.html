@@ -3,7 +3,23 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CISS Engineering</title>
+  <title>CISS Engineering | Civil Construction &amp; Consultancy in Sri Lanka</title>
+  <meta name="description" content="CISS Engineering delivers commercial and institutional buildings, roads, irrigation canals, water storage tanks, and engineering consultancy in Monaragala, Wellawaya, and Sri Lanka." />
+  <meta name="robots" content="index, follow" />
+  <link rel="canonical" href="https://cissengineering.com/" />
+
+  <!-- Open Graph / Social Sharing -->
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="CISS Engineering" />
+  <meta property="og:title" content="CISS Engineering — Concept to Creation" />
+  <meta property="og:description" content="Buildings, roads, canals, water tanks &amp; civil engineering consultancy across Monaragala &amp; Wellawaya." />
+  <meta property="og:url" content="https://cissengineering.com/" />
+  <meta property="og:image" content="https://cissengineering.com/project1.jpg" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="CISS Engineering" />
+  <meta name="twitter:description" content="Civil &amp; building contractors in Sri Lanka." />
+  <meta name="twitter:image" content="https://cissengineering.com/project1.jpg" />
+
   <link id="dynamic-favicon" rel="icon" type="image/png" href="logo.jpg" />
   <script>
     (function () {
@@ -39,16 +55,34 @@
       };
     })();
   </script>
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "Organization",
+      "name": "CISS Engineering",
+      "url": "https://cissengineering.com",
+      "logo": "https://cissengineering.com/logo.jpg",
+      "telephone": "+94762626344",
+      "email": "cissengineering@gmail.com",
+      "address": {
+        "@type": "PostalAddress",
+        "streetAddress": "No. 86, Kalulandayaya, Raththanapitiya",
+        "addressLocality": "Monaragala",
+        "addressCountry": "LK"
+      }
+    }
+  </script>
   <style>
     :root {
-      --bg: #0f1115;
-      --surface: #171a21;
-      --card: #1e222b;
-      --text: #f4f5f7;
-      --muted: #b6bcc8;
+      --bg: #0b0e14;
+      --surface: #141923;
+      --card: #1b2130;
+      --text: #f5f7fb;
+      --muted: #b8c2d4;
       --accent: #f5a623;
-      --accent-dark: #cf8510;
+      --accent-dark: #d4820a;
       --border: rgba(255, 255, 255, 0.12);
+      --glass: rgba(20, 25, 35, 0.78);
     }
 
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
@@ -57,7 +91,7 @@
       font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
       background: var(--bg);
       color: var(--text);
-      line-height: 1.6;
+      line-height: 1.65;
       overflow-x: hidden;
       position: relative;
     }
@@ -73,161 +107,100 @@
       align-items: center;
       justify-content: center;
       gap: 10px;
-      background:
-        radial-gradient(circle at 50% 45%, rgba(245, 166, 35, 0.16), transparent 48%),
-        #0b0d12;
-      transition: opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.7s ease;
+      background: radial-gradient(circle at 50% 45%, rgba(245, 166, 35, 0.18), transparent 48%), #090b10;
+      transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.65s ease;
     }
-
     #ciss-preloader.hide { opacity: 0; visibility: hidden; pointer-events: none; }
-
     .ciss-hello-word {
       font-size: clamp(3rem, 11vw, 6.2rem);
       font-weight: 800;
       letter-spacing: 0.14em;
       line-height: 1;
-      background: linear-gradient(
-        90deg,
-        rgba(244, 245, 247, 0.35) 0%,
-        #ffffff 35%,
-        #fde68a 50%,
-        #f5a623 65%,
-        rgba(244, 245, 247, 0.35) 100%
-      );
+      background: linear-gradient(90deg, rgba(244,245,247,0.35) 0%, #fff 35%, #fde68a 50%, #f5a623 65%, rgba(244,245,247,0.35) 100%);
       background-size: 240% 100%;
       -webkit-background-clip: text;
       background-clip: text;
       color: transparent;
-      opacity: 0;
-      transform: translateY(18px) scale(0.96);
-      filter: blur(8px);
-      animation:
-        cissReveal 0.95s cubic-bezier(0.22, 1, 0.36, 1) forwards,
-        cissShimmer 2.4s ease-in-out 0.25s infinite;
+      animation: cissShimmer 2.2s ease-in-out infinite;
     }
-
-    .ciss-hello-sub {
-      font-size: 0.9rem;
-      letter-spacing: 0.28em;
-      text-transform: uppercase;
-      color: rgba(245, 166, 35, 0.85);
-      opacity: 0;
-      transform: translateY(10px);
-      animation: cissSubIn 0.8s ease 0.35s forwards;
-    }
-
-    @keyframes cissReveal { to { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); } }
+    .ciss-hello-sub { font-size: 0.9rem; letter-spacing: 0.28em; text-transform: uppercase; color: rgba(245,166,35,0.9); }
     @keyframes cissShimmer { 0% { background-position: 100% 0; } 100% { background-position: -100% 0; } }
-    @keyframes cissSubIn { to { opacity: 1; transform: translateY(0); } }
 
     .ambient-glow {
-      position: fixed;
-      inset: -120px;
-      z-index: 0;
-      pointer-events: none;
+      position: fixed; inset: -120px; z-index: 0; pointer-events: none;
       background:
-        radial-gradient(circle at 15% 18%, rgba(99, 179, 255, 0.14), transparent 38%),
-        radial-gradient(circle at 85% 22%, rgba(245, 166, 35, 0.16), transparent 40%),
-        radial-gradient(circle at 72% 88%, rgba(236, 72, 153, 0.11), transparent 42%);
-      opacity: 0;
-      transform: scale(1.06);
-      transition: opacity 1.1s ease, transform 1.2s cubic-bezier(0.22, 1, 0.36, 1);
+        radial-gradient(circle at 14% 16%, rgba(56, 189, 248, 0.14), transparent 38%),
+        radial-gradient(circle at 86% 20%, rgba(245, 166, 35, 0.18), transparent 42%),
+        radial-gradient(circle at 70% 88%, rgba(251, 191, 36, 0.09), transparent 44%);
     }
-
-    body.loaded .ambient-glow { opacity: 1; transform: scale(1); }
 
     header {
-      position: sticky;
-      top: 0;
-      z-index: 50;
-      background: rgba(15, 17, 21, 0.85);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
+      position: sticky; top: 0; z-index: 50;
+      background: rgba(11, 14, 20, 0.84);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
       border-bottom: 1px solid var(--border);
     }
-
-    .nav {
-      max-width: 1200px;
-      margin: 0 auto;
-      padding: 14px 20px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 14px;
-      flex-wrap: wrap;
-    }
-
-    .brand { display: flex; align-items: center; gap: 12px; font-weight: 700; letter-spacing: 0.4px; }
-    .brand img {
-      width: 44px; height: 44px; object-fit: contain; border-radius: 50%;
-      background: #fff; padding: 3px; border: 2px solid var(--accent); flex-shrink: 0;
-    }
-
-    .nav-links { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .nav { max-width: 1200px; margin: 0 auto; padding: 14px 20px; display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; }
+    .brand { display: flex; align-items: center; gap: 12px; font-weight: 800; letter-spacing: 0.5px; }
+    .brand img { width: 44px; height: 44px; object-fit: contain; border-radius: 50%; background: #fff; padding: 3px; border: 2px solid var(--accent); flex-shrink: 0; }
+    .nav-links { display: flex; align-items: center; gap: 9px; flex-wrap: wrap; }
     .nav-links a {
-      color: var(--text); font-size: 0.92rem; font-weight: 500; padding: 8px 16px; border-radius: 999px;
-      background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.14);
-      backdrop-filter: blur(10px); transition: 0.2s ease;
+      color: var(--text); font-size: 0.9rem; font-weight: 500; padding: 8px 15px; border-radius: 999px;
+      background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.14); transition: 0.2s ease;
     }
-    .nav-links a:hover { transform: translateY(-1px); color: #fff; background: rgba(245, 166, 35, 0.16); border-color: rgba(245, 166, 35, 0.55); }
-    .nav-links a.nav-cta { background: linear-gradient(135deg, #f5a623, #d97706); color: #111; font-weight: 700; border-color: rgba(255, 224, 160, 0.5); }
-    .nav-links a.nav-login {
-      color: #f8fafc; font-weight: 600; padding: 8px 19px;
-      background: linear-gradient(135deg, rgba(145, 175, 255, 0.24), rgba(255, 255, 255, 0.09));
-      border: 1px solid rgba(215, 238, 255, 0.58);
-    }
+    .nav-links a:hover { transform: translateY(-1px); background: rgba(245,166,35,0.16); border-color: rgba(245,166,35,0.55); }
+    .nav-links a.nav-cta { background: linear-gradient(135deg, #f5a623, #d97706); color: #111; font-weight: 700; border-color: rgba(255,224,160,0.5); }
+    .nav-links a.nav-login { background: linear-gradient(135deg, rgba(145,175,255,0.22), rgba(255,255,255,0.08)); border-color: rgba(215,238,255,0.55); font-weight: 600; }
 
     main, footer { position: relative; z-index: 2; }
+    .reveal { opacity: 0; transform: translateY(22px); transition: opacity 0.65s ease, transform 0.65s cubic-bezier(0.22, 1, 0.36, 1); transition-delay: var(--delay, 0ms); }
+    .reveal.show { opacity: 1; transform: translateY(0); }
 
-    .reveal {
-      opacity: 0; transform: translateY(26px) scale(0.985); filter: blur(6px);
-      transition: opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1), transform 0.75s cubic-bezier(0.22, 1, 0.36, 1), filter 0.7s ease;
-      transition-delay: var(--delay, 0ms);
-    }
-    .reveal.show { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
-
-    .btn { display: inline-block; padding: 12px 22px; border-radius: 8px; font-weight: 600; background: var(--accent); color: #111; transition: 0.2s ease; border: none; cursor: pointer; font-size: 0.96rem; }
-    .btn:hover { background: var(--accent-dark); transform: translateY(-2px); }
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 12px 22px; border-radius: 10px; font-weight: 700; background: linear-gradient(135deg, var(--accent), var(--accent-dark)); color: #111; border: none; cursor: pointer; font-size: 0.95rem; transition: 0.2s ease; }
+    .btn:hover { transform: translateY(-2px); filter: brightness(1.05); }
     .btn-sm { padding: 8px 14px; font-size: 0.84rem; border-radius: 8px; }
-    .btn-outline { background: rgba(255, 255, 255, 0.04); color: var(--text); border: 1px solid var(--border); }
+    .btn-outline { background: rgba(255,255,255,0.04); color: var(--text); border: 1px solid var(--border); }
     .btn-outline:hover { border-color: var(--accent); color: var(--accent); }
 
-    .hero { max-width: 1120px; margin: 0 auto; padding: 76px 20px 64px; display: grid; grid-template-columns: 1.3fr 0.7fr; gap: 36px; align-items: center; }
-    .badge { display: inline-block; padding: 6px 12px; border-radius: 999px; background: rgba(245, 166, 35, 0.14); color: var(--accent); font-size: 0.85rem; font-weight: 600; margin-bottom: 16px; }
-    h1 { font-size: clamp(2.2rem, 4.5vw, 3.5rem); line-height: 1.12; margin-bottom: 14px; }
-    .hero p { color: var(--muted); font-size: 1.05rem; margin-bottom: 26px; max-width: 600px; }
+    .hero { max-width: 1140px; margin: 0 auto; padding: 72px 20px 58px; display: grid; grid-template-columns: 1.32fr 0.68fr; gap: 36px; align-items: center; }
+    .badge { display: inline-block; padding: 6px 14px; border-radius: 999px; background: rgba(245,166,35,0.14); border: 1px solid rgba(245,166,35,0.35); color: var(--accent); font-size: 0.84rem; font-weight: 700; margin-bottom: 16px; }
+    h1 { font-size: clamp(2.2rem, 4.6vw, 3.6rem); line-height: 1.1; margin-bottom: 16px; letter-spacing: -0.02em; }
+    .hero p { color: var(--muted); font-size: 1.06rem; margin-bottom: 26px; max-width: 620px; }
     .actions { display: flex; flex-wrap: wrap; gap: 12px; }
-    .hero-card { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 28px; text-align: center; }
-    .hero-card img { width: 100%; max-width: 240px; border-radius: 12px; background: #fff; padding: 10px; margin-bottom: 16px; }
+    .hero-card { background: linear-gradient(160deg, rgba(27,33,48,0.95), rgba(16,20,30,0.95)); border: 1px solid rgba(245,166,35,0.35); border-radius: 20px; padding: 28px; text-align: center; box-shadow: 0 24px 60px rgba(0,0,0,0.45); }
+    .hero-card img { width: 100%; max-width: 220px; border-radius: 14px; background: #fff; padding: 10px; margin-bottom: 14px; }
 
-    section { max-width: 1120px; margin: 0 auto; padding: 60px 20px; }
-    .section-title { font-size: 1.85rem; margin-bottom: 10px; }
-    .section-sub { color: var(--muted); margin-bottom: 30px; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px; }
-    .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 24px; }
-    .card h3 { color: var(--accent); margin-bottom: 8px; font-size: 1.15rem; }
-    .card p { color: var(--muted); font-size: 0.95rem; }
+    section { max-width: 1140px; margin: 0 auto; padding: 56px 20px; }
+    .section-title { font-size: clamp(1.65rem, 3vw, 2.1rem); margin-bottom: 8px; }
+    .section-sub { color: var(--muted); margin-bottom: 28px; }
 
-    .project-feature { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 28px; }
-    .project-header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 14px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 18px; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 24px; transition: transform 0.25s ease, border-color 0.25s ease; }
+    .card:hover { transform: translateY(-4px); border-color: rgba(245,166,35,0.45); }
+    .card h3 { color: var(--accent); margin-bottom: 8px; font-size: 1.12rem; }
+    .card p { color: var(--muted); font-size: 0.94rem; }
+
+    .project-feature { background: var(--surface); border: 1px solid var(--border); border-radius: 20px; padding: 28px; }
+    .project-header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 16px; }
     .project-header h3 { color: var(--accent); font-size: 1.35rem; }
     .project-badges { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-    .project-tag { font-size: 0.82rem; padding: 4px 10px; border-radius: 6px; background: rgba(245, 166, 35, 0.14); color: var(--accent); font-weight: 600; }
-    .status-pill { font-size: 0.78rem; padding: 4px 10px; border-radius: 999px; font-weight: 700; border: 1px solid transparent; }
-    .status-completed { background: rgba(34, 197, 94, 0.15); color: #4ade80; border-color: rgba(74, 222, 128, 0.35); }
-    .status-ongoing { background: rgba(56, 189, 248, 0.15); color: #7dd3fc; border-color: rgba(125, 211, 252, 0.35); }
-    .status-tender { background: rgba(245, 166, 35, 0.15); color: #fbbf24; border-color: rgba(251, 191, 36, 0.35); }
-    .project-desc { color: var(--muted); margin-bottom: 24px; max-width: 820px; }
+    .project-tag { font-size: 0.82rem; padding: 4px 10px; border-radius: 6px; background: rgba(245,166,35,0.14); color: var(--accent); font-weight: 600; }
+    .status-pill { font-size: 0.78rem; padding: 4px 10px; border-radius: 999px; font-weight: 700; }
+    .status-completed { background: rgba(34,197,94,0.15); color: #4ade80; border: 1px solid rgba(74,222,128,0.35); }
+    .status-ongoing { background: rgba(56,189,248,0.15); color: #7dd3fc; border: 1px solid rgba(125,211,252,0.35); }
+    .status-tender { background: rgba(245,166,35,0.15); color: #fbbf24; border: 1px solid rgba(251,191,36,0.35); }
+    .project-desc { color: var(--muted); margin-bottom: 22px; max-width: 820px; }
 
     .gallery-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
     @media (max-width: 980px) { .gallery-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
     @media (max-width: 560px) { .gallery-grid { grid-template-columns: 1fr; } }
 
-    .gallery-item { position: relative; border-radius: 12px; overflow: hidden; border: 1px solid var(--border); background: var(--card); cursor: pointer; aspect-ratio: 4 / 3; }
-    .gallery-item img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 0.3s ease; }
-    .gallery-item:hover img { transform: scale(1.05); }
-    .gallery-caption { position: absolute; inset: auto 0 0 0; padding: 14px 12px 12px; background: linear-gradient(transparent, rgba(0, 0, 0, 0.92)); font-size: 0.84rem; color: #fff; }
-    .gallery-caption strong { display: block; font-size: 0.92rem; margin-bottom: 2px; color: #fff; }
+    .gallery-item { position: relative; border-radius: 14px; overflow: hidden; border: 1px solid var(--border); background: var(--card); cursor: pointer; aspect-ratio: 4 / 3; }
+    .gallery-item img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 0.35s ease; }
+    .gallery-item:hover img { transform: scale(1.06); }
+    .gallery-caption { position: absolute; inset: auto 0 0 0; padding: 14px 12px 12px; background: linear-gradient(transparent, rgba(0,0,0,0.92)); font-size: 0.84rem; color: #fff; }
+    .gallery-caption strong { display: block; font-size: 0.92rem; margin-bottom: 2px; }
     .gallery-caption span { color: #e2e8f0; font-size: 0.78rem; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 
     .published-block { margin-top: 28px; padding-top: 24px; border-top: 1px solid var(--border); }
@@ -237,37 +210,18 @@
 
     .hub-toolbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; margin-bottom: 16px; }
     .filter-bar { display: flex; flex-wrap: wrap; gap: 8px; }
-    .filter-btn {
-      padding: 7px 14px;
-      border-radius: 999px;
-      border: 1px solid var(--border);
-      background: var(--card);
-      color: var(--muted);
-      font-size: 0.84rem;
-      font-weight: 600;
-      cursor: pointer;
-      transition: 0.18s ease;
-    }
+    .filter-btn { padding: 7px 14px; border-radius: 999px; border: 1px solid var(--border); background: var(--card); color: var(--muted); font-size: 0.84rem; font-weight: 600; cursor: pointer; transition: 0.18s ease; }
     .filter-btn:hover { border-color: var(--accent); color: var(--text); }
     .filter-btn.active { background: var(--accent); color: #111; border-color: var(--accent); }
-
     .hub-controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-    .hub-search, .hub-select {
-      padding: 8px 12px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: var(--card);
-      color: var(--text);
-      font-size: 0.86rem;
-      outline: none;
-    }
+    .hub-search, .hub-select { padding: 8px 12px; border-radius: 10px; border: 1px solid var(--border); background: var(--card); color: var(--text); font-size: 0.86rem; outline: none; }
     .hub-search { min-width: 210px; }
     .hub-search:focus, .hub-select:focus { border-color: var(--accent); }
     .filter-empty { color: var(--muted); font-size: 0.92rem; padding: 10px 0; }
 
     .hub-stats-block { margin-top: 28px; padding-top: 24px; border-top: 1px solid var(--border); }
     .hub-stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 14px; }
-    .hub-stat-card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 18px; display: flex; flex-direction: column; gap: 6px; }
+    .hub-stat-card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 18px; display: flex; flex-direction: column; gap: 6px; }
     .hub-stat-card strong { color: var(--accent); font-size: 1.35rem; line-height: 1.2; }
     .hub-stat-card span { color: var(--muted); font-size: 0.85rem; }
 
@@ -280,23 +234,26 @@
     @media (max-width: 920px) { .news-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
     @media (max-width: 580px) { .news-grid { grid-template-columns: 1fr; } }
 
-    .news-card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; display: flex; flex-direction: column; }
+    .news-card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; overflow: hidden; display: flex; flex-direction: column; transition: transform 0.25s ease, border-color 0.25s ease; }
+    .news-card:hover { transform: translateY(-4px); border-color: rgba(245,166,35,0.45); }
     .news-card-media { width: 100%; aspect-ratio: 16 / 10; overflow: hidden; background: var(--surface); }
     .news-card-media img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 0.3s ease; }
     .news-card:hover .news-card-media img { transform: scale(1.04); }
     .news-card-body { padding: 18px; display: flex; flex-direction: column; flex: 1; gap: 8px; }
-    .news-date { font-size: 0.82rem; color: var(--accent); font-weight: 600; }
+    .news-date { font-size: 0.82rem; color: var(--accent); font-weight: 700; }
     .news-title { font-size: 1rem; font-weight: 800; line-height: 1.35; color: var(--text); text-transform: uppercase; }
     .news-excerpt { font-size: 0.9rem; color: var(--muted); flex: 1; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
-    .news-read-btn { align-self: flex-start; margin-top: 6px; padding: 8px 16px; border-radius: 6px; border: none; background: var(--accent); color: #111; font-size: 0.84rem; font-weight: 700; cursor: pointer; }
+    .news-read-btn { align-self: flex-start; margin-top: 6px; padding: 8px 16px; border-radius: 8px; border: none; background: var(--accent); color: #111; font-size: 0.84rem; font-weight: 700; cursor: pointer; }
     .news-read-btn:hover { background: var(--accent-dark); }
 
-    .project-modal { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.88); backdrop-filter: blur(8px); display: none; align-items: center; justify-content: center; padding: 20px; z-index: 140; }
-    .project-modal.open { display: flex; }
-    .project-modal-card { width: min(840px, 100%); max-height: 90vh; overflow-y: auto; background: var(--surface); border: 1px solid var(--border); border-radius: 18px; padding: 24px; box-shadow: 0 28px 70px rgba(0, 0, 0, 0.65); }
+    .project-modal, .lightbox { position: fixed; inset: 0; background: rgba(0,0,0,0.88); backdrop-filter: blur(8px); display: none; align-items: center; justify-content: center; padding: 20px; z-index: 140; }
+    .project-modal.open, .lightbox.open { display: flex; }
+    .lightbox { z-index: 150; }
+    .project-modal-card { width: min(840px, 100%); max-height: 90vh; overflow-y: auto; background: var(--surface); border: 1px solid var(--border); border-radius: 18px; padding: 24px; }
     .project-modal-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 14px; }
     .project-modal-top h3 { color: var(--accent); font-size: 1.35rem; }
-    .modal-close { background: rgba(255, 255, 255, 0.08); border: 1px solid var(--border); color: #fff; width: 36px; height: 36px; border-radius: 50%; font-size: 1.3rem; cursor: pointer; }
+    .modal-close, .lightbox-close { background: rgba(255,255,255,0.08); border: 1px solid var(--border); color: #fff; width: 36px; height: 36px; border-radius: 50%; font-size: 1.3rem; cursor: pointer; }
+    .lightbox-close { position: fixed; top: 18px; right: 24px; width: 44px; height: 44px; font-size: 1.8rem; }
     .modal-hero-img { width: 100%; max-height: 400px; object-fit: cover; border-radius: 12px; border: 1px solid var(--border); margin-bottom: 14px; }
     .modal-thumbs { display: flex; gap: 10px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 16px; }
     .modal-thumbs img { width: 96px; height: 68px; object-fit: cover; border-radius: 8px; border: 2px solid transparent; cursor: pointer; flex-shrink: 0; }
@@ -304,78 +261,47 @@
     .modal-meta { display: flex; flex-wrap: wrap; gap: 12px; color: var(--muted); font-size: 0.9rem; margin-bottom: 12px; }
     .modal-desc { color: var(--text); margin-bottom: 20px; }
     .modal-actions { display: flex; flex-wrap: wrap; gap: 10px; }
-
-    .lightbox { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.9); display: none; align-items: center; justify-content: center; padding: 20px; z-index: 150; }
-    .lightbox.open { display: flex; }
     .lightbox-content { max-width: 920px; width: 100%; text-align: center; }
-    .lightbox-content img { max-width: 100%; max-height: 78vh; border-radius: 10px; border: 1px solid var(--border); }
+    .lightbox-content img { max-width: 100%; max-height: 78vh; border-radius: 12px; border: 1px solid var(--border); }
     .lightbox-caption { margin-top: 12px; color: var(--text); font-size: 0.95rem; }
-    .lightbox-close { position: fixed; top: 18px; right: 24px; font-size: 2rem; color: #fff; background: none; border: none; cursor: pointer; }
 
     .contact-head-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 24px; }
-    .contact-staff-btn { display: inline-flex; align-items: center; gap: 10px; padding: 12px 22px; border-radius: 999px; background: linear-gradient(135deg, #f5a623, #d97706); color: #111; font-weight: 800; font-size: 0.95rem; border: 1px solid rgba(255, 237, 179, 0.7); cursor: pointer; box-shadow: 0 10px 26px rgba(245, 166, 35, 0.28); transition: transform 0.2s ease, filter 0.2s ease; }
-    .contact-staff-btn:hover { transform: translateY(-2px); filter: brightness(1.06); }
-    .contact-staff-dot { width: 9px; height: 9px; border-radius: 50%; background: #16a34a; box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.25); }
-
-    .contact-box { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 28px; display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 20px; }
+    .contact-staff-btn { display: inline-flex; align-items: center; gap: 10px; padding: 12px 22px; border-radius: 999px; background: linear-gradient(135deg, #f5a623, #d97706); color: #111; font-weight: 800; font-size: 0.95rem; border: 1px solid rgba(255,237,179,0.7); cursor: pointer; }
+    .contact-staff-dot { width: 9px; height: 9px; border-radius: 50%; background: #16a34a; box-shadow: 0 0 0 3px rgba(22,163,74,0.25); }
+    .contact-box { background: var(--surface); border: 1px solid var(--border); border-radius: 18px; padding: 28px; display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 20px; }
     .contact-box h3 { color: var(--accent); margin-bottom: 6px; font-size: 1.05rem; }
     .contact-box p { color: var(--muted); }
     footer { border-top: 1px solid var(--border); padding: 26px 20px; text-align: center; color: var(--muted); font-size: 0.9rem; }
 
-    .ciss-chat-fab { position: fixed; right: 22px; bottom: 22px; z-index: 120; width: 60px; height: 60px; border-radius: 50%; border: 2px solid rgba(255, 255, 255, 0.85); background: #ffffff; padding: 4px; cursor: pointer; box-shadow: 0 14px 32px rgba(15, 23, 42, 0.55); transition: transform 0.2s ease; }
-    .ciss-chat-fab:hover { transform: translateY(-2px) scale(1.04); }
-    .ciss-chat-fab img { width: 100%; height: 100%; object-fit: contain; border-radius: 50%; display: block; }
+    .ciss-chat-fab { position: fixed; right: 22px; bottom: 22px; z-index: 120; width: 60px; height: 60px; border-radius: 50%; border: 2px solid rgba(255,255,255,0.85); background: #fff; padding: 4px; cursor: pointer; box-shadow: 0 14px 32px rgba(15,23,42,0.55); }
     .ciss-fab-dot { position: absolute; right: 2px; bottom: 2px; width: 14px; height: 14px; border-radius: 50%; background: #22c55e; border: 2px solid #0f172a; }
-
     .ciss-chat-panel {
       position: fixed; right: 22px; bottom: 96px; z-index: 120;
       width: min(392px, calc(100vw - 32px)); border-radius: 22px; overflow: hidden;
-      background:
-        radial-gradient(circle at 12% 10%, rgba(125, 211, 252, 0.65), transparent 46%),
-        radial-gradient(circle at 92% 18%, rgba(167, 139, 250, 0.58), transparent 48%),
-        radial-gradient(circle at 82% 94%, rgba(52, 211, 153, 0.45), transparent 52%),
-        linear-gradient(145deg, rgba(235, 248, 255, 0.86), rgba(214, 224, 255, 0.82));
-      backdrop-filter: blur(22px) saturate(145%);
-      -webkit-backdrop-filter: blur(22px) saturate(145%);
-      border: 1.5px solid rgba(255, 255, 255, 0.82);
-      box-shadow: 0 24px 60px rgba(15, 23, 42, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.9);
-      display: none; flex-direction: column; color: #0f172a;
+      background: linear-gradient(145deg, rgba(235,248,255,0.92), rgba(214,224,255,0.88));
+      backdrop-filter: blur(22px); border: 1.5px solid rgba(255,255,255,0.85);
+      display: none; flex-direction: column; color: #0f172a; box-shadow: 0 24px 60px rgba(0,0,0,0.5);
     }
     .ciss-chat-panel.open { display: flex; }
-
-    .ciss-chat-head { padding: 14px 16px; background: rgba(255, 255, 255, 0.52); border-bottom: 1px solid rgba(15, 23, 42, 0.12); display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .ciss-chat-head { padding: 14px 16px; background: rgba(255,255,255,0.6); border-bottom: 1px solid rgba(15,23,42,0.12); display: flex; align-items: center; justify-content: space-between; }
     .ciss-profile { display: flex; align-items: center; gap: 11px; }
-    .ciss-avatar-wrap { position: relative; width: 42px; height: 42px; flex-shrink: 0; }
-    .ciss-avatar-wrap img { width: 42px; height: 42px; border-radius: 50%; object-fit: contain; background: #fff; padding: 3px; border: 2px solid #f5a623; display: block; }
-    .ciss-mini-logo { position: absolute; top: -5px; right: -4px; width: 18px; height: 18px; border-radius: 50%; background: #fff; padding: 1px; border: 1px solid #0f172a; object-fit: contain; }
-    .ciss-profile-meta strong { display: block; font-size: 0.98rem; font-weight: 800; color: #0f172a; line-height: 1.2; }
-    .ciss-status-row { display: inline-flex; align-items: center; gap: 6px; margin-top: 3px; font-size: 0.78rem; font-weight: 700; color: #065f46; }
-    .ciss-status-dot { width: 8px; height: 8px; border-radius: 50%; background: #16a34a; box-shadow: 0 0 8px rgba(22, 163, 74, 0.75); }
-    .ciss-chat-close { background: rgba(15, 23, 42, 0.08); border: none; color: #0f172a; width: 30px; height: 30px; border-radius: 50%; font-size: 1.2rem; cursor: pointer; font-weight: 700; }
-
+    .ciss-avatar-wrap { position: relative; width: 42px; height: 42px; }
+    .ciss-avatar-wrap img { width: 42px; height: 42px; border-radius: 50%; object-fit: contain; background: #fff; padding: 3px; border: 2px solid #f5a623; }
+    .ciss-status-row { display: inline-flex; align-items: center; gap: 6px; font-size: 0.78rem; font-weight: 700; color: #065f46; }
+    .ciss-status-dot { width: 8px; height: 8px; border-radius: 50%; background: #16a34a; }
+    .ciss-chat-close { background: rgba(15,23,42,0.08); border: none; color: #0f172a; width: 30px; height: 30px; border-radius: 50%; font-size: 1.2rem; cursor: pointer; font-weight: 700; }
     .ciss-chat-msgs { padding: 14px; height: 285px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; font-size: 0.9rem; }
     .ciss-msg { padding: 11px 13px; border-radius: 14px; max-width: 89%; line-height: 1.5; word-break: break-word; }
-    .ciss-msg.bot { background: rgba(255, 255, 255, 0.84); color: #0f172a; align-self: flex-start; border: 1px solid rgba(255, 255, 255, 0.92); box-shadow: 0 6px 18px rgba(30, 41, 59, 0.12); }
-    .ciss-msg.user { background: linear-gradient(135deg, #1d4ed8, #4338ca); color: #ffffff; font-weight: 600; align-self: flex-end; box-shadow: 0 6px 18px rgba(29, 78, 216, 0.28); }
-    .ciss-msg strong { font-weight: 800; color: #0f172a; }
-    .ciss-msg.user strong { color: #ffffff; }
-    .ciss-msg a { color: #1d4ed8; text-decoration: underline; font-weight: 700; }
-
+    .ciss-msg.bot { background: rgba(255,255,255,0.9); color: #0f172a; align-self: flex-start; }
+    .ciss-msg.user { background: linear-gradient(135deg, #1d4ed8, #4338ca); color: #fff; font-weight: 600; align-self: flex-end; }
     .ciss-quick-row { display: flex; flex-wrap: wrap; gap: 6px; padding: 0 14px 10px; }
-    .ciss-quick-btn { background: rgba(255, 255, 255, 0.72); color: #0f172a; font-weight: 700; border: 1px solid rgba(15, 23, 42, 0.18); border-radius: 999px; padding: 5px 11px; font-size: 0.76rem; cursor: pointer; }
-    .ciss-quick-btn:hover { background: rgba(255, 255, 255, 0.96); }
+    .ciss-quick-btn { background: rgba(255,255,255,0.8); color: #0f172a; font-weight: 700; border: 1px solid rgba(15,23,42,0.18); border-radius: 999px; padding: 5px 11px; font-size: 0.76rem; cursor: pointer; }
+    .ciss-chat-form { display: flex; border-top: 1px solid rgba(15,23,42,0.14); background: rgba(255,255,255,0.75); }
+    .ciss-chat-input { flex: 1; border: none; background: transparent; color: #0f172a; padding: 12px 14px; font-size: 0.9rem; outline: none; }
+    .ciss-chat-send { border: none; background: linear-gradient(135deg, #0f172a, #1e3a8a); color: #fff; font-weight: 700; padding: 0 18px; cursor: pointer; }
 
-    .ciss-chat-form { display: flex; border-top: 1px solid rgba(15, 23, 42, 0.14); background: rgba(255, 255, 255, 0.68); }
-    .ciss-chat-input { flex: 1; border: none; background: transparent; color: #0f172a; padding: 12px 14px; font-size: 0.9rem; font-weight: 500; outline: none; }
-    .ciss-chat-input::placeholder { color: rgba(15, 23, 42, 0.6); }
-    .ciss-chat-send { border: none; background: linear-gradient(135deg, #0f172a, #1e3a8a); color: #ffffff; font-weight: 700; padding: 0 18px; cursor: pointer; }
-    .ciss-chat-send:disabled { opacity: 0.6; cursor: not-allowed; }
-
-    @media (max-width: 820px) { .hero { grid-template-columns: 1fr; padding-top: 48px; } }
-    @media (prefers-reduced-motion: reduce) {
-      #ciss-preloader { display: none !important; }
-      .reveal, .ambient-glow { transition: none !important; opacity: 1 !important; filter: none !important; transform: none !important; }
-    }
+    @media (max-width: 820px) { .hero { grid-template-columns: 1fr; padding-top: 44px; } }
+    @media (prefers-reduced-motion: reduce) { #ciss-preloader { display: none !important; } .reveal { transition: none !important; opacity: 1 !important; transform: none !important; } }
   </style>
 </head>
 <body>
@@ -401,7 +327,7 @@
 
   <main>
     <section class="hero">
-      <div class="reveal" style="--delay: 80ms;">
+      <div class="reveal show">
         <span class="badge">Concept to Creation &bull; Buildings, Roads, Canals, Water Tanks &amp; Consultancy</span>
         <h1>Reliable Construction &amp; Engineering Solutions</h1>
         <p>CISS Engineering delivers commercial and institutional buildings, access roads, irrigation canals, water storage tanks, and engineering consultancy across Monaragala, Wellawaya, and Sri Lanka.</p>
@@ -410,7 +336,7 @@
           <a class="btn btn-outline" href="#projects">View Projects</a>
         </div>
       </div>
-      <div class="hero-card reveal" style="--delay: 220ms;">
+      <div class="hero-card reveal show" style="--delay:120ms;">
         <img src="logo.jpg" alt="CISS Concept to Creation" />
         <p><strong>CISS Engineering</strong><br />Civil &amp; Building Contractors</p>
       </div>
@@ -418,20 +344,20 @@
 
     <section id="services">
       <h2 class="section-title reveal">Our Services &amp; Infrastructure</h2>
-      <p class="section-sub reveal" style="--delay: 80ms;">Complete civil engineering, structural, consultancy, and water infrastructure capabilities.</p>
+      <p class="section-sub reveal">Complete civil engineering, structural, consultancy, and water infrastructure capabilities.</p>
       <div class="grid">
-        <div class="card reveal" style="--delay: 100ms;"><h3>Building Construction</h3><p>Commercial complexes, institutional offices, interiors, ceilings, lighting, and turnkey finishes.</p></div>
-        <div class="card reveal" style="--delay: 160ms;"><h3>Road &amp; Access Works</h3><p>Estate &amp; agricultural access roads, subgrade preparation, paving, drainage, and retaining works.</p></div>
-        <div class="card reveal" style="--delay: 220ms;"><h3>Canal &amp; Irrigation Works</h3><p>Concrete lining, bund &amp; spill restoration, distribution channels, and water flow structures.</p></div>
-        <div class="card reveal" style="--delay: 280ms;"><h3>Water Tanks &amp; Storage</h3><p>Elevated and ground-level water storage tanks, structural foundations, and supply line connections.</p></div>
-        <div class="card reveal" style="--delay: 340ms;"><h3>Engineering Consultancy</h3><p>BOQ preparation, cost estimation, structural &amp; civil technical advice, project planning, and site supervision.</p></div>
+        <div class="card reveal"><h3>Building Construction</h3><p>Commercial complexes, institutional offices, interiors, ceilings, lighting, and turnkey finishes.</p></div>
+        <div class="card reveal"><h3>Road &amp; Access Works</h3><p>Estate &amp; agricultural access roads, subgrade preparation, paving, drainage, and retaining works.</p></div>
+        <div class="card reveal"><h3>Canal &amp; Irrigation Works</h3><p>Concrete lining, bund &amp; spill restoration, distribution channels, and water flow structures.</p></div>
+        <div class="card reveal"><h3>Water Tanks &amp; Storage</h3><p>Elevated and ground-level water storage tanks, structural foundations, and supply line connections.</p></div>
+        <div class="card reveal"><h3>Engineering Consultancy</h3><p>BOQ preparation, cost estimation, structural &amp; civil technical advice, project planning, and site supervision.</p></div>
       </div>
     </section>
 
     <section id="projects">
       <h2 class="section-title reveal">Featured Project &amp; Hub</h2>
-      <p class="section-sub reveal" style="--delay: 80ms;">Click a photo for full size, or open a project card for full details &amp; inquiry.</p>
-      <div class="project-feature reveal" style="--delay: 140ms;">
+      <p class="section-sub reveal">Click a photo for full size, or open a project card for full details &amp; inquiry.</p>
+      <div class="project-feature reveal">
         <div class="project-header">
           <div>
             <h3>Divisional Engineer's (Buildings) Office — Wellawaya</h3>
@@ -470,18 +396,16 @@
         <div id="extraProjectsWrap" class="published-block" style="display:none;">
           <div class="published-block-head">
             <h4 id="extraProjectsHeading">Recent Updates</h4>
-            <span id="extraProjectsSource">Latest published site photos</span>
+            <span id="extraProjectsSource">Synced with Worker KV</span>
           </div>
-
           <div class="hub-toolbar">
-            <div id="projectFilters" class="filter-bar" role="tablist" aria-label="Filter projects by category">
+            <div id="projectFilters" class="filter-bar" role="tablist">
               <button type="button" class="filter-btn active" data-category="All" onclick="setProjectCategory('All')">All</button>
               <button type="button" class="filter-btn" data-category="Civil Engineering" onclick="setProjectCategory('Civil Engineering')">Civil Engineering</button>
               <button type="button" class="filter-btn" data-category="Irrigation & Tank" onclick="setProjectCategory('Irrigation & Tank')">Irrigation &amp; Tank</button>
               <button type="button" class="filter-btn" data-category="Building" onclick="setProjectCategory('Building')">Building</button>
               <button type="button" class="filter-btn" data-category="Roads & Culverts" onclick="setProjectCategory('Roads & Culverts')">Roads &amp; Culverts</button>
             </div>
-
             <div class="hub-controls">
               <input type="search" id="projectSearch" class="hub-search" placeholder="Search title, location, notes..." oninput="renderFilteredExtraProjects()" />
               <select id="projectStatusFilter" class="hub-select" onchange="renderFilteredExtraProjects()">
@@ -492,29 +416,16 @@
               </select>
             </div>
           </div>
-
           <div id="extraProjectsGrid" class="gallery-grid"></div>
           <div id="filterEmptyMsg" class="filter-empty" style="display:none;"></div>
         </div>
 
         <div class="hub-stats-block">
           <div class="hub-stats-grid">
-            <div class="hub-stat-card">
-              <strong id="statProjectsCount">1+</strong>
-              <span>Featured &amp; Live Sites</span>
-            </div>
-            <div class="hub-stat-card">
-              <strong id="statPhotosCount">5+</strong>
-              <span>Gallery Photos</span>
-            </div>
-            <div class="hub-stat-card">
-              <strong>Monaragala</strong>
-              <span>Primary Service Hub</span>
-            </div>
-            <div class="hub-stat-card">
-              <a href="quote.html" class="btn btn-sm">Get Estimate</a>
-              <span>BOQ &amp; Tender Support</span>
-            </div>
+            <div class="hub-stat-card"><strong id="statProjectsCount">1+</strong><span>Featured &amp; Live Sites</span></div>
+            <div class="hub-stat-card"><strong id="statPhotosCount">5+</strong><span>Gallery Photos</span></div>
+            <div class="hub-stat-card"><strong>Monaragala</strong><span>Primary Service Hub</span></div>
+            <div class="hub-stat-card"><a href="quote.html" class="btn btn-sm">Get Estimate</a><span>BOQ &amp; Tender Support</span></div>
           </div>
         </div>
 
@@ -534,12 +445,11 @@
           <h2 class="section-title" style="margin-bottom:4px;">Contact Us</h2>
           <p class="section-sub" style="margin-bottom:0;">Get in touch for tenders, estimates, and site consultations.</p>
         </div>
-        <button type="button" class="contact-staff-btn" onclick="openStaffChatDirect()">
-          <span class="contact-staff-dot"></span>
-          <span>Chat with Staff</span>
+        <button type="button" class="contact-staff-btn" onclick="window.open('staff-chat.html','_self')">
+          <span class="contact-staff-dot"></span><span>Chat with Staff</span>
         </button>
       </div>
-      <div class="contact-box reveal" style="--delay: 140ms;">
+      <div class="contact-box reveal">
         <div><h3>Address</h3><p>No. 86, Kalulandayaya, Raththanapitiya, Monaragala, Sri Lanka</p></div>
         <div><h3>Phone / WhatsApp</h3><p><a href="tel:+94762626344">076 262 6344</a></p></div>
         <div><h3>Email</h3><p><a href="mailto:cissengineering@gmail.com">cissengineering@gmail.com</a></p></div>
@@ -550,11 +460,8 @@
   <div class="project-modal" id="projectModal" onclick="closeProjectModal(event)">
     <div class="project-modal-card" onclick="event.stopPropagation()">
       <div class="project-modal-top">
-        <div>
-          <h3 id="modalProjectTitle">Project Title</h3>
-          <div class="modal-meta" id="modalProjectMeta"></div>
-        </div>
-        <button type="button" class="modal-close" aria-label="Close modal" onclick="closeProjectModal()">&times;</button>
+        <div><h3 id="modalProjectTitle">Project Title</h3><div class="modal-meta" id="modalProjectMeta"></div></div>
+        <button type="button" class="modal-close" onclick="closeProjectModal()">&times;</button>
       </div>
       <img id="modalHeroImg" class="modal-hero-img" src="project1.jpg" alt="" />
       <div class="modal-thumbs" id="modalThumbs"></div>
@@ -567,7 +474,7 @@
   </div>
 
   <div class="lightbox" id="lightbox" onclick="closeLightbox(event)">
-    <button class="lightbox-close" aria-label="Close" onclick="closeLightbox(event)">&times;</button>
+    <button class="lightbox-close" onclick="closeLightbox(event)">&times;</button>
     <div class="lightbox-content">
       <img id="lightbox-img" src="" alt="" />
       <div class="lightbox-caption" id="lightbox-caption"></div>
@@ -577,34 +484,25 @@
   <footer>&copy; 2026 CISS Engineering. All rights reserved.</footer>
 
   <button type="button" class="ciss-chat-fab" aria-label="Open CISS Engineering Desk" onclick="toggleCissChat()">
-    <img src="logo.jpg" alt="CISS Engineering" />
-    <span class="ciss-fab-dot" aria-hidden="true"></span>
+    <img src="logo.jpg" alt="CISS Engineering" style="width:100%;height:100%;object-fit:contain;border-radius:50%;" />
+    <span class="ciss-fab-dot"></span>
   </button>
 
-  <div class="ciss-chat-panel" id="cissChatPanel" role="dialog" aria-label="CISS Engineering AI Desk">
+  <div class="ciss-chat-panel" id="cissChatPanel" role="dialog">
     <div class="ciss-chat-head">
       <div class="ciss-profile">
-        <div class="ciss-avatar-wrap">
-          <img src="logo.jpg" alt="CISS Engineering Desk" />
-          <img src="logo.jpg" alt="" class="ciss-mini-logo" aria-hidden="true" />
-        </div>
-        <div class="ciss-profile-meta">
-          <strong>CISS Engineering AI Desk</strong>
-          <span class="ciss-status-row"><span class="ciss-status-dot"></span>Online</span>
-        </div>
+        <div class="ciss-avatar-wrap"><img src="logo.jpg" alt="CISS Desk" /></div>
+        <div><strong>CISS Engineering AI Desk</strong><div class="ciss-status-row"><span class="ciss-status-dot"></span>Online</div></div>
       </div>
-      <button type="button" class="ciss-chat-close" aria-label="Close chat" onclick="toggleCissChat()">&times;</button>
+      <button type="button" class="ciss-chat-close" onclick="toggleCissChat()">&times;</button>
     </div>
-
     <div class="ciss-chat-msgs" id="cissChatMsgs"></div>
-
-    <div class="ciss-quick-row" id="cissQuickRow">
+    <div class="ciss-quick-row">
       <button type="button" class="ciss-quick-btn" onclick="askCiss('Buildings & roads services?')">Services</button>
       <button type="button" class="ciss-quick-btn" onclick="askCiss('Projects & Facebook/LinkedIn?')">Projects</button>
       <button type="button" class="ciss-quick-btn" onclick="askCiss('Quote ekak ganne kohomada?')">Quote</button>
       <button type="button" class="ciss-quick-btn" onclick="askCiss('Contact number, email & address')">Contact</button>
     </div>
-
     <form class="ciss-chat-form" onsubmit="submitCissChat(event)">
       <input type="text" class="ciss-chat-input" id="cissChatInput" placeholder="Ask about CISS or construction..." autocomplete="off" />
       <button type="submit" class="ciss-chat-send" id="cissChatSend">Send</button>
@@ -624,49 +522,40 @@
     const NEWS_STORAGE_KEY = "ciss_published_news";
     const NEWS_DELETED_KEY = "ciss_deleted_news_ids";
 
-    window.openStaffChatDirect = function () {
-      window.open("staff-chat.html", "_self");
-    };
-
     (function () {
       const preloader = document.getElementById('ciss-preloader');
       if (!preloader) return;
-      function dismissPreloader() { preloader.classList.add('hide'); setTimeout(() => preloader.remove(), 750); }
-      const minTime = new Promise((r) => setTimeout(r, 1400));
-      const pageReady = new Promise((r) => { if (document.readyState === 'complete') r(); else window.addEventListener('load', r, { once: true }); });
-      Promise.all([minTime, pageReady]).then(dismissPreloader);
-      setTimeout(dismissPreloader, 3500);
+      const done = () => { preloader.classList.add('hide'); setTimeout(() => preloader.remove(), 700); };
+      Promise.all([new Promise(r => setTimeout(r, 900)), new Promise(r => document.readyState === 'complete' ? r() : window.addEventListener('load', r, { once: true }))]).then(done);
+      setTimeout(done, 2600);
     })();
 
-    function openLightbox(src, caption) {
-      const box = document.getElementById('lightbox');
-      document.getElementById('lightbox-img').src = src;
-      document.getElementById('lightbox-caption').textContent = caption;
-      box.classList.add('open');
-    }
-    function closeLightbox(e) {
-      if (!e || e.target.id === 'lightbox' || e.target.classList.contains('lightbox-close')) document.getElementById('lightbox').classList.remove('open');
-    }
-    document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape') {
-        document.getElementById('lightbox').classList.remove('open');
-        closeProjectModal();
-      }
-    });
+    function escapeAttr(str) { return String(str || '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m])); }
+    function openLightbox(src, caption) { document.getElementById('lightbox-img').src = src; document.getElementById('lightbox-caption').textContent = caption; document.getElementById('lightbox').classList.add('open'); }
+    function closeLightbox(e) { if (!e || e.target.id === 'lightbox' || e.target.classList.contains('lightbox-close')) document.getElementById('lightbox').classList.remove('open'); }
+    function closeProjectModal(e) { if (!e || e.target.id === 'projectModal' || e.target.classList.contains('modal-close')) document.getElementById('projectModal').classList.remove('open'); }
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') { document.getElementById('lightbox').classList.remove('open'); closeProjectModal(); } });
 
-    function escapeAttr(str) {
-      return String(str || '').replace(/[&<>"']/g, (m) => ({
-        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-      }[m]));
+    function detectProjectStatus(p) {
+      const raw = String(p?.status || '').toLowerCase();
+      if (raw.includes('ongoing')) return 'Ongoing';
+      if (raw.includes('tender')) return 'Tender';
+      return 'Completed';
+    }
+    function statusClass(s) { return s === 'Ongoing' ? 'status-ongoing' : s === 'Tender' ? 'status-tender' : 'status-completed'; }
+
+    function detectPhotoCategory(p, imgSrc = '') {
+      const txt = `${imgSrc} ${p?.title || ''} ${p?.desc || ''} ${p?.loc || ''}`.toLowerCase();
+      if (/(canal|tank|wewa|irrigation|bund|spill)/.test(txt)) return 'Irrigation & Tank';
+      if (/(building|office|house|floor|roof|interior|hall)/.test(txt)) return 'Building';
+      if (/(road|culvert|bridge|crossing|paving)/.test(txt)) return 'Roads & Culverts';
+      return p?.category || 'Civil Engineering';
     }
 
     function openProjectModalData(project) {
-      const imgs = Array.isArray(project.images) && project.images.length
-        ? project.images
-        : (project.image ? [project.image] : ['logo.jpg']);
+      const imgs = Array.isArray(project.images) && project.images.length ? project.images : (project.image ? [project.image] : ['logo.jpg']);
       const cat = project.category || detectPhotoCategory(project, imgs[0]);
       const status = detectProjectStatus(project);
-
       document.getElementById('modalProjectTitle').textContent = project.title || 'Project';
       document.getElementById('modalProjectMeta').innerHTML = `
         <span class="status-pill ${statusClass(status)}">${escapeAttr(status)}</span>
@@ -675,84 +564,55 @@
         ${project.date ? `<span>Date: <strong>${escapeAttr(project.date)}</strong></span>` : ''}
       `;
       document.getElementById('modalProjectDesc').textContent = project.desc || 'Turnkey civil engineering & construction delivery by CISS Engineering.';
-
       const hero = document.getElementById('modalHeroImg');
       const thumbs = document.getElementById('modalThumbs');
-      hero.src = imgs[0];
-      thumbs.innerHTML = '';
-
-      imgs.forEach((src, idx) => {
-        const img = document.createElement('img');
-        img.src = src;
-        img.alt = `${project.title} photo ${idx + 1}`;
-        if (idx === 0) img.classList.add('active');
-        img.onclick = () => {
-          hero.src = src;
-          thumbs.querySelectorAll('img').forEach((t) => t.classList.remove('active'));
-          img.classList.add('active');
-        };
-        thumbs.appendChild(img);
+      hero.src = imgs[0]; thumbs.innerHTML = '';
+      imgs.forEach((src, i) => {
+        const im = document.createElement('img');
+        im.src = src; im.alt = project.title; if (i === 0) im.classList.add('active');
+        im.onclick = () => { hero.src = src; thumbs.querySelectorAll('img').forEach(t => t.classList.remove('active')); im.classList.add('active'); };
+        thumbs.appendChild(im);
       });
-
-      const waMsg = encodeURIComponent(`Hello CISS Engineering, I would like more details about "${project.title}" (${cat}).`);
-      document.getElementById('modalWhatsAppLink').href = `https://wa.me/94762626344?text=${waMsg}`;
+      document.getElementById('modalWhatsAppLink').href = `https://wa.me/94762626344?text=${encodeURIComponent(`Hello CISS Engineering, I would like details about "${project.title}".`)}`;
       document.getElementById('projectModal').classList.add('open');
     }
 
-    window.openFeaturedProjectModal = function () {
+    function openFeaturedProjectModal() {
       openProjectModalData({
         title: "Divisional Engineer's (Buildings) Office — Wellawaya",
-        category: "Building",
-        status: "Completed",
-        loc: "Wellawaya",
-        date: "Completed",
-        desc: "Turnkey construction and interior finishing of the Divisional Engineer's (Buildings) Office in Wellawaya — timber slat reception signage wall, front elevation, covered porch, paved approach, glass lobby, and staff workspace hall.",
+        category: "Building", status: "Completed", loc: "Wellawaya", date: "Completed",
+        desc: "Turnkey construction and interior finishing covering timber slat reception signage wall, front elevation, covered porch, glass lobby, and staff workspace hall.",
         images: ["project1.jpg", "project2.jpg", "project3.jpg", "project4.jpg", "project5.jpg"]
       });
-    };
-
-    window.closeProjectModal = function (e) {
-      if (!e || e.target.id === 'projectModal' || e.target.classList.contains('modal-close')) {
-        document.getElementById('projectModal').classList.remove('open');
-      }
-    };
+    }
 
     let loadedPublishedProjects = [];
     let loadedNewsEvents = [];
     let activeProjectCategory = 'All';
 
-    const DEFAULT_CISS_NEWS = [
-      {
-        id: "news-wellawaya",
-        date: "Completed Project",
-        title: "Divisional Engineer's (Buildings) Office — Wellawaya",
-        category: "Building",
-        status: "Completed",
-        loc: "Wellawaya",
-        desc: "Turnkey construction and interior finishing covering the timber slat reception wall, front elevation, covered porch, glass lobby, and staff workspace hall.",
-        images: ["project1.jpg", "project2.jpg", "project3.jpg", "project4.jpg", "project5.jpg"]
-      }
-    ];
+    const DEFAULT_CISS_NEWS = [{
+      id: "news-wellawaya",
+      date: "Completed Project",
+      title: "Divisional Engineer's (Buildings) Office — Wellawaya",
+      category: "Building", status: "Completed", loc: "Wellawaya",
+      desc: "Turnkey construction and interior finishing covering timber slat reception wall, front elevation, covered porch, glass lobby, and staff workspace hall.",
+      images: ["project1.jpg", "project2.jpg", "project3.jpg", "project4.jpg", "project5.jpg"]
+    }];
 
     function renderNewsEventsCards(items) {
       const grid = document.getElementById("newsEventsGrid");
       if (!grid) return;
-
-      const list = (Array.isArray(items) && items.length ? items : DEFAULT_CISS_NEWS).slice(0, 9);
       grid.innerHTML = "";
-
-      list.forEach((p) => {
+      (items.length ? items : DEFAULT_CISS_NEWS).slice(0, 9).forEach(p => {
         const imgs = Array.isArray(p.images) && p.images.length ? p.images : (p.image ? [p.image] : ["logo.jpg"]);
         const card = document.createElement("article");
         card.className = "news-card";
         card.innerHTML = `
-          <div class="news-card-media">
-            <img src="${escapeAttr(imgs[0])}" alt="${escapeAttr(p.title || "CISS Update")}" loading="lazy" onerror="this.src='logo.jpg'" />
-          </div>
+          <div class="news-card-media"><img src="${escapeAttr(imgs[0])}" alt="${escapeAttr(p.title)}" loading="lazy" onerror="this.src='logo.jpg'" /></div>
           <div class="news-card-body">
             <div class="news-date">${escapeAttr(p.date || p.category || "Update")}</div>
-            <h5 class="news-title">${escapeAttr(p.title || "CISS Engineering Update")}</h5>
-            <p class="news-excerpt">${escapeAttr(p.desc || p.loc || "Latest engineering update from CISS Engineering.")}</p>
+            <h5 class="news-title">${escapeAttr(p.title || "CISS Update")}</h5>
+            <p class="news-excerpt">${escapeAttr(p.desc || p.loc || "Latest update from CISS Engineering.")}</p>
             <button type="button" class="news-read-btn">Read More</button>
           </div>
         `;
@@ -762,356 +622,113 @@
     }
 
     function syncNewsEventsSection() {
-      const merged = [...loadedNewsEvents];
-      const hasFeatured = merged.some(item => String(item.id) === "news-wellawaya");
-      if (!hasFeatured) merged.push(...DEFAULT_CISS_NEWS);
+      let deletedSet = new Set();
+      try { const d = JSON.parse(localStorage.getItem(NEWS_DELETED_KEY) || "[]"); if (Array.isArray(d)) deletedSet = new Set(d.map(String)); } catch {}
+      const merged = [...loadedNewsEvents, ...DEFAULT_CISS_NEWS].filter(n => !deletedSet.has(String(n?.id ?? "")));
       renderNewsEventsCards(merged);
     }
 
-    syncNewsEventsSection();
-
     (async function loadNewsEvents() {
       let deletedSet = new Set();
-      try {
-        const d = JSON.parse(localStorage.getItem(NEWS_DELETED_KEY) || "[]");
-        if (Array.isArray(d)) deletedSet = new Set(d.map(String));
-      } catch {}
+      let remoteDeleted = [];
+      try { const d = JSON.parse(localStorage.getItem(NEWS_DELETED_KEY) || "[]"); if (Array.isArray(d)) deletedSet = new Set(d.map(String)); } catch {}
 
       let savedNews = [];
-
       try {
         const res = await fetch(`${CISS_WORKER_URL}/news?t=${Date.now()}`, { cache: "no-store" });
         if (res.ok) {
           const data = await res.json();
           if (Array.isArray(data)) savedNews = data;
           else if (Array.isArray(data?.items)) savedNews = data.items;
+          if (Array.isArray(data?.deletedIds)) remoteDeleted = data.deletedIds;
         }
       } catch {}
 
+      remoteDeleted.forEach(id => deletedSet.add(String(id)));
+      try { localStorage.setItem(NEWS_DELETED_KEY, JSON.stringify([...deletedSet])); } catch {}
+
       if (!savedNews.length) {
-        try {
-          const cached = JSON.parse(localStorage.getItem(NEWS_STORAGE_KEY) || "[]");
-          if (Array.isArray(cached) && cached.length) savedNews = cached;
-        } catch {}
+        try { const c = JSON.parse(localStorage.getItem(NEWS_STORAGE_KEY) || "[]"); if (Array.isArray(c)) savedNews = c; } catch {}
       }
 
-      savedNews = savedNews.filter(n => !deletedSet.has(String(n?.id ?? "")));
-      if (!savedNews.length) return;
-      loadedNewsEvents = savedNews;
+      loadedNewsEvents = savedNews.filter(n => !deletedSet.has(String(n?.id ?? "")));
       syncNewsEventsSection();
     })();
 
-    function detectProjectStatus(p) {
-      const raw = String(p?.status || '').toLowerCase();
-      if (raw.includes('ongoing') || raw.includes('progress')) return 'Ongoing';
-      if (raw.includes('tender') || raw.includes('plan')) return 'Tender';
-      if (raw.includes('complete')) return 'Completed';
-      const txt = `${p?.title || ''} ${p?.desc || ''}`.toLowerCase();
-      if (/(ongoing|in progress|under construction)/.test(txt)) return 'Ongoing';
-      if (/(tender|bidding|proposal)/.test(txt)) return 'Tender';
-      return 'Completed';
+    function setProjectCategory(category) {
+      activeProjectCategory = category;
+      document.querySelectorAll('#projectFilters .filter-btn').forEach(b => b.classList.toggle('active', b.dataset.category === category));
+      renderFilteredExtraProjects();
     }
 
-    function statusClass(status) {
-      if (status === 'Ongoing') return 'status-ongoing';
-      if (status === 'Tender') return 'status-tender';
-      return 'status-completed';
-    }
-
-    function detectPhotoCategory(p, imgSrc = '') {
-      const photoName = String(imgSrc || '').split('/').pop().split('?')[0].toLowerCase();
-      const projectText = `${p?.title || ''} ${p?.desc || ''} ${p?.loc || ''}`.toLowerCase();
-
-      if (/(canal|tank|wewa|irrigation|bund|spill|sluice|ඇළ|ටැංකි|වැව)/.test(photoName)) return 'Irrigation & Tank';
-      if (/(building|office|house|floor|roof|interior|room|hall|ගොඩනැගිලි|නිවාස)/.test(photoName)) return 'Building';
-      if (/(road|culvert|bridge|crossing|paving|access|පාර|බෝක්කු)/.test(photoName)) return 'Roads & Culverts';
-
-      if (/(canal|tank|wewa|irrigation|bund|spill|sluice|ඇළ|ටැංකි|වැව)/.test(projectText)) return 'Irrigation & Tank';
-      if (/(building|office|house|floor|roof|interior|room|hall|ගොඩනැගිලි|නිවාස)/.test(projectText)) return 'Building';
-      if (/(road|culvert|bridge|crossing|paving|access|පාර|බෝක්කු)/.test(projectText)) return 'Roads & Culverts';
-      if (p && p.category) return String(p.category);
-      return 'Civil Engineering';
-    }
-
-    window.renderFilteredExtraProjects = function () {
+    function renderFilteredExtraProjects() {
       const grid = document.getElementById('extraProjectsGrid');
       const emptyEl = document.getElementById('filterEmptyMsg');
       const q = (document.getElementById('projectSearch')?.value || '').trim().toLowerCase();
       const statusFilter = document.getElementById('projectStatusFilter')?.value || 'All';
       if (!grid) return;
 
-      const photoTiles = [];
-      loadedPublishedProjects.forEach((p, i) => {
+      const tiles = [];
+      loadedPublishedProjects.forEach(p => {
         const status = detectProjectStatus(p);
         if (statusFilter !== 'All' && status !== statusFilter) return;
-
-        const haystack = `${p?.title || ''} ${p?.loc || ''} ${p?.desc || ''} ${p?.category || ''}`.toLowerCase();
-        if (q && !haystack.includes(q)) return;
-
+        const hay = `${p?.title || ''} ${p?.loc || ''} ${p?.desc || ''} ${p?.category || ''}`.toLowerCase();
+        if (q && !hay.includes(q)) return;
         const imgs = Array.isArray(p.images) && p.images.length ? p.images : (p.image ? [p.image] : ['logo.jpg']);
-        imgs.forEach((imgSrc, j) => {
+        imgs.forEach(imgSrc => {
           const cat = detectPhotoCategory(p, imgSrc);
-          if (activeProjectCategory === 'All' || cat === activeProjectCategory) {
-            photoTiles.push({ project: p, imgSrc, cat, status, delay: (i + j) * 50 });
-          }
+          if (activeProjectCategory === 'All' || cat === activeProjectCategory) tiles.push({ project: p, imgSrc, cat, status });
         });
       });
 
       grid.innerHTML = '';
-      photoTiles.forEach(({ project: p, imgSrc, cat, status, delay }) => {
+      tiles.forEach(({ project: p, imgSrc, cat, status }) => {
         const tile = document.createElement('div');
-        tile.className = 'gallery-item reveal show';
-        tile.style.setProperty('--delay', `${delay}ms`);
-        const detail = [status, p.loc, p.desc].filter(Boolean).join(' • ');
+        tile.className = 'gallery-item';
         tile.onclick = () => openProjectModalData({ ...p, images: Array.isArray(p.images) && p.images.length ? p.images : [imgSrc] });
-        tile.innerHTML = `
-          <img src="${escapeAttr(imgSrc)}" alt="${escapeAttr(p.title)}" loading="lazy" onerror="this.src='logo.jpg'" />
-          <div class="gallery-caption">
-            <strong>${escapeAttr(p.title)}</strong>
-            <span>${escapeAttr(detail || cat)}</span>
-          </div>
-        `;
+        tile.innerHTML = `<img src="${escapeAttr(imgSrc)}" alt="${escapeAttr(p.title)}" loading="lazy" onerror="this.src='logo.jpg'" /><div class="gallery-caption"><strong>${escapeAttr(p.title)}</strong><span>${escapeAttr([status, p.loc, p.desc].filter(Boolean).join(' • ') || cat)}</span></div>`;
         grid.appendChild(tile);
       });
-
-      if (emptyEl) {
-        if (photoTiles.length === 0) {
-          emptyEl.textContent = `No matching projects under "${activeProjectCategory}".`;
-          emptyEl.style.display = 'block';
-        } else {
-          emptyEl.style.display = 'none';
-        }
-      }
-    };
-
-    window.setProjectCategory = function (category) {
-      activeProjectCategory = category;
-      document.querySelectorAll('#projectFilters .filter-btn').forEach((btn) => {
-        btn.classList.toggle('active', btn.dataset.category === category);
-      });
-      renderFilteredExtraProjects();
-    };
+      if (emptyEl) { emptyEl.textContent = tiles.length ? '' : `No matching projects under "${activeProjectCategory}".`; emptyEl.style.display = tiles.length ? 'none' : 'block'; }
+    }
 
     (async function loadPublishedProjects() {
       let saved = [];
-      const sourceLabel = 'Latest published site photos';
-
-      try {
-        const res = await fetch(`${CISS_WORKER_URL}/projects?t=${Date.now()}`, { cache: 'no-store' });
-        if (res.ok) {
-          const data = await res.json();
-          if (Array.isArray(data)) saved = data;
-        }
-      } catch {}
-
-      if (!saved.length) {
-        try {
-          const fallback = await fetch(`./projects.json?t=${Date.now()}`, { cache: 'no-store' });
-          if (fallback.ok) {
-            const data = await fallback.json();
-            if (Array.isArray(data) && data.length) saved = data;
-          }
-        } catch {}
-      }
-
+      try { const res = await fetch(`${CISS_WORKER_URL}/projects?t=${Date.now()}`, { cache: 'no-store' }); if (res.ok) { const d = await res.json(); if (Array.isArray(d)) saved = d; } } catch {}
+      if (!saved.length) { try { const f = await fetch(`./projects.json?t=${Date.now()}`, { cache: 'no-store' }); if (f.ok) { const d = await f.json(); if (Array.isArray(d)) saved = d; } } catch {} }
       if (!saved.length) return;
-
       loadedPublishedProjects = saved;
-      const wrap = document.getElementById('extraProjectsWrap');
-      const srcEl = document.getElementById('extraProjectsSource');
-      if (srcEl) srcEl.textContent = sourceLabel;
-      if (wrap) wrap.style.display = 'block';
+      document.getElementById('extraProjectsWrap').style.display = 'block';
       renderFilteredExtraProjects();
-
-      const projectsEl = document.getElementById('statProjectsCount');
-      const photosEl = document.getElementById('statPhotosCount');
-      const totalPhotos = saved.reduce((sum, p) => {
-        const imgs = Array.isArray(p.images) && p.images.length ? p.images : (p.image ? [p.image] : []);
-        return sum + imgs.length;
-      }, 0);
-      if (projectsEl) projectsEl.textContent = String(1 + saved.length);
-      if (photosEl) photosEl.textContent = String(5 + totalPhotos);
+      const totalPhotos = saved.reduce((s, p) => s + (Array.isArray(p.images) ? p.images.length : (p.image ? 1 : 0)), 0);
+      document.getElementById('statProjectsCount').textContent = String(1 + saved.length);
+      document.getElementById('statPhotosCount').textContent = String(5 + totalPhotos);
     })();
 
     window.addEventListener('DOMContentLoaded', () => {
-      requestAnimationFrame(() => document.body.classList.add('loaded'));
       const els = document.querySelectorAll('.reveal');
-      if (!('IntersectionObserver' in window)) { els.forEach(el => el.classList.add('show')); return; }
-      const io = new IntersectionObserver((entries) => {
-        entries.forEach((entry) => { if (entry.isIntersecting) { entry.target.classList.add('show'); io.unobserve(entry.target); } });
-      }, { threshold: 0.12, rootMargin: '0px 0px -30px 0px' });
-      els.forEach((el) => io.observe(el));
+      if (!('IntersectionObserver' in window)) { els.forEach(e => e.classList.add('show')); return; }
+      const io = new IntersectionObserver(entries => entries.forEach(en => { if (en.isIntersecting) { en.target.classList.add('show'); io.unobserve(en.target); } }), { threshold: 0.1 });
+      els.forEach(e => io.observe(e));
     });
 
     (function () {
-      const msgs = document.getElementById('cissChatMsgs');
-      const panel = document.getElementById('cissChatPanel');
-      const sendBtn = document.getElementById('cissChatSend');
-      const inputEl = document.getElementById('cissChatInput');
-      const history = [];
+      const msgs = document.getElementById('cissChatMsgs'), panel = document.getElementById('cissChatPanel'), sendBtn = document.getElementById('cissChatSend'), inputEl = document.getElementById('cissChatInput'), history = [];
       let greeted = false;
-
-      const SCOPE_REFUSAL_SI = 'මට ඒ ගැන access නැහැ. මට CISS Engineering සහ construction/civil engineering වලට අදාළ ප්‍රශ්න වලට විතරයි පිළිතුරු දෙන්න පුළුවන්.';
-      const SCOPE_REFUSAL_EN = "I don't have access to that. I can only answer questions about CISS Engineering and the construction/civil engineering field.";
-
-      const systemInstruction = {
-        parts: [{
-          text:
-            "You are the official desk assistant for CISS Engineering (Sri Lanka). " +
-            "VERIFIED FACTS (NEVER change these): " +
-            "- Office Address: No. 86, Kalulandayaya, Raththanapitiya, Monaragala, Sri Lanka (NOT Wellawaya; Wellawaya is only a featured project site). " +
-            "- Phone / WhatsApp: 076 262 6344. " +
-            "- Email: cissengineering@gmail.com. " +
-            "- Facebook: " + CISS_CONTACT.facebook + " | LinkedIn: " + CISS_CONTACT.linkedin + ". " +
-            "- Services: Buildings & interior fit-outs, Roads & access works, Canals & irrigation works, Water tanks & storage, Engineering consultancy. " +
-            "- Featured project: Divisional Engineer's (Buildings) Office — Wellawaya. " +
-            "RULES: Never mention scraping, limitations, errors, Gemini, AI models, or internal login codes. " +
-            "When asked for contact number/email/address, always include 076 262 6344, cissengineering@gmail.com, and Monaragala address. " +
-            "When asked about projects/updates, share the featured project plus Facebook & LinkedIn links directly. " +
-            "STRICT SCOPE: Only CISS Engineering and construction/civil engineering; otherwise refuse briefly."
-        }]
-      };
-
-      function hasSinhala(text) { return /[\u0D80-\u0DFF]/.test(text); }
-      function isContactQuestion(q) { return /(contact|number|phone|whatsapp|email|mail|address|location|office|කොහෙද|අංක|ඊමේල්|ලිපිනය)/i.test(q); }
-      function isSocialProjectQuestion(q) { return /(facebook|fb|linkedin|project|projects|update|portfolio|වැඩ|ප්‍රොජෙක්ට්)/i.test(q); }
-
-      function isOutOfScopeLocal(q) {
-        const t = q.toLowerCase();
-        const inScope = /(ciss|building|road|canal|irrigation|tank|water|concrete|cement|steel|brick|slab|foundation|boq|quote|quotation|consultancy|wellawaya|monaragala|contact|phone|whatsapp|email|project|site|survey|contractor|civil|construct|facebook|linkedin|ගොඩනැගිලි|පාර|ඇළ|ටැංකි|කොන්ක්‍රීට්|සිමෙන්ති|ඉදිකිරීම්|වැඩ|මිල|අංක)/.test(t);
-        const outScope = /(movie|song|cricket|weather|recipe|joke|crypto|forex|stock|python|javascript|html|president|election|love|gf|girlfriend|math|homework)/.test(t);
-        return outScope && !inScope;
-      }
-
-      function appendFormattedText(container, text) {
-        const cleaned = String(text || '').replace(/\*\s+\*\*/g, '**');
-        const tokenRegex = /(\*\*[^*]+\*\*|https?:\/\/[^\s)]+)/g;
-        let lastIndex = 0;
-        let match;
-        while ((match = tokenRegex.exec(cleaned)) !== null) {
-          if (match.index > lastIndex) container.appendChild(document.createTextNode(cleaned.slice(lastIndex, match.index)));
-          const token = match[0];
-          if (token.startsWith('**') && token.endsWith('**')) {
-            const strong = document.createElement('strong');
-            strong.textContent = token.slice(2, -2);
-            container.appendChild(strong);
-          } else {
-            const a = document.createElement('a');
-            a.href = token;
-            a.target = '_blank';
-            a.rel = 'noopener noreferrer';
-            a.textContent = token.includes('facebook.com') ? 'Facebook' : token.includes('linkedin.com') ? 'LinkedIn' : token;
-            container.appendChild(a);
-          }
-          lastIndex = tokenRegex.lastIndex;
-        }
-        if (lastIndex < cleaned.length) container.appendChild(document.createTextNode(cleaned.slice(lastIndex)));
-      }
-
-      function addMsg(text, who) {
-        const div = document.createElement('div');
-        div.className = `ciss-msg ${who}`;
-        appendFormattedText(div, text);
-        msgs.appendChild(div);
-        msgs.scrollTop = msgs.scrollHeight;
-        return div;
-      }
-
-      function typeMsg(el, text) {
-        return new Promise((resolve) => {
-          const clean = String(text || '').replace(/\*\s+\*\*/g, '**');
-          let i = 0;
-          const step = Math.max(2, Math.ceil(clean.length / 140));
-          function tick() {
-            i = Math.min(clean.length, i + step);
-            el.innerHTML = '';
-            appendFormattedText(el, clean.slice(0, i));
-            msgs.scrollTop = msgs.scrollHeight;
-            if (i < clean.length) setTimeout(tick, 14);
-            else resolve();
-          }
-          tick();
-        });
-      }
-
-      function fallbackReply(q) {
-        if (isOutOfScopeLocal(q)) return hasSinhala(q) ? SCOPE_REFUSAL_SI : SCOPE_REFUSAL_EN;
-        if (isContactQuestion(q)) {
-          return `**CISS Engineering Contact:**\n• Phone / WhatsApp: **${CISS_CONTACT.phone}**\n• Email: **${CISS_CONTACT.email}**\n• Office: **${CISS_CONTACT.address}**`;
-        }
-        if (isSocialProjectQuestion(q)) {
-          return `Featured: **Divisional Engineer's Office — Wellawaya** (#projects).\nMore updates: ${CISS_CONTACT.facebook} | ${CISS_CONTACT.linkedin}`;
-        }
-        return `Services: **Buildings, Roads, Canals, Water Tanks, Consultancy**. Phone: **${CISS_CONTACT.phone}** • Email: **${CISS_CONTACT.email}**`;
-      }
-
-      async function replyFromGemini(userText) {
-        if (isOutOfScopeLocal(userText)) return hasSinhala(userText) ? SCOPE_REFUSAL_SI : SCOPE_REFUSAL_EN;
-        history.push({ role: 'user', parts: [{ text: userText }] });
-        if (!CISS_WORKER_URL) return fallbackReply(userText);
-
-        const res = await fetch(CISS_WORKER_URL, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ model: CISS_MODEL, systemInstruction, contents: history.slice(-10) })
-        });
-        const raw = await res.text();
-        let data = null;
-        try { data = JSON.parse(raw); } catch {}
-        if (!res.ok) throw new Error(data?.error?.message || `HTTP ${res.status}`);
-
-        let reply = data?.candidates?.[0]?.content?.parts?.map(p => p.text || '').join('').trim();
-        if (!reply) throw new Error('Empty response');
-
-        if (isContactQuestion(userText) && !reply.includes('076 262 6344')) {
-          reply += `\n\n• Phone / WhatsApp: **${CISS_CONTACT.phone}**\n• Email: **${CISS_CONTACT.email}**\n• Office: **${CISS_CONTACT.address}**`;
-        }
-        if (isSocialProjectQuestion(userText) && !/facebook\.com|linkedin\.com/i.test(reply)) {
-          reply += `\n\n• Facebook: ${CISS_CONTACT.facebook}\n• LinkedIn: ${CISS_CONTACT.linkedin}`;
-        }
-
-        history.push({ role: 'model', parts: [{ text: reply }] });
-        return reply;
-      }
-
-      window.toggleCissChat = function () {
-        panel.classList.toggle('open');
-        if (panel.classList.contains('open')) {
-          if (!greeted) {
-            greeted = true;
-            addMsg('Ayubowan! Ask about **CISS Engineering** services, **076 262 6344**, projects, or construction.', 'bot');
-          }
-          inputEl.focus();
-        }
-      };
-
-      window.askCiss = function (text) {
-        if (!panel.classList.contains('open')) window.toggleCissChat();
-        sendAiQuestion(text);
-      };
-
-      async function sendAiQuestion(text) {
-        addMsg(text, 'user');
-        const bubble = addMsg('Typing...', 'bot');
-        sendBtn.disabled = true;
+      function addMsg(text, who) { const d = document.createElement('div'); d.className = `ciss-msg ${who}`; d.textContent = text; msgs.appendChild(d); msgs.scrollTop = msgs.scrollHeight; return d; }
+      window.toggleCissChat = () => { panel.classList.toggle('open'); if (panel.classList.contains('open') && !greeted) { greeted = true; addMsg('Ayubowan! Ask about CISS Engineering services, 076 262 6344, or projects.', 'bot'); } };
+      window.askCiss = t => { if (!panel.classList.contains('open')) window.toggleCissChat(); sendQ(t); };
+      async function sendQ(text) {
+        addMsg(text, 'user'); const b = addMsg('Typing...', 'bot'); sendBtn.disabled = true; history.push({ role: 'user', parts: [{ text }] });
         try {
-          const answer = await replyFromGemini(text);
-          await typeMsg(bubble, answer);
-        } catch {
-          await typeMsg(bubble, fallbackReply(text));
-        } finally {
-          sendBtn.disabled = false;
-          msgs.scrollTop = msgs.scrollHeight;
-        }
+          const res = await fetch(CISS_WORKER_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ model: CISS_MODEL, contents: history.slice(-8) }) });
+          const data = await res.json();
+          const reply = data?.candidates?.[0]?.content?.parts?.map(p => p.text || '').join('').trim() || `Call ${CISS_CONTACT.phone} or email ${CISS_CONTACT.email}.`;
+          b.textContent = reply; history.push({ role: 'model', parts: [{ text: reply }] });
+        } catch { b.textContent = `Call ${CISS_CONTACT.phone} or email ${CISS_CONTACT.email}.`; }
+        finally { sendBtn.disabled = false; msgs.scrollTop = msgs.scrollHeight; }
       }
-
-      window.submitCissChat = function (e) {
-        e.preventDefault();
-        const text = inputEl.value.trim();
-        if (!text || sendBtn.disabled) return;
-        inputEl.value = '';
-        sendAiQuestion(text);
-      };
+      window.submitCissChat = e => { e.preventDefault(); const t = inputEl.value.trim(); if (!t || sendBtn.disabled) return; inputEl.value = ''; sendQ(t); };
     })();
   </script>
 </body>
