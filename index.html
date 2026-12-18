@@ -265,59 +265,74 @@
     .hub-search:focus, .hub-select:focus { border-color: var(--accent); }
     .filter-empty { color: var(--muted); font-size: 0.92rem; padding: 10px 0; }
 
-    /* Before / After Comparison Slider */
-    .ba-block { margin-top: 28px; padding-top: 24px; border-top: 1px solid var(--border); }
-    .ba-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 14px; }
-    .ba-head h4 { color: var(--accent); font-size: 1.12rem; }
-    .ba-presets { display: flex; flex-wrap: wrap; gap: 8px; }
-    .ba-stage {
-      position: relative;
-      width: 100%;
-      max-width: 820px;
-      aspect-ratio: 16 / 9;
-      border-radius: 14px;
-      overflow: hidden;
-      border: 1px solid var(--border);
+    /* Quick Project Summary & Stats Strip */
+    .hub-stats-block {
+      margin-top: 28px;
+      padding-top: 24px;
+      border-top: 1px solid var(--border);
+    }
+    .hub-stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 14px;
+    }
+    .hub-stat-card {
       background: var(--card);
-      user-select: none;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
     }
-    .ba-stage img {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      pointer-events: none;
+    .hub-stat-card strong {
+      color: var(--accent);
+      font-size: 1.35rem;
+      line-height: 1.2;
     }
-    .ba-after-wrap {
-      position: absolute;
-      inset: 0;
-      width: 50%;
+    .hub-stat-card span {
+      color: var(--muted);
+      font-size: 0.85rem;
+    }
+
+    /* News & Events Card Grid */
+    .news-events-section { margin-top: 28px; padding-top: 24px; border-top: 1px solid var(--border); }
+    .news-events-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 10px; margin-bottom: 18px; }
+    .news-events-head h4 { color: var(--accent); font-size: 1.2rem; }
+    .news-events-head span { color: var(--muted); font-size: 0.88rem; }
+
+    .news-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+    @media (max-width: 920px) { .news-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 580px) { .news-grid { grid-template-columns: 1fr; } }
+
+    .news-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
       overflow: hidden;
-      border-right: 2px solid var(--accent);
+      display: flex;
+      flex-direction: column;
     }
-    .ba-label {
-      position: absolute;
-      top: 12px;
-      padding: 4px 10px;
-      border-radius: 999px;
-      font-size: 0.76rem;
+    .news-card-media { width: 100%; aspect-ratio: 16 / 10; overflow: hidden; background: var(--surface); }
+    .news-card-media img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 0.3s ease; }
+    .news-card:hover .news-card-media img { transform: scale(1.04); }
+    .news-card-body { padding: 18px; display: flex; flex-direction: column; flex: 1; gap: 8px; }
+    .news-date { font-size: 0.82rem; color: var(--accent); font-weight: 600; }
+    .news-title { font-size: 1rem; font-weight: 800; line-height: 1.35; color: var(--text); text-transform: uppercase; }
+    .news-excerpt { font-size: 0.9rem; color: var(--muted); flex: 1; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+    .news-read-btn {
+      align-self: flex-start;
+      margin-top: 6px;
+      padding: 8px 16px;
+      border-radius: 6px;
+      border: none;
+      background: var(--accent);
+      color: #111;
+      font-size: 0.84rem;
       font-weight: 700;
-      background: rgba(15, 17, 21, 0.82);
-      color: #fff;
-      border: 1px solid rgba(255, 255, 255, 0.18);
-      z-index: 3;
+      cursor: pointer;
     }
-    .ba-label.before { right: 12px; }
-    .ba-label.after { left: 12px; color: var(--accent); }
-    .ba-range {
-      position: relative;
-      width: 100%;
-      max-width: 820px;
-      margin-top: 12px;
-      accent-color: var(--accent);
-      cursor: ew-resize;
-    }
+    .news-read-btn:hover { background: var(--accent-dark); }
 
     /* Project Details Modal */
     .project-modal {
@@ -564,23 +579,33 @@
           <div id="filterEmptyMsg" class="filter-empty" style="display:none;"></div>
         </div>
 
-        <div class="ba-block">
-          <div class="ba-head">
-            <h4>Before &amp; After Comparison Slider</h4>
-            <div class="ba-presets">
-              <button type="button" class="filter-btn active" onclick="setBaPair('project2.jpg', 'project1.jpg', 'Elevation vs Reception', this)">Elevation vs Reception</button>
-              <button type="button" class="filter-btn" onclick="setBaPair('project3.jpg', 'project4.jpg', 'Porch vs Lobby', this)">Porch vs Lobby</button>
+        <div class="hub-stats-block">
+          <div class="hub-stats-grid">
+            <div class="hub-stat-card">
+              <strong id="statProjectsCount">1+</strong>
+              <span>Featured &amp; Live Sites</span>
+            </div>
+            <div class="hub-stat-card">
+              <strong id="statPhotosCount">5+</strong>
+              <span>Gallery Photos</span>
+            </div>
+            <div class="hub-stat-card">
+              <strong>Monaragala</strong>
+              <span>Primary Service Hub</span>
+            </div>
+            <div class="hub-stat-card">
+              <a href="quote.html" class="btn btn-sm">Get Estimate</a>
+              <span>BOQ &amp; Tender Support</span>
             </div>
           </div>
-          <div class="ba-stage" id="baStage">
-            <img id="baBeforeImg" src="project2.jpg" alt="Before comparison" />
-            <div class="ba-after-wrap" id="baAfterWrap">
-              <img id="baAfterImg" src="project1.jpg" alt="After comparison" />
-            </div>
-            <span class="ba-label after">After / Interior</span>
-            <span class="ba-label before">Site View</span>
+        </div>
+
+        <div class="news-events-section" id="newsEventsSection">
+          <div class="news-events-head">
+            <h4>News &amp; Events</h4>
+            <span>Latest site milestones, notices &amp; updates</span>
           </div>
-          <input type="range" min="0" max="100" value="50" class="ba-range" id="baRange" aria-label="Before and after slider" oninput="updateBaSlider(this.value)" />
+          <div class="news-grid" id="newsEventsGrid"></div>
         </div>
       </div>
     </section>
@@ -716,20 +741,6 @@
       }[m]));
     }
 
-    // Before / After Slider
-    window.updateBaSlider = function (val) {
-      const wrap = document.getElementById('baAfterWrap');
-      if (wrap) wrap.style.width = `${val}%`;
-    };
-    window.setBaPair = function (beforeSrc, afterSrc, label, btn) {
-      document.getElementById('baBeforeImg').src = beforeSrc;
-      document.getElementById('baAfterImg').src = afterSrc;
-      document.getElementById('baRange').value = 50;
-      updateBaSlider(50);
-      document.querySelectorAll('.ba-presets .filter-btn').forEach((b) => b.classList.remove('active'));
-      if (btn) btn.classList.add('active');
-    };
-
     // Project Details Modal
     function openProjectModalData(project) {
       const imgs = Array.isArray(project.images) && project.images.length
@@ -790,6 +801,68 @@
 
     let loadedPublishedProjects = [];
     let activeProjectCategory = 'All';
+
+    const DEFAULT_CISS_NEWS = [
+      {
+        id: "news-wellawaya",
+        date: "Completed Project",
+        title: "Divisional Engineer's (Buildings) Office — Wellawaya",
+        category: "Building",
+        status: "Completed",
+        loc: "Wellawaya",
+        desc: "Turnkey construction and interior finishing covering the timber slat reception wall, front elevation, covered porch, glass lobby, and staff workspace hall.",
+        images: ["project1.jpg", "project2.jpg", "project3.jpg", "project4.jpg", "project5.jpg"]
+      },
+      {
+        id: "news-tenders",
+        date: "2026 Notices",
+        title: "Supplier & Subcontractor Registration Open",
+        category: "Civil Engineering",
+        status: "Tender",
+        loc: "Monaragala",
+        desc: "Applications are invited from material suppliers, equipment owners, and civil subcontractors for upcoming building, road, and irrigation works.",
+        images: ["project2.jpg", "project3.jpg"]
+      },
+      {
+        id: "news-infra",
+        date: "Service Focus",
+        title: "Building, Road, Canal & Water Tank Delivery",
+        category: "Irrigation & Tank",
+        status: "Ongoing",
+        loc: "Monaragala & Wellawaya",
+        desc: "End-to-end BOQ preparation, structural supervision, canal lining, and elevated/ground water storage solutions across Uva Province.",
+        images: ["project4.jpg", "project5.jpg"]
+      }
+    ];
+
+    function renderNewsEventsCards(projects) {
+      const grid = document.getElementById("newsEventsGrid");
+      if (!grid) return;
+
+      const list = (Array.isArray(projects) && projects.length ? projects : DEFAULT_CISS_NEWS).slice(0, 6);
+      grid.innerHTML = "";
+
+      list.forEach((p) => {
+        const imgs = Array.isArray(p.images) && p.images.length ? p.images : (p.image ? [p.image] : ["logo.jpg"]);
+        const card = document.createElement("article");
+        card.className = "news-card";
+        card.innerHTML = `
+          <div class="news-card-media">
+            <img src="${escapeAttr(imgs[0])}" alt="${escapeAttr(p.title || "CISS Update")}" loading="lazy" onerror="this.src='logo.jpg'" />
+          </div>
+          <div class="news-card-body">
+            <div class="news-date">${escapeAttr(p.date || p.category || "Update")}</div>
+            <h5 class="news-title">${escapeAttr(p.title || "CISS Engineering Update")}</h5>
+            <p class="news-excerpt">${escapeAttr(p.desc || p.loc || "Latest engineering update from CISS Engineering.")}</p>
+            <button type="button" class="news-read-btn">Read More</button>
+          </div>
+        `;
+        card.querySelector(".news-read-btn").onclick = () => openProjectModalData({ ...p, images: imgs });
+        grid.appendChild(card);
+      });
+    }
+
+    renderNewsEventsCards(DEFAULT_CISS_NEWS);
 
     function detectProjectStatus(p) {
       const raw = String(p?.status || '').toLowerCase();
@@ -907,11 +980,21 @@
       if (!saved.length) return;
 
       loadedPublishedProjects = saved;
+      renderNewsEventsCards(saved);
       const wrap = document.getElementById('extraProjectsWrap');
       const srcEl = document.getElementById('extraProjectsSource');
       if (srcEl) srcEl.textContent = sourceLabel;
       if (wrap) wrap.style.display = 'block';
       renderFilteredExtraProjects();
+
+      const projectsEl = document.getElementById('statProjectsCount');
+      const photosEl = document.getElementById('statPhotosCount');
+      const totalPhotos = saved.reduce((sum, p) => {
+        const imgs = Array.isArray(p.images) && p.images.length ? p.images : (p.image ? [p.image] : []);
+        return sum + imgs.length;
+      }, 0);
+      if (projectsEl) projectsEl.textContent = String(1 + saved.length);
+      if (photosEl) photosEl.textContent = String(5 + totalPhotos);
     })();
 
     window.addEventListener('DOMContentLoaded', () => {
