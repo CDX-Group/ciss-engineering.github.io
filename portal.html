@@ -2,9 +2,15 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Portal Login | CISS Engineering</title>
   <meta name="robots" content="noindex, nofollow" />
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#041028" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="CISS Portal" />
+  <link rel="apple-touch-icon" href="logo.jpg" />
   <link id="dynamic-favicon" rel="icon" type="image/png" href="logo.jpg" />
   <script>
     (function () {
@@ -23,7 +29,7 @@
   <style>
     :root { --glass: rgba(6,17,42,0.88); --gold-bright: #facc15; --border-gold: rgba(250,204,21,0.88); --text: #f8fafc; --muted: #cbd5e1; }
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-    body { min-height: 100vh; font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif; color: var(--text); background: #041028; overflow-x: hidden; }
+    body { min-height: 100vh; font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif; color: var(--text); background: #041028; overflow-x: hidden; padding-top: env(safe-area-inset-top); padding-bottom: env(safe-area-inset-bottom); }
     .eng-scene { position: fixed; inset: 0; z-index: 0; pointer-events: none; background: radial-gradient(circle at 50% 48%, rgba(6,17,42,0.25), rgba(4,14,38,0.8) 72%), url("login-bg.jpg") center / cover no-repeat; }
     header { position: relative; z-index: 10; max-width: 1280px; margin: 0 auto; padding: 20px 28px; display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; }
     .brand { display: flex; align-items: center; gap: 14px; text-decoration: none; color: var(--gold-bright); font-weight: 800; font-size: 1.15rem; }
@@ -357,6 +363,12 @@
 
     $('codeInput').addEventListener('keydown', e => { if (e.key === 'Enter') login(); });
     render();
+
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('/sw.js').catch(() => {});
+      });
+    }
   </script>
 </body>
 </html>
