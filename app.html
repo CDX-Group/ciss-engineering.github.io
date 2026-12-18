@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>CISS App</title>
+  <meta name="robots" content="noindex, nofollow" />
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#041028" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="CISS" />
+  <link rel="apple-touch-icon" href="logo.jpg" />
+  <style>
+    :root {
+      --bg: #040d21;
+      --surface: rgba(15, 28, 56, 0.78);
+      --card: rgba(19, 36, 72, 0.85);
+      --gold: #facc15;
+      --gold-dark: #d97706;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --border: rgba(255, 255, 255, 0.12);
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      width: 100%; height: 100%; overflow: hidden;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+      background: var(--bg); color: var(--text);
+      touch-action: pan-y; -webkit-text-size-adjust: 100%;
+    }
+
+    .app-shell {
+      display: flex; flex-direction: column; height: 100dvh; width: 100%;
+      background: radial-gradient(circle at 50% 0%, rgba(250, 204, 21, 0.12), transparent 45%), var(--bg);
+    }
+
+    /* Native iOS Top Bar */
+    .ios-header {
+      padding: calc(var(--safe-top) + 12px) 18px 12px;
+      background: rgba(6, 17, 42, 0.82);
+      backdrop-filter: blur(22px); -webkit-backdrop-filter: blur(22px);
+      border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between; flex-shrink: 0;
+    }
+    .ios-brand { display: flex; align-items: center; gap: 10px; }
+    .ios-brand img { width: 34px; height: 34px; border-radius: 50%; background: #fff; padding: 2px; border: 2px solid var(--gold); object-fit: contain; }
+    .ios-brand h1 { font-size: 1.05rem; font-weight: 800; letter-spacing: 0.2px; }
+    .ios-logout { background: rgba(244, 63, 94, 0.16); color: #fda4af; border: 1px solid rgba(251, 113, 133, 0.35); padding: 6px 12px; border-radius: 999px; font-size: 0.78rem; font-weight: 700; cursor: pointer; }
+
+    /* Scrollable App Content */
+    .app-content {
+      flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch;
+      padding: 16px 16px calc(var(--safe-bottom) + 92px);
+    }
+
+    /* Login Screen */
+    .login-screen {
+      height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center;
+      padding: 24px 20px calc(var(--safe-bottom) + 24px); text-align: center;
+    }
+    .login-logo { width: 96px; height: 96px; border-radius: 26px; background: #fff; padding: 10px; margin-bottom: 20px; border: 3px solid var(--gold); box-shadow: 0 18px 40px rgba(0, 0, 0, 0.5); object-fit: contain; }
+    .login-screen h2 { font-size: 1.65rem; font-weight: 800; margin-bottom: 6px; }
+    .login-screen p { color: var(--muted); font-size: 0.92rem; margin-bottom: 24px; }
+    .pin-input {
+      width: 100%; max-width: 300px; padding: 15px 18px; border-radius: 16px;
+      border: 1.5px solid rgba(250, 204, 21, 0.65); background: rgba(10, 22, 48, 0.9);
+      color: #fff; font-size: 16px; text-align: center; letter-spacing: 8px; outline: none; margin-bottom: 12px;
+    }
+    .ios-btn {
+      width: 100%; max-width: 300px; padding: 15px; border-radius: 16px; border: none;
+      background: linear-gradient(135deg, var(--gold), var(--gold-dark));
+      color: #091122; font-size: 1rem; font-weight: 800; cursor: pointer;
+    }
+    .ios-btn:active { transform: scale(0.98); }
+    .err { color: #fda4af; font-size: 0.85rem; min-height: 20px; margin-bottom: 8px; }
+
+    /* Cards & Lists */
+    .welcome-card {
+      background: linear-gradient(135deg, rgba(250, 204, 21, 0.2), rgba(15, 28, 56, 0.92));
+      border: 1px solid rgba(250, 204, 21, 0.4); border-radius: 22px; padding: 18px; margin-bottom: 16px;
+    }
+    .welcome-card small { color: var(--gold); font-weight: 700; font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.8px; }
+    .welcome-card h2 { font-size: 1.45rem; font-weight: 800; margin-top: 4px; }
+
+    .quick-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 18px; }
+    .q-tile {
+      background: var(--card); border: 1px solid var(--border); border-radius: 18px;
+      padding: 16px 14px; text-align: left; color: var(--text); text-decoration: none;
+      display: flex; flex-direction: column; gap: 6px; cursor: pointer;
+    }
+    .q-tile:active { transform: scale(0.97); }
+    .q-tile strong { font-size: 0.95rem; }
+    .q-tile span { font-size: 0.76rem; color: var(--muted); }
+
+    .section-label { font-size: 0.82rem; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.6px; margin: 14px 0 8px; }
+    .list-item {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
+      padding: 14px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; gap: 10px;
+    }
+    .list-item h4 { font-size: 0.95rem; font-weight: 700; margin-bottom: 3px; }
+    .list-item small { color: var(--muted); font-size: 0.78rem; }
+    .pill-del { background: rgba(244, 63, 94, 0.16); color: #fda4af; border: 1px solid rgba(251, 113, 133, 0.35); padding: 6px 11px; border-radius: 999px; font-size: 0.75rem; font-weight: 700; cursor: pointer; flex-shrink: 0; }
+
+    /* Form inside tabs */
+    .form-card { background: var(--card); border: 1px solid var(--border); border-radius: 18px; padding: 14px; margin-bottom: 14px; display: grid; gap: 10px; }
+    .form-card input, .form-card textarea, .form-card select {
+      width: 100%; padding: 11px 12px; border-radius: 12px; border: 1px solid var(--border);
+      background: rgba(4, 13, 33, 0.9); color: #fff; font-size: 16px; outline: none;
+    }
+
+    /* Native iOS Bottom Tab Bar */
+    .ios-tabbar {
+      position: fixed; left: 0; right: 0; bottom: 0; z-index: 50;
+      padding: 8px 10px calc(var(--safe-bottom) + 8px);
+      background: rgba(6, 17, 42, 0.88);
+      backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px);
+      border-top: 1px solid var(--border);
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px;
+    }
+    .tab-btn {
+      background: none; border: none; color: var(--muted); font-size: 0.7rem; font-weight: 600;
+      display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 6px 4px; border-radius: 12px; cursor: pointer;
+    }
+    .tab-btn svg { width: 22px; height: 22px; stroke: currentColor; fill: none; stroke-width: 2; }
+    .tab-btn.active { color: var(--gold); }
+
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Login Screen -->
+    <div id="loginScreen" class="login-screen">
+      <img src="logo.jpg" alt="CISS" class="login-logo" />
+      <h2>CISS Engineering</h2>
+      <p>Enter your staff passcode to continue</p>
+      <input type="password" id="codeInput" class="pin-input" placeholder="••••" maxlength="10" autocomplete="off" />
+      <div id="errMsg" class="err"></div>
+      <button type="button" id="loginBtn" class="ios-btn" onclick="login()">Unlock App</button>
+    </div>
+
+    <!-- Main App UI -->
+    <div id="mainApp" class="hidden" style="display:flex;flex-direction:column;height:100%;">
+      <header class="ios-header">
+        <div class="ios-brand">
+          <img src="logo.jpg" alt="CISS" />
+          <h1 id="headerTitle">CISS Portal</h1>
+        </div>
+        <button type="button" class="ios-logout" onclick="logout()">Logout</button>
+      </header>
+
+      <main class="app-content">
+        <!-- Tab 1: Home -->
+        <section id="tab-home">
+          <div class="welcome-card">
+            <small>Management Hub</small>
+            <h2 id="userGreeting">Hello!</h2>
+          </div>
+          <div class="quick-grid">
+            <a class="q-tile" href="paysheet.html"><strong>Pay Slip</strong><span>Generate PDF</span></a>
+            <a class="q-tile" href="staff-chat.html?mode=staff"><strong>Chat Inbox</strong><span>Customer Support</span></a>
+            <button type="button" class="q-tile" onclick="switchTab('projects')"><strong>Projects</strong><span>Add / Manage</span></button>
+            <button type="button" class="q-tile" onclick="switchTab('news')"><strong>News</strong><span>Post Updates</span></button>
+          </div>
+          <div class="section-label">Quick Access</div>
+          <a class="list-item" href="index.html" style="text-decoration:none;color:inherit;">
+            <div><h4>Open Public Website</h4><small>cissengineering.com</small></div>
+            <span style="color:var(--gold);font-weight:800;">›</span>
+          </a>
+        </section>
+
+        <!-- Tab 2: Projects -->
+        <section id="tab-projects" class="hidden">
+          <div class="form-card">
+            <input type="text" id="pTitle" placeholder="Project Title" />
+            <input type="text" id="pLoc" placeholder="Location (e.g. Wellawaya)" />
+            <select id="pStatus"><option>Completed</option><option>Ongoing</option><option>Tender</option></select>
+            <textarea id="pDesc" rows="2" placeholder="Short description..."></textarea>
+            <button type="button" class="ios-btn" style="max-width:none;" onclick="saveProject()">Save Project</button>
+          </div>
+          <div class="section-label">Published Projects</div>
+          <div id="projList"></div>
+        </section>
+
+        <!-- Tab 3: News -->
+        <section id="tab-news" class="hidden">
+          <div class="form-card">
+            <input type="text" id="nTitle" placeholder="News Headline" />
+            <input type="text" id="nDate" placeholder="Date (e.g. Dec 18, 2026)" />
+            <input type="text" id="nLoc" placeholder="Location" />
+            <textarea id="nDesc" rows="2" placeholder="Details..."></textarea>
+            <button type="button" class="ios-btn" style="max-width:none;" onclick="saveNews()">Publish News</button>
+          </div>
+          <div class="section-label">News &amp; Events</div>
+          <div id="newsList"></div>
+        </section>
+
+        <!-- Tab 4: Chat -->
+        <section id="tab-chat" class="hidden">
+          <div class="welcome-card">
+            <small>Live Support</small>
+            <h2>Customer Inbox</h2>
+          </div>
+          <a class="ios-btn" style="display:block;text-align:center;text-decoration:none;max-width:none;" href="staff-chat.html?mode=staff">Open Live Chat Desk</a>
+        </section>
+      </main>
+
+      <!-- Bottom Tab Bar -->
+      <nav class="ios-tabbar">
+        <button type="button" class="tab-btn active" data-tab="home" onclick="switchTab('home')">
+          <svg viewBox="0 0 24 24"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>
+          <span>Home</span>
+        </button>
+        <button type="button" class="tab-btn" data-tab="projects" onclick="switchTab('projects')">
+          <svg viewBox="0 0 24 24"><path d="M3 7h18M3 12h18M3 17h18"/></svg>
+          <span>Projects</span>
+        </button>
+        <button type="button" class="tab-btn" data-tab="news" onclick="switchTab('news')">
+          <svg viewBox="0 0 24 24"><path d="M4 5h16v14H4zM8 9h8M8 13h6"/></svg>
+          <span>News</span>
+        </button>
+        <button type="button" class="tab-btn" data-tab="chat" onclick="switchTab('chat')">
+          <svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+          <span>Chat</span>
+        </button>
+      </nav>
+    </div>
+  </div>
+
+  <script>
+    const CISS_WORKER_URL = "https://ciss-gemini-proxy.chamoddeshan52.workers.dev";
+    const USER_KEY = "ciss_ios_user", TOKEN_KEY = "ciss_ios_token";
+    const NEWS_KEY = "ciss_published_news", NEWS_DEL_KEY = "ciss_deleted_news_ids";
+    const $ = id => document.getElementById(id);
+    const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+
+    let projects = [], news = [];
+
+    function getUser() { try { return JSON.parse(localStorage.getItem(USER_KEY) || "null"); } catch { return null; } }
+
+    function renderApp() {
+      const u = getUser();
+      $("loginScreen").classList.toggle("hidden", !!u);
+      $("mainApp").classList.toggle("hidden", !u);
+      if (u) {
+        $("userGreeting").textContent = `Hello ${u.name}`;
+        loadProjects();
+        loadNews();
+      }
+    }
+
+    async function login() {
+      const code = $("codeInput").value.trim();
+      if (!code) { $("errMsg").textContent = "Enter passcode."; return; }
+      $("loginBtn").disabled = true; $("errMsg").textContent = "Verifying...";
+      try {
+        const res = await fetch(`${CISS_WORKER_URL}/auth-login`, {
+          method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ code })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || !data.ok || !data.user) { $("errMsg").textContent = data.error || "Invalid code."; return; }
+        localStorage.setItem(USER_KEY, JSON.stringify(data.user));
+        if (data.token) localStorage.setItem(TOKEN_KEY, data.token);
+        $("errMsg").textContent = "";
+        renderApp();
+      } catch { $("errMsg").textContent = "Connection error."; }
+      finally { $("loginBtn").disabled = false; }
+    }
+
+    function logout() {
+      localStorage.removeItem(USER_KEY); localStorage.removeItem(TOKEN_KEY);
+      $("codeInput").value = ""; renderApp();
+    }
+
+    function switchTab(name) {
+      ["home", "projects", "news", "chat"].forEach(t => $("tab-" + t).classList.toggle("hidden", t !== name));
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === name));
+      $("headerTitle").textContent = name === "home" ? "CISS Portal" : name.charAt(0).toUpperCase() + name.slice(1);
+    }
+
+    async function loadProjects() {
+      try {
+        const res = await fetch(`${CISS_WORKER_URL}/projects?t=${Date.now()}`, { cache: "no-store" });
+        if (res.ok) { const d = await res.json(); if (Array.isArray(d)) projects = d; }
+      } catch {}
+      $("projList").innerHTML = projects.length ? projects.map((p, i) => `
+        <div class="list-item">
+          <div><h4>${esc(p.title)}</h4><small>${esc(p.status || "Completed")} • ${esc(p.loc || "")}</small></div>
+          <button type="button" class="pill-del" onclick="delProject('${esc(p.id ?? "")}', ${i})">Delete</button>
+        </div>`).join("") : '<small style="color:var(--muted)">No projects yet.</small>';
+    }
+
+    async function saveProject() {
+      const title = $("pTitle").value.trim(); if (!title) return;
+      const item = { id: String(Date.now()), action: "create", title, loc: $("pLoc").value.trim(), status: $("pStatus").value, desc: $("pDesc").value.trim(), images: ["project1.jpg"], date: new Date().toLocaleDateString("en-GB") };
+      projects = [item, ...projects];
+      $("pTitle").value = ""; $("pLoc").value = ""; $("pDesc").value = "";
+      try { await fetch(`${CISS_WORKER_URL}/publish-project`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(item) }); } catch {}
+      loadProjects();
+    }
+
+    async function delProject(id, i) {
+      projects = projects.filter((p, idx) => idx !== i && String(p.id) !== String(id));
+      try { await fetch(`${CISS_WORKER_URL}/publish-project`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "delete", id, index: i }) }); } catch {}
+      loadProjects();
+    }
+
+    async function loadNews() {
+      let del = new Set();
+      try { del = new Set((JSON.parse(localStorage.getItem(NEWS_DEL_KEY) || "[]")).map(String)); } catch {}
+      let list = [];
+      try { list = JSON.parse(localStorage.getItem(NEWS_KEY) || "[]"); } catch {}
+      try {
+        const res = await fetch(`${CISS_WORKER_URL}/news?t=${Date.now()}`, { cache: "no-store" });
+        if (res.ok) {
+          const data = await res.json();
+          const remote = Array.isArray(data) ? data : (Array.isArray(data?.items) ? data.items : []);
+          if (remote.length) list = remote;
+        }
+      } catch {}
+      news = list.filter(n => !del.has(String(n?.id ?? "")));
+      $("newsList").innerHTML = news.length ? news.map((n, i) => `
+        <div class="list-item">
+          <div><h4>${esc(n.title)}</h4><small>${esc(n.date || "")} • ${esc(n.loc || "")}</small></div>
+          <button type="button" class="pill-del" onclick="delNews('${esc(n.id ?? "")}', ${i})">Delete</button>
+        </div>`).join("") : '<small style="color:var(--muted)">No news yet.</small>';
+    }
+
+    async function saveNews() {
+      const title = $("nTitle").value.trim(); if (!title) return;
+      const item = { id: "news-" + Date.now(), action: "create", title, date: $("nDate").value.trim() || new Date().toLocaleDateString("en-GB"), loc: $("nLoc").value.trim(), desc: $("nDesc").value.trim(), images: ["project1.jpg"] };
+      news = [item, ...news]; localStorage.setItem(NEWS_KEY, JSON.stringify(news));
+      $("nTitle").value = ""; $("nDate").value = ""; $("nLoc").value = ""; $("nDesc").value = "";
+      try { await fetch(`${CISS_WORKER_URL}/publish-news`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(item) }); } catch {}
+      loadNews();
+    }
+
+    async function delNews(id, i) {
+      let del = [];
+      try { del = JSON.parse(localStorage.getItem(NEWS_DEL_KEY) || "[]"); } catch {}
+      del.push(String(id)); localStorage.setItem(NEWS_DEL_KEY, JSON.stringify([...new Set(del)]));
+      news = news.filter((n, idx) => idx !== i && String(n?.id ?? "") !== String(id));
+      localStorage.setItem(NEWS_KEY, JSON.stringify(news));
+      try { await fetch(`${CISS_WORKER_URL}/publish-news`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "delete", id, index: i }) }); } catch {}
+      loadNews();
+    }
+
+    // Zoom lock
+    document.addEventListener("gesturestart", e => e.preventDefault(), { passive: false });
+    document.addEventListener("touchmove", e => { if (e.touches && e.touches.length > 1) e.preventDefault(); }, { passive: false });
+    $("codeInput").addEventListener("keydown", e => { if (e.key === "Enter") login(); });
+
+    renderApp();
+    if ("serviceWorker" in navigator) window.addEventListener("load", () => navigator.serviceWorker.register("/sw.js").catch(() => {}));
+  </script>
+</body>
+</html>
