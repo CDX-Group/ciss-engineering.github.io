@@ -873,7 +873,10 @@
         }
       } catch {}
 
-      publishedNews = list.filter(n => !deletedSet.has(String(n?.id ?? '')));
+      publishedNews = list
+        .map((n, i) => ({ ...n, id: n?.id ?? `news-idx-${i}` }))
+        .filter(n => !deletedSet.has(String(n.id)));
+
       writeLocalNews(publishedNews);
       renderNewsList();
     }
@@ -922,7 +925,9 @@
         const data = await res.json().catch(() => ({}));
         if (res.ok && Array.isArray(data.items)) {
           const deletedSet = new Set(readDeletedNewsIds());
-          publishedNews = data.items.filter(n => !deletedSet.has(String(n?.id ?? '')));
+          publishedNews = data.items
+            .map((n, i) => ({ ...n, id: n?.id ?? `news-idx-${i}` }))
+            .filter(n => !deletedSet.has(String(n.id)));
         } else {
           publishedNews = [newItem, ...publishedNews];
         }
@@ -944,17 +949,21 @@
     }
 
     async function deleteNewsEvent(id, index, btnEl) {
-      if (!confirm('Delete this news/event item?')) return;
-      if (btnEl) { btnEl.disabled = true; btnEl.textContent = 'Deleting...'; }
-
       const target = publishedNews[index] || publishedNews.find(n => String(n?.id ?? '') === String(id ?? ''));
-      const targetId = String(target?.id ?? id ?? '');
+      const targetId = String(target?.id ?? id ?? `news-idx-${index}`);
 
-      if (targetId) {
-        const deleted = readDeletedNewsIds();
-        deleted.push(targetId);
-        writeDeletedNewsIds(deleted);
+      if (btnEl) {
+        btnEl.disabled = true;
+        btnEl.textContent = 'Deleting...';
       }
+
+      const deleted = readDeletedNewsIds();
+      deleted.push(targetId);
+      writeDeletedNewsIds(deleted);
+
+      publishedNews = publishedNews.filter((n, i) => i !== index && String(n?.id ?? '') !== targetId);
+      writeLocalNews(publishedNews);
+      renderNewsList();
 
       try {
         const res = await fetch(`${CISS_WORKER_URL}/publish-news`, {
@@ -965,32 +974,43 @@
         const data = await res.json().catch(() => ({}));
         if (res.ok && Array.isArray(data.items)) {
           const deletedSet = new Set(readDeletedNewsIds());
-          publishedNews = data.items.filter(n => !deletedSet.has(String(n?.id ?? '')));
-        } else {
-          publishedNews = publishedNews.filter((n, i) => i !== index && String(n?.id ?? '') !== targetId);
+          publishedNews = data.items
+            .map((n, i) => ({ ...n, id: n?.id ?? `news-idx-${i}` }))
+            .filter(n => !deletedSet.has(String(n.id)));
+          writeLocalNews(publishedNews);
+          renderNewsList();
         }
-      } catch {
-        publishedNews = publishedNews.filter((n, i) => i !== index && String(n?.id ?? '') !== targetId);
-      }
-
-      writeLocalNews(publishedNews);
-      renderNewsList();
+      } catch {}
     }
 
     function renderNewsList() {
-      $('newsList').innerHTML = publishedNews.length
-        ? publishedNews.map((n, idx) => {
-            const imgs = Array.isArray(n.images) && n.images.length ? n.images : (n.image ? [n.image] : ['logo.jpg']);
-            return `
-              <div class="staff-row">
-                <img src="${escapeHtml(imgs[0])}" alt="${escapeHtml(n.title)}" style="width:64px;height:48px;object-fit:cover;border-radius:8px;flex-shrink:0;" />
-                <span style="flex:1"><strong>${escapeHtml(n.title)}</strong><br><small style="color:#cbd5e1">${escapeHtml(n.loc || '')} ${n.desc ? '— ' + escapeHtml(n.desc) : ''}</small></span>
-                <small>${escapeHtml(n.date || '')}</small>
-                <button type="button" class="glass-pill" style="padding:5px 10px;font-size:0.78rem;" onclick="deleteNewsEvent(${JSON.stringify(n.id ?? '')}, ${idx}, this)">Delete</button>
-              </div>
-            `;
-          }).join('')
-        : '<small style="color:#cbd5e1">No published news/events yet.</small>';
+      const container = $('newsList');
+      if (!container) return;
+
+      if (!publishedNews.length) {
+        container.innerHTML = '<small style="color:#cbd5e1">No published news/events yet.</small>';
+        return;
+      }
+
+      container.innerHTML = publishedNews.map((n, idx) => {
+        const imgs = Array.isArray(n.images) && n.images.length ? n.images : (n.image ? [n.image] : ['logo.jpg']);
+        return `
+          <div class="staff-row" data-news-idx="${idx}">
+            <img src="${escapeHtml(imgs[0])}" alt="${escapeHtml(n.title)}" style="width:64px;height:48px;object-fit:cover;border-radius:8px;flex-shrink:0;" />
+            <span style="flex:1"><strong>${escapeHtml(n.title)}</strong><br><small style="color:#cbd5e1">${escapeHtml(n.loc || '')} ${n.desc ? '— ' + escapeHtml(n.desc) : ''}</small></span>
+            <small>${escapeHtml(n.date || '')}</small>
+            <button type="button" class="glass-pill news-del-btn" data-id="${escapeHtml(n.id ?? '')}" data-index="${idx}" style="padding:5px 10px;font-size:0.78rem;">Delete</button>
+          </div>
+        `;
+      }).join('');
+
+      container.querySelectorAll('.news-del-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const idx = Number(btn.dataset.index);
+          const id = btn.dataset.id;
+          deleteNewsEvent(id, idx, btn);
+        });
+      });
     }
 
     sessionStorage.removeItem(SESSION_KEY);
