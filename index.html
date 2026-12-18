@@ -188,6 +188,7 @@
 
     .btn { display: inline-block; padding: 12px 22px; border-radius: 8px; font-weight: 600; background: var(--accent); color: #111; transition: 0.2s ease; border: none; cursor: pointer; font-size: 0.96rem; }
     .btn:hover { background: var(--accent-dark); transform: translateY(-2px); }
+    .btn-sm { padding: 8px 14px; font-size: 0.84rem; border-radius: 8px; }
     .btn-outline { background: rgba(255, 255, 255, 0.04); color: var(--text); border: 1px solid var(--border); }
     .btn-outline:hover { border-color: var(--accent); color: var(--accent); }
 
@@ -210,7 +211,12 @@
     .project-feature { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 28px; }
     .project-header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 14px; }
     .project-header h3 { color: var(--accent); font-size: 1.35rem; }
+    .project-badges { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
     .project-tag { font-size: 0.82rem; padding: 4px 10px; border-radius: 6px; background: rgba(245, 166, 35, 0.14); color: var(--accent); font-weight: 600; }
+    .status-pill { font-size: 0.78rem; padding: 4px 10px; border-radius: 999px; font-weight: 700; border: 1px solid transparent; }
+    .status-completed { background: rgba(34, 197, 94, 0.15); color: #4ade80; border-color: rgba(74, 222, 128, 0.35); }
+    .status-ongoing { background: rgba(56, 189, 248, 0.15); color: #7dd3fc; border-color: rgba(125, 211, 252, 0.35); }
+    .status-tender { background: rgba(245, 166, 35, 0.15); color: #fbbf24; border-color: rgba(251, 191, 36, 0.35); }
     .project-desc { color: var(--muted); margin-bottom: 24px; max-width: 820px; }
 
     .gallery-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
@@ -220,16 +226,17 @@
     .gallery-item { position: relative; border-radius: 12px; overflow: hidden; border: 1px solid var(--border); background: var(--card); cursor: pointer; aspect-ratio: 4 / 3; }
     .gallery-item img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 0.3s ease; }
     .gallery-item:hover img { transform: scale(1.05); }
-    .gallery-caption { position: absolute; inset: auto 0 0 0; padding: 14px 12px 12px; background: linear-gradient(transparent, rgba(0, 0, 0, 0.9)); font-size: 0.84rem; color: #fff; }
+    .gallery-caption { position: absolute; inset: auto 0 0 0; padding: 14px 12px 12px; background: linear-gradient(transparent, rgba(0, 0, 0, 0.92)); font-size: 0.84rem; color: #fff; }
     .gallery-caption strong { display: block; font-size: 0.92rem; margin-bottom: 2px; color: #fff; }
     .gallery-caption span { color: #e2e8f0; font-size: 0.78rem; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 
-    .published-block { margin-top: 26px; padding-top: 22px; border-top: 1px solid var(--border); }
+    .published-block { margin-top: 28px; padding-top: 24px; border-top: 1px solid var(--border); }
     .published-block-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 10px; margin-bottom: 14px; }
-    .published-block-head h4 { color: var(--accent); font-size: 1.12rem; }
+    .published-block-head h4 { color: var(--accent); font-size: 1.15rem; }
     .published-block-head span { color: var(--muted); font-size: 0.86rem; }
 
-    .filter-bar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+    .hub-toolbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+    .filter-bar { display: flex; flex-wrap: wrap; gap: 8px; }
     .filter-btn {
       padding: 7px 14px;
       border-radius: 999px;
@@ -242,14 +249,111 @@
       transition: 0.18s ease;
     }
     .filter-btn:hover { border-color: var(--accent); color: var(--text); }
-    .filter-btn.active {
-      background: var(--accent);
-      color: #111;
-      border-color: var(--accent);
-    }
-    .filter-empty { color: var(--muted); font-size: 0.92rem; padding: 8px 0; }
+    .filter-btn.active { background: var(--accent); color: #111; border-color: var(--accent); }
 
-    .lightbox { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.9); display: none; align-items: center; justify-content: center; padding: 20px; z-index: 100; }
+    .hub-controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .hub-search, .hub-select {
+      padding: 8px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      font-size: 0.86rem;
+      outline: none;
+    }
+    .hub-search { min-width: 210px; }
+    .hub-search:focus, .hub-select:focus { border-color: var(--accent); }
+    .filter-empty { color: var(--muted); font-size: 0.92rem; padding: 10px 0; }
+
+    /* Before / After Comparison Slider */
+    .ba-block { margin-top: 28px; padding-top: 24px; border-top: 1px solid var(--border); }
+    .ba-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 14px; }
+    .ba-head h4 { color: var(--accent); font-size: 1.12rem; }
+    .ba-presets { display: flex; flex-wrap: wrap; gap: 8px; }
+    .ba-stage {
+      position: relative;
+      width: 100%;
+      max-width: 820px;
+      aspect-ratio: 16 / 9;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: var(--card);
+      user-select: none;
+    }
+    .ba-stage img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      pointer-events: none;
+    }
+    .ba-after-wrap {
+      position: absolute;
+      inset: 0;
+      width: 50%;
+      overflow: hidden;
+      border-right: 2px solid var(--accent);
+    }
+    .ba-label {
+      position: absolute;
+      top: 12px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      background: rgba(15, 17, 21, 0.82);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      z-index: 3;
+    }
+    .ba-label.before { right: 12px; }
+    .ba-label.after { left: 12px; color: var(--accent); }
+    .ba-range {
+      position: relative;
+      width: 100%;
+      max-width: 820px;
+      margin-top: 12px;
+      accent-color: var(--accent);
+      cursor: ew-resize;
+    }
+
+    /* Project Details Modal */
+    .project-modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.88);
+      backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 140;
+    }
+    .project-modal.open { display: flex; }
+    .project-modal-card {
+      width: min(840px, 100%);
+      max-height: 90vh;
+      overflow-y: auto;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 24px;
+      box-shadow: 0 28px 70px rgba(0, 0, 0, 0.65);
+    }
+    .project-modal-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 14px; }
+    .project-modal-top h3 { color: var(--accent); font-size: 1.35rem; }
+    .modal-close { background: rgba(255, 255, 255, 0.08); border: 1px solid var(--border); color: #fff; width: 36px; height: 36px; border-radius: 50%; font-size: 1.3rem; cursor: pointer; }
+    .modal-hero-img { width: 100%; max-height: 400px; object-fit: cover; border-radius: 12px; border: 1px solid var(--border); margin-bottom: 14px; }
+    .modal-thumbs { display: flex; gap: 10px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 16px; }
+    .modal-thumbs img { width: 96px; height: 68px; object-fit: cover; border-radius: 8px; border: 2px solid transparent; cursor: pointer; flex-shrink: 0; }
+    .modal-thumbs img.active { border-color: var(--accent); }
+    .modal-meta { display: flex; flex-wrap: wrap; gap: 12px; color: var(--muted); font-size: 0.9rem; margin-bottom: 12px; }
+    .modal-desc { color: var(--text); margin-bottom: 20px; }
+    .modal-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+
+    .lightbox { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.9); display: none; align-items: center; justify-content: center; padding: 20px; z-index: 150; }
     .lightbox.open { display: flex; }
     .lightbox-content { max-width: 920px; width: 100%; text-align: center; }
     .lightbox-content img { max-width: 100%; max-height: 78vh; border-radius: 10px; border: 1px solid var(--border); }
@@ -392,14 +496,21 @@
     </section>
 
     <section id="projects">
-      <h2 class="section-title reveal">Featured Project &amp; Gallery</h2>
-      <p class="section-sub reveal" style="--delay: 80ms;">Click any photo to view full size.</p>
+      <h2 class="section-title reveal">Featured Project &amp; Hub</h2>
+      <p class="section-sub reveal" style="--delay: 80ms;">Click a photo for full size, or open a project card for full details &amp; inquiry.</p>
       <div class="project-feature reveal" style="--delay: 140ms;">
         <div class="project-header">
-          <h3>Divisional Engineer's (Buildings) Office — Wellawaya</h3>
-          <span class="project-tag">Completed Project</span>
+          <div>
+            <h3>Divisional Engineer's (Buildings) Office — Wellawaya</h3>
+            <p class="project-desc" style="margin-bottom:8px;">Turnkey construction and interior finishing of the Divisional Engineer's (Buildings) Office in Wellawaya — covering the wood-paneled reception signage wall, front elevation, covered porch &amp; paved approach, glass entrance lobby, and main staff workspace hall.</p>
+          </div>
+          <div class="project-badges">
+            <span class="status-pill status-completed">Completed</span>
+            <span class="project-tag">Building</span>
+            <button type="button" class="btn btn-sm btn-outline" onclick="openFeaturedProjectModal()">Project Details</button>
+          </div>
         </div>
-        <p class="project-desc">Turnkey construction and interior finishing of the Divisional Engineer's (Buildings) Office in Wellawaya — covering the wood-paneled reception signage wall, front elevation, covered porch &amp; paved approach, glass entrance lobby, and main staff workspace hall.</p>
+
         <div class="gallery-grid">
           <div class="gallery-item" onclick="openLightbox('project1.jpg', 'Reception Signage Wall — Timber slat feature wall with Divisional Engineer (Buildings) Office Wellawaya branding')">
             <img src="project1.jpg" alt="Reception Signage Wall" loading="lazy" />
@@ -428,15 +539,48 @@
             <h4 id="extraProjectsHeading">Recent Updates</h4>
             <span id="extraProjectsSource">Latest published site photos</span>
           </div>
-          <div id="projectFilters" class="filter-bar" role="tablist" aria-label="Filter projects by category">
-            <button type="button" class="filter-btn active" data-category="All" onclick="setProjectCategory('All')">All</button>
-            <button type="button" class="filter-btn" data-category="Civil Engineering" onclick="setProjectCategory('Civil Engineering')">Civil Engineering</button>
-            <button type="button" class="filter-btn" data-category="Irrigation & Tank" onclick="setProjectCategory('Irrigation & Tank')">Irrigation &amp; Tank</button>
-            <button type="button" class="filter-btn" data-category="Building" onclick="setProjectCategory('Building')">Building</button>
-            <button type="button" class="filter-btn" data-category="Roads & Culverts" onclick="setProjectCategory('Roads & Culverts')">Roads &amp; Culverts</button>
+
+          <div class="hub-toolbar">
+            <div id="projectFilters" class="filter-bar" role="tablist" aria-label="Filter projects by category">
+              <button type="button" class="filter-btn active" data-category="All" onclick="setProjectCategory('All')">All</button>
+              <button type="button" class="filter-btn" data-category="Civil Engineering" onclick="setProjectCategory('Civil Engineering')">Civil Engineering</button>
+              <button type="button" class="filter-btn" data-category="Irrigation & Tank" onclick="setProjectCategory('Irrigation & Tank')">Irrigation &amp; Tank</button>
+              <button type="button" class="filter-btn" data-category="Building" onclick="setProjectCategory('Building')">Building</button>
+              <button type="button" class="filter-btn" data-category="Roads & Culverts" onclick="setProjectCategory('Roads & Culverts')">Roads &amp; Culverts</button>
+            </div>
+
+            <div class="hub-controls">
+              <input type="search" id="projectSearch" class="hub-search" placeholder="Search title, location, notes..." oninput="renderFilteredExtraProjects()" />
+              <select id="projectStatusFilter" class="hub-select" onchange="renderFilteredExtraProjects()">
+                <option value="All">All Statuses</option>
+                <option value="Completed">Completed</option>
+                <option value="Ongoing">Ongoing</option>
+                <option value="Tender">Tender</option>
+              </select>
+            </div>
           </div>
+
           <div id="extraProjectsGrid" class="gallery-grid"></div>
           <div id="filterEmptyMsg" class="filter-empty" style="display:none;"></div>
+        </div>
+
+        <div class="ba-block">
+          <div class="ba-head">
+            <h4>Before &amp; After Comparison Slider</h4>
+            <div class="ba-presets">
+              <button type="button" class="filter-btn active" onclick="setBaPair('project2.jpg', 'project1.jpg', 'Elevation vs Reception', this)">Elevation vs Reception</button>
+              <button type="button" class="filter-btn" onclick="setBaPair('project3.jpg', 'project4.jpg', 'Porch vs Lobby', this)">Porch vs Lobby</button>
+            </div>
+          </div>
+          <div class="ba-stage" id="baStage">
+            <img id="baBeforeImg" src="project2.jpg" alt="Before comparison" />
+            <div class="ba-after-wrap" id="baAfterWrap">
+              <img id="baAfterImg" src="project1.jpg" alt="After comparison" />
+            </div>
+            <span class="ba-label after">After / Interior</span>
+            <span class="ba-label before">Site View</span>
+          </div>
+          <input type="range" min="0" max="100" value="50" class="ba-range" id="baRange" aria-label="Before and after slider" oninput="updateBaSlider(this.value)" />
         </div>
       </div>
     </section>
@@ -459,6 +603,26 @@
       </div>
     </section>
   </main>
+
+  <!-- Project Details Modal -->
+  <div class="project-modal" id="projectModal" onclick="closeProjectModal(event)">
+    <div class="project-modal-card" onclick="event.stopPropagation()">
+      <div class="project-modal-top">
+        <div>
+          <h3 id="modalProjectTitle">Project Title</h3>
+          <div class="modal-meta" id="modalProjectMeta"></div>
+        </div>
+        <button type="button" class="modal-close" aria-label="Close modal" onclick="closeProjectModal()">&times;</button>
+      </div>
+      <img id="modalHeroImg" class="modal-hero-img" src="project1.jpg" alt="" />
+      <div class="modal-thumbs" id="modalThumbs"></div>
+      <p class="modal-desc" id="modalProjectDesc"></p>
+      <div class="modal-actions">
+        <a id="modalWhatsAppLink" class="btn btn-sm" href="https://wa.me/94762626344" target="_blank" rel="noopener">Inquire on WhatsApp</a>
+        <a class="btn btn-sm btn-outline" href="quote.html">Request Quote</a>
+      </div>
+    </div>
+  </div>
 
   <div class="lightbox" id="lightbox" onclick="closeLightbox(event)">
     <button class="lightbox-close" aria-label="Close" onclick="closeLightbox(event)">&times;</button>
@@ -537,9 +701,14 @@
       box.classList.add('open');
     }
     function closeLightbox(e) {
-      if (e.target.id === 'lightbox' || e.target.classList.contains('lightbox-close')) document.getElementById('lightbox').classList.remove('open');
+      if (!e || e.target.id === 'lightbox' || e.target.classList.contains('lightbox-close')) document.getElementById('lightbox').classList.remove('open');
     }
-    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') document.getElementById('lightbox').classList.remove('open'); });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        document.getElementById('lightbox').classList.remove('open');
+        closeProjectModal();
+      }
+    });
 
     function escapeAttr(str) {
       return String(str || '').replace(/[&<>"']/g, (m) => ({
@@ -547,65 +716,144 @@
       }[m]));
     }
 
+    // Before / After Slider
+    window.updateBaSlider = function (val) {
+      const wrap = document.getElementById('baAfterWrap');
+      if (wrap) wrap.style.width = `${val}%`;
+    };
+    window.setBaPair = function (beforeSrc, afterSrc, label, btn) {
+      document.getElementById('baBeforeImg').src = beforeSrc;
+      document.getElementById('baAfterImg').src = afterSrc;
+      document.getElementById('baRange').value = 50;
+      updateBaSlider(50);
+      document.querySelectorAll('.ba-presets .filter-btn').forEach((b) => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+    };
+
+    // Project Details Modal
+    function openProjectModalData(project) {
+      const imgs = Array.isArray(project.images) && project.images.length
+        ? project.images
+        : (project.image ? [project.image] : ['logo.jpg']);
+      const cat = detectPhotoCategory(project, imgs[0]);
+      const status = detectProjectStatus(project);
+
+      document.getElementById('modalProjectTitle').textContent = project.title || 'Project';
+      document.getElementById('modalProjectMeta').innerHTML = `
+        <span class="status-pill ${statusClass(status)}">${escapeAttr(status)}</span>
+        <span class="project-tag">${escapeAttr(cat)}</span>
+        ${project.loc ? `<span>Location: <strong>${escapeAttr(project.loc)}</strong></span>` : ''}
+        ${project.date ? `<span>Date: <strong>${escapeAttr(project.date)}</strong></span>` : ''}
+      `;
+      document.getElementById('modalProjectDesc').textContent = project.desc || 'Turnkey civil engineering & construction delivery by CISS Engineering.';
+
+      const hero = document.getElementById('modalHeroImg');
+      const thumbs = document.getElementById('modalThumbs');
+      hero.src = imgs[0];
+      thumbs.innerHTML = '';
+
+      imgs.forEach((src, idx) => {
+        const img = document.createElement('img');
+        img.src = src;
+        img.alt = `${project.title} photo ${idx + 1}`;
+        if (idx === 0) img.classList.add('active');
+        img.onclick = () => {
+          hero.src = src;
+          thumbs.querySelectorAll('img').forEach((t) => t.classList.remove('active'));
+          img.classList.add('active');
+        };
+        thumbs.appendChild(img);
+      });
+
+      const waMsg = encodeURIComponent(`Hello CISS Engineering, I would like more details about "${project.title}" (${cat}).`);
+      document.getElementById('modalWhatsAppLink').href = `https://wa.me/94762626344?text=${waMsg}`;
+      document.getElementById('projectModal').classList.add('open');
+    }
+
+    window.openFeaturedProjectModal = function () {
+      openProjectModalData({
+        title: "Divisional Engineer's (Buildings) Office — Wellawaya",
+        category: "Building",
+        status: "Completed",
+        loc: "Wellawaya",
+        date: "Completed",
+        desc: "Turnkey construction and interior finishing of the Divisional Engineer's (Buildings) Office in Wellawaya — timber slat reception signage wall, front elevation, covered porch, paved approach, glass lobby, and staff workspace hall.",
+        images: ["project1.jpg", "project2.jpg", "project3.jpg", "project4.jpg", "project5.jpg"]
+      });
+    };
+
+    window.closeProjectModal = function (e) {
+      if (!e || e.target.id === 'projectModal' || e.target.classList.contains('modal-close')) {
+        document.getElementById('projectModal').classList.remove('open');
+      }
+    };
+
     let loadedPublishedProjects = [];
     let activeProjectCategory = 'All';
+
+    function detectProjectStatus(p) {
+      const raw = String(p?.status || '').toLowerCase();
+      if (raw.includes('ongoing') || raw.includes('progress')) return 'Ongoing';
+      if (raw.includes('tender') || raw.includes('plan')) return 'Tender';
+      if (raw.includes('complete')) return 'Completed';
+      const txt = `${p?.title || ''} ${p?.desc || ''}`.toLowerCase();
+      if (/(ongoing|in progress|under construction)/.test(txt)) return 'Ongoing';
+      if (/(tender|bidding|proposal)/.test(txt)) return 'Tender';
+      return 'Completed';
+    }
+
+    function statusClass(status) {
+      if (status === 'Ongoing') return 'status-ongoing';
+      if (status === 'Tender') return 'status-tender';
+      return 'status-completed';
+    }
 
     function detectPhotoCategory(p, imgSrc = '') {
       const photoName = String(imgSrc || '').split('/').pop().split('?')[0].toLowerCase();
       const projectText = `${p?.title || ''} ${p?.desc || ''} ${p?.loc || ''}`.toLowerCase();
 
-      // 1. Check photo filename first so individual photos go to their own category
-      if (/(canal|tank|wewa|irrigation|bund|spill|sluice|ඇළ|ටැංකි|වැව)/.test(photoName)) {
-        return 'Irrigation & Tank';
-      }
-      if (/(building|office|house|floor|roof|interior|room|hall|ගොඩනැගිලි|නිවාස)/.test(photoName)) {
-        return 'Building';
-      }
-      if (/(road|culvert|bridge|crossing|paving|access|පාර|බෝක්කු)/.test(photoName)) {
-        return 'Roads & Culverts';
-      }
+      if (/(canal|tank|wewa|irrigation|bund|spill|sluice|ඇළ|ටැංකි|වැව)/.test(photoName)) return 'Irrigation & Tank';
+      if (/(building|office|house|floor|roof|interior|room|hall|ගොඩනැගිලි|නිවාස)/.test(photoName)) return 'Building';
+      if (/(road|culvert|bridge|crossing|paving|access|පාර|බෝක්කු)/.test(photoName)) return 'Roads & Culverts';
 
-      // 2. Fallback to project text / selected category
-      if (/(canal|tank|wewa|irrigation|bund|spill|sluice|ඇළ|ටැංකි|වැව)/.test(projectText)) {
-        return 'Irrigation & Tank';
-      }
-      if (/(building|office|house|floor|roof|interior|room|hall|ගොඩනැගිලි|නිවාස)/.test(projectText)) {
-        return 'Building';
-      }
-      if (/(road|culvert|bridge|crossing|paving|access|පාර|බෝක්කු)/.test(projectText)) {
-        return 'Roads & Culverts';
-      }
-      if (p && p.category) {
-        return String(p.category);
-      }
+      if (/(canal|tank|wewa|irrigation|bund|spill|sluice|ඇළ|ටැංකි|වැව)/.test(projectText)) return 'Irrigation & Tank';
+      if (/(building|office|house|floor|roof|interior|room|hall|ගොඩනැගිලි|නිවාස)/.test(projectText)) return 'Building';
+      if (/(road|culvert|bridge|crossing|paving|access|පාර|බෝක්කු)/.test(projectText)) return 'Roads & Culverts';
+      if (p && p.category) return String(p.category);
       return 'Civil Engineering';
     }
 
-    function renderFilteredExtraProjects() {
+    window.renderFilteredExtraProjects = function () {
       const grid = document.getElementById('extraProjectsGrid');
       const emptyEl = document.getElementById('filterEmptyMsg');
+      const q = (document.getElementById('projectSearch')?.value || '').trim().toLowerCase();
+      const statusFilter = document.getElementById('projectStatusFilter')?.value || 'All';
       if (!grid) return;
 
       const photoTiles = [];
       loadedPublishedProjects.forEach((p, i) => {
+        const status = detectProjectStatus(p);
+        if (statusFilter !== 'All' && status !== statusFilter) return;
+
+        const haystack = `${p?.title || ''} ${p?.loc || ''} ${p?.desc || ''} ${p?.category || ''}`.toLowerCase();
+        if (q && !haystack.includes(q)) return;
+
         const imgs = Array.isArray(p.images) && p.images.length ? p.images : (p.image ? [p.image] : ['logo.jpg']);
         imgs.forEach((imgSrc, j) => {
           const cat = detectPhotoCategory(p, imgSrc);
           if (activeProjectCategory === 'All' || cat === activeProjectCategory) {
-            photoTiles.push({ project: p, imgSrc, cat, delay: (i + j) * 60 });
+            photoTiles.push({ project: p, imgSrc, cat, status, delay: (i + j) * 50 });
           }
         });
       });
 
       grid.innerHTML = '';
-
-      photoTiles.forEach(({ project: p, imgSrc, cat, delay }) => {
+      photoTiles.forEach(({ project: p, imgSrc, cat, status, delay }) => {
         const tile = document.createElement('div');
         tile.className = 'gallery-item reveal show';
         tile.style.setProperty('--delay', `${delay}ms`);
-        const detail = [p.loc, p.desc].filter(Boolean).join(' — ');
-        const fullCaption = `${p.title} [${cat}]${detail ? ' — ' + detail : ''}`;
-        tile.onclick = () => openLightbox(imgSrc, fullCaption);
+        const detail = [status, p.loc, p.desc].filter(Boolean).join(' • ');
+        tile.onclick = () => openProjectModalData({ ...p, images: Array.isArray(p.images) && p.images.length ? p.images : [imgSrc] });
         tile.innerHTML = `
           <img src="${escapeAttr(imgSrc)}" alt="${escapeAttr(p.title)}" loading="lazy" onerror="this.src='logo.jpg'" />
           <div class="gallery-caption">
@@ -618,13 +866,13 @@
 
       if (emptyEl) {
         if (photoTiles.length === 0) {
-          emptyEl.textContent = `No photos under "${activeProjectCategory}" yet.`;
+          emptyEl.textContent = `No matching projects under "${activeProjectCategory}".`;
           emptyEl.style.display = 'block';
         } else {
           emptyEl.style.display = 'none';
         }
       }
-    }
+    };
 
     window.setProjectCategory = function (category) {
       activeProjectCategory = category;
