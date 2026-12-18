@@ -61,6 +61,18 @@
       overflow: hidden;
     }
 
+    .main-app {
+      position: relative;
+      width: 100%;
+      flex: 1 1 auto;
+      min-height: 0;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .main-app.hidden { display: none !important; }
+
     /* Native iOS Top Bar */
     .ios-header {
       width: 100%;
@@ -108,7 +120,8 @@
 
     /* Scrollable App Content */
     .app-content {
-      flex: 1;
+      flex: 1 1 auto;
+      min-height: 0;
       width: 100%;
       max-width: 680px;
       margin: 0 auto;
@@ -116,7 +129,7 @@
       overflow-x: hidden;
       -webkit-overflow-scrolling: touch;
       overscroll-behavior-y: contain;
-      padding: 14px calc(var(--safe-right) + 14px) calc(var(--safe-bottom) + 90px) calc(var(--safe-left) + 14px);
+      padding: 14px calc(var(--safe-right) + 14px) calc(var(--safe-bottom) + 96px) calc(var(--safe-left) + 14px);
     }
 
     /* Login Screen — Centered on every screen size */
@@ -308,7 +321,7 @@
     </div>
 
     <!-- Main App UI -->
-    <div id="mainApp" class="hidden" style="display:flex;flex-direction:column;width:100%;height:100%;">
+    <div id="mainApp" class="main-app hidden">
       <header class="ios-header">
         <div class="ios-brand">
           <img src="logo.jpg" alt="CISS" />
