@@ -174,6 +174,7 @@
         <a class="glass-action" href="paysheet.html"><span>Pay slip</span><span class="tag">Generator</span></a>
         <button type="button" class="glass-action" onclick="openLetterModal()"><span>Service Letter</span><span class="tag">Letter</span></button>
         <button type="button" class="glass-action" onclick="openProjectModal()"><span>Add New Project</span><span class="tag">+ Project</span></button>
+        <button type="button" class="glass-action" onclick="openNewsModal()"><span>Add News &amp; Event</span><span class="tag">+ News</span></button>
         <button type="button" class="glass-action danger" onclick="logout()"><span>Logout</span><span class="tag">Exit</span></button>
       </div>
     </section>
@@ -295,18 +296,39 @@
     </div>
   </div>
 
+  <div id="newsModal" class="modal-bg" onclick="if(event.target===this)closeModals()">
+    <div class="modal-box">
+      <h2>Add News &amp; Event</h2>
+      <label>Headline / Title</label><input type="text" id="newsTitle" placeholder="e.g. New Irrigation Canal Handover" />
+      <label>Date / Label</label><input type="text" id="newsDate" placeholder="e.g. December 18, 2026" />
+      <label>Location</label><input type="text" id="newsLoc" placeholder="e.g. Monaragala" />
+      <label>Photos (Select multiple)</label>
+      <input type="file" id="newsImage" accept="image/*" multiple onchange="previewNewsImages(this)" />
+      <div id="newsPreviewGrid" class="preview-grid"></div>
+      <label>Summary / Details</label><textarea id="newsDesc" rows="3" placeholder="Event highlights, tender notice, or milestone details"></textarea>
+      <div class="modal-row">
+        <button type="button" class="btn-enter" id="saveNewsBtn" style="flex:1" onclick="saveNewsEvent()">Publish News</button>
+        <button type="button" class="glass-pill" onclick="closeModals()">Close</button>
+      </div>
+      <div id="newsList" class="staff-info" style="margin-top:16px;"></div>
+    </div>
+  </div>
+
   <script>
     const CISS_WORKER_URL = "https://ciss-gemini-proxy.chamoddeshan52.workers.dev";
     const SESSION_KEY = 'ciss_portal_user';
     const ROLE_KEY = 'ciss_portal_role';
     const TOKEN_KEY = 'ciss_portal_token';
+    const NEWS_STORAGE_KEY = 'ciss_published_news';
     const DEFAULT_ROOM = 'CISSEngineeringStaff2026';
     const MEETING_POLL_MS = 3000;
     const $ = id => document.getElementById(id);
 
     let typingTimer = null;
     let pendingProjectImages = [];
+    let pendingNewsImages = [];
     let publishedProjects = [];
+    let publishedNews = [];
     let currentMeeting = null;
     let meetingPollTimer = null;
     let activeSessionId = null;
@@ -419,6 +441,7 @@
     function closeModals() {
       $('letterModal').classList.remove('open');
       $('projectModal').classList.remove('open');
+      $('newsModal').classList.remove('open');
       $('meetSetupModal').classList.remove('open');
     }
 
@@ -714,6 +737,20 @@
       }
     }
 
+    async function previewNewsImages(input) {
+      const files = Array.from(input.files || []);
+      const grid = $('newsPreviewGrid');
+      grid.innerHTML = '';
+      pendingNewsImages = [];
+      for (const f of files) {
+        const dataUrl = await compressFile(f);
+        pendingNewsImages.push(dataUrl);
+        const im = document.createElement('img');
+        im.src = dataUrl;
+        grid.appendChild(im);
+      }
+    }
+
     async function fetchPublishedProjects() {
       try {
         const res = await fetch(`${CISS_WORKER_URL}/projects?t=${Date.now()}`, { cache: 'no-store' });
@@ -798,6 +835,130 @@
             `;
           }).join('')
         : '<small style="color:#cbd5e1">No saved projects yet.</small>';
+    }
+
+    function readLocalNews() {
+      try {
+        const list = JSON.parse(localStorage.getItem(NEWS_STORAGE_KEY) || '[]');
+        return Array.isArray(list) ? list : [];
+      } catch { return []; }
+    }
+
+    function writeLocalNews(list) {
+      try { localStorage.setItem(NEWS_STORAGE_KEY, JSON.stringify(list)); } catch {}
+    }
+
+    async function fetchPublishedNews() {
+      publishedNews = readLocalNews();
+      try {
+        const res = await fetch(`${CISS_WORKER_URL}/news?t=${Date.now()}`, { cache: 'no-store' });
+        if (res.ok) {
+          const data = await res.json();
+          if (Array.isArray(data)) publishedNews = data;
+          else if (Array.isArray(data?.items)) publishedNews = data.items;
+          writeLocalNews(publishedNews);
+        }
+      } catch {}
+      renderNewsList();
+    }
+
+    function openNewsModal() {
+      pendingNewsImages = [];
+      $('newsImage').value = '';
+      $('newsPreviewGrid').innerHTML = '';
+      $('newsModal').classList.add('open');
+      fetchPublishedNews();
+    }
+
+    async function saveNewsEvent() {
+      const title = $('newsTitle').value.trim();
+      const date = $('newsDate').value.trim() || new Date().toLocaleDateString('en-GB');
+      const loc = $('newsLoc').value.trim();
+      const desc = $('newsDesc').value.trim();
+      if (!title) return alert('Enter a news/event title.');
+
+      const btn = $('saveNewsBtn');
+      btn.disabled = true; btn.textContent = 'Publishing...';
+
+      const newItem = {
+        id: 'news-' + Date.now(),
+        title,
+        date,
+        loc,
+        desc,
+        category: 'News & Event',
+        status: 'Completed',
+        images: pendingNewsImages.length ? pendingNewsImages : ['project1.jpg']
+      };
+
+      try {
+        const res = await fetch(`${CISS_WORKER_URL}/publish-news`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            ...newItem,
+            imagesBase64: pendingNewsImages.map(u => u.split(',')[1])
+          })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (res.ok && Array.isArray(data.items)) {
+          publishedNews = data.items;
+        } else {
+          publishedNews = [newItem, ...publishedNews];
+        }
+        writeLocalNews(publishedNews);
+        $('newsTitle').value = ''; $('newsDate').value = ''; $('newsLoc').value = ''; $('newsDesc').value = '';
+        $('newsImage').value = ''; $('newsPreviewGrid').innerHTML = ''; pendingNewsImages = [];
+        renderNewsList();
+        alert('News & Event published.');
+      } catch {
+        publishedNews = [newItem, ...publishedNews];
+        writeLocalNews(publishedNews);
+        $('newsTitle').value = ''; $('newsDate').value = ''; $('newsLoc').value = ''; $('newsDesc').value = '';
+        $('newsImage').value = ''; $('newsPreviewGrid').innerHTML = ''; pendingNewsImages = [];
+        renderNewsList();
+        alert('Saved locally for preview; check Worker /publish-news for cross-device sync.');
+      } finally {
+        btn.disabled = false; btn.textContent = 'Publish News';
+      }
+    }
+
+    async function deleteNewsEvent(id, index, btnEl) {
+      if (!confirm('Delete this news/event item?')) return;
+      if (btnEl) { btnEl.disabled = true; btnEl.textContent = 'Deleting...'; }
+      try {
+        const res = await fetch(`${CISS_WORKER_URL}/publish-news`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ action: 'delete', id, index })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (res.ok && Array.isArray(data.items)) {
+          publishedNews = data.items;
+        } else {
+          publishedNews = publishedNews.filter((n, i) => !(String(n.id) === String(id) || i === index));
+        }
+      } catch {
+        publishedNews = publishedNews.filter((n, i) => !(String(n.id) === String(id) || i === index));
+      }
+      writeLocalNews(publishedNews);
+      renderNewsList();
+    }
+
+    function renderNewsList() {
+      $('newsList').innerHTML = publishedNews.length
+        ? publishedNews.map((n, idx) => {
+            const imgs = Array.isArray(n.images) && n.images.length ? n.images : (n.image ? [n.image] : ['logo.jpg']);
+            return `
+              <div class="staff-row">
+                <img src="${escapeHtml(imgs[0])}" alt="${escapeHtml(n.title)}" style="width:64px;height:48px;object-fit:cover;border-radius:8px;flex-shrink:0;" />
+                <span style="flex:1"><strong>${escapeHtml(n.title)}</strong><br><small style="color:#cbd5e1">${escapeHtml(n.loc || '')} ${n.desc ? '— ' + escapeHtml(n.desc) : ''}</small></span>
+                <small>${escapeHtml(n.date || '')}</small>
+                <button type="button" class="glass-pill" style="padding:5px 10px;font-size:0.78rem;" onclick="deleteNewsEvent(${JSON.stringify(n.id ?? '')}, ${idx}, this)">Delete</button>
+              </div>
+            `;
+          }).join('')
+        : '<small style="color:#cbd5e1">No published news/events yet.</small>';
     }
 
     sessionStorage.removeItem(SESSION_KEY);
