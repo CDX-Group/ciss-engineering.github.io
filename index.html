@@ -265,34 +265,11 @@
     .hub-search:focus, .hub-select:focus { border-color: var(--accent); }
     .filter-empty { color: var(--muted); font-size: 0.92rem; padding: 10px 0; }
 
-    .hub-stats-block {
-      margin-top: 28px;
-      padding-top: 24px;
-      border-top: 1px solid var(--border);
-    }
-    .hub-stats-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-      gap: 14px;
-    }
-    .hub-stat-card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 18px;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-    .hub-stat-card strong {
-      color: var(--accent);
-      font-size: 1.35rem;
-      line-height: 1.2;
-    }
-    .hub-stat-card span {
-      color: var(--muted);
-      font-size: 0.85rem;
-    }
+    .hub-stats-block { margin-top: 28px; padding-top: 24px; border-top: 1px solid var(--border); }
+    .hub-stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 14px; }
+    .hub-stat-card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 18px; display: flex; flex-direction: column; gap: 6px; }
+    .hub-stat-card strong { color: var(--accent); font-size: 1.35rem; line-height: 1.2; }
+    .hub-stat-card span { color: var(--muted); font-size: 0.85rem; }
 
     .news-events-section { margin-top: 28px; padding-top: 24px; border-top: 1px solid var(--border); }
     .news-events-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 10px; margin-bottom: 18px; }
@@ -303,14 +280,7 @@
     @media (max-width: 920px) { .news-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
     @media (max-width: 580px) { .news-grid { grid-template-columns: 1fr; } }
 
-    .news-card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      overflow: hidden;
-      display: flex;
-      flex-direction: column;
-    }
+    .news-card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; display: flex; flex-direction: column; }
     .news-card-media { width: 100%; aspect-ratio: 16 / 10; overflow: hidden; background: var(--surface); }
     .news-card-media img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 0.3s ease; }
     .news-card:hover .news-card-media img { transform: scale(1.04); }
@@ -318,42 +288,12 @@
     .news-date { font-size: 0.82rem; color: var(--accent); font-weight: 600; }
     .news-title { font-size: 1rem; font-weight: 800; line-height: 1.35; color: var(--text); text-transform: uppercase; }
     .news-excerpt { font-size: 0.9rem; color: var(--muted); flex: 1; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
-    .news-read-btn {
-      align-self: flex-start;
-      margin-top: 6px;
-      padding: 8px 16px;
-      border-radius: 6px;
-      border: none;
-      background: var(--accent);
-      color: #111;
-      font-size: 0.84rem;
-      font-weight: 700;
-      cursor: pointer;
-    }
+    .news-read-btn { align-self: flex-start; margin-top: 6px; padding: 8px 16px; border-radius: 6px; border: none; background: var(--accent); color: #111; font-size: 0.84rem; font-weight: 700; cursor: pointer; }
     .news-read-btn:hover { background: var(--accent-dark); }
 
-    .project-modal {
-      position: fixed;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.88);
-      backdrop-filter: blur(8px);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
-      z-index: 140;
-    }
+    .project-modal { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.88); backdrop-filter: blur(8px); display: none; align-items: center; justify-content: center; padding: 20px; z-index: 140; }
     .project-modal.open { display: flex; }
-    .project-modal-card {
-      width: min(840px, 100%);
-      max-height: 90vh;
-      overflow-y: auto;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 18px;
-      padding: 24px;
-      box-shadow: 0 28px 70px rgba(0, 0, 0, 0.65);
-    }
+    .project-modal-card { width: min(840px, 100%); max-height: 90vh; overflow-y: auto; background: var(--surface); border: 1px solid var(--border); border-radius: 18px; padding: 24px; box-shadow: 0 28px 70px rgba(0, 0, 0, 0.65); }
     .project-modal-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 14px; }
     .project-modal-top h3 { color: var(--accent); font-size: 1.35rem; }
     .modal-close { background: rgba(255, 255, 255, 0.08); border: 1px solid var(--border); color: #fff; width: 36px; height: 36px; border-radius: 50%; font-size: 1.3rem; cursor: pointer; }
@@ -373,15 +313,7 @@
     .lightbox-close { position: fixed; top: 18px; right: 24px; font-size: 2rem; color: #fff; background: none; border: none; cursor: pointer; }
 
     .contact-head-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 24px; }
-    .contact-staff-btn {
-      display: inline-flex; align-items: center; gap: 10px;
-      padding: 12px 22px; border-radius: 999px;
-      background: linear-gradient(135deg, #f5a623, #d97706);
-      color: #111; font-weight: 800; font-size: 0.95rem;
-      border: 1px solid rgba(255, 237, 179, 0.7);
-      cursor: pointer; box-shadow: 0 10px 26px rgba(245, 166, 35, 0.28);
-      transition: transform 0.2s ease, filter 0.2s ease;
-    }
+    .contact-staff-btn { display: inline-flex; align-items: center; gap: 10px; padding: 12px 22px; border-radius: 999px; background: linear-gradient(135deg, #f5a623, #d97706); color: #111; font-weight: 800; font-size: 0.95rem; border: 1px solid rgba(255, 237, 179, 0.7); cursor: pointer; box-shadow: 0 10px 26px rgba(245, 166, 35, 0.28); transition: transform 0.2s ease, filter 0.2s ease; }
     .contact-staff-btn:hover { transform: translateY(-2px); filter: brightness(1.06); }
     .contact-staff-dot { width: 9px; height: 9px; border-radius: 50%; background: #16a34a; box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.25); }
 
@@ -390,14 +322,7 @@
     .contact-box p { color: var(--muted); }
     footer { border-top: 1px solid var(--border); padding: 26px 20px; text-align: center; color: var(--muted); font-size: 0.9rem; }
 
-    .ciss-chat-fab {
-      position: fixed; right: 22px; bottom: 22px; z-index: 120;
-      width: 60px; height: 60px; border-radius: 50%;
-      border: 2px solid rgba(255, 255, 255, 0.85);
-      background: #ffffff; padding: 4px; cursor: pointer;
-      box-shadow: 0 14px 32px rgba(15, 23, 42, 0.55);
-      transition: transform 0.2s ease;
-    }
+    .ciss-chat-fab { position: fixed; right: 22px; bottom: 22px; z-index: 120; width: 60px; height: 60px; border-radius: 50%; border: 2px solid rgba(255, 255, 255, 0.85); background: #ffffff; padding: 4px; cursor: pointer; box-shadow: 0 14px 32px rgba(15, 23, 42, 0.55); transition: transform 0.2s ease; }
     .ciss-chat-fab:hover { transform: translateY(-2px) scale(1.04); }
     .ciss-chat-fab img { width: 100%; height: 100%; object-fit: contain; border-radius: 50%; display: block; }
     .ciss-fab-dot { position: absolute; right: 2px; bottom: 2px; width: 14px; height: 14px; border-radius: 50%; background: #22c55e; border: 2px solid #0f172a; }
@@ -418,11 +343,7 @@
     }
     .ciss-chat-panel.open { display: flex; }
 
-    .ciss-chat-head {
-      padding: 14px 16px; background: rgba(255, 255, 255, 0.52);
-      border-bottom: 1px solid rgba(15, 23, 42, 0.12);
-      display: flex; align-items: center; justify-content: space-between; gap: 12px;
-    }
+    .ciss-chat-head { padding: 14px 16px; background: rgba(255, 255, 255, 0.52); border-bottom: 1px solid rgba(15, 23, 42, 0.12); display: flex; align-items: center; justify-content: space-between; gap: 12px; }
     .ciss-profile { display: flex; align-items: center; gap: 11px; }
     .ciss-avatar-wrap { position: relative; width: 42px; height: 42px; flex-shrink: 0; }
     .ciss-avatar-wrap img { width: 42px; height: 42px; border-radius: 50%; object-fit: contain; background: #fff; padding: 3px; border: 2px solid #f5a623; display: block; }
@@ -701,6 +622,7 @@
       linkedin: "https://www.linkedin.com/search/results/all/?keywords=CISS%20Engineering"
     };
     const NEWS_STORAGE_KEY = "ciss_published_news";
+    const NEWS_DELETED_KEY = "ciss_deleted_news_ids";
 
     window.openStaffChatDirect = function () {
       window.open("staff-chat.html", "_self");
@@ -849,6 +771,12 @@
     syncNewsEventsSection();
 
     (async function loadNewsEvents() {
+      let deletedSet = new Set();
+      try {
+        const d = JSON.parse(localStorage.getItem(NEWS_DELETED_KEY) || "[]");
+        if (Array.isArray(d)) deletedSet = new Set(d.map(String));
+      } catch {}
+
       let savedNews = [];
 
       try {
@@ -867,6 +795,7 @@
         } catch {}
       }
 
+      savedNews = savedNews.filter(n => !deletedSet.has(String(n?.id ?? "")));
       if (!savedNews.length) return;
       loadedNewsEvents = savedNews;
       syncNewsEventsSection();
