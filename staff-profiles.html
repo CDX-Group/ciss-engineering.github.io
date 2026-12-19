@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Staff Profiles | CISS Engineering</title>
+  <link rel="icon" type="image/png" href="logo.jpg" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css" />
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
+
+    *, *::before, *::after {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Poppins', system-ui, -apple-system, sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      background: #ecf0f3;
+      color: #31344b;
+      padding: 36px 20px 60px;
+    }
+
+    .page-head {
+      max-width: 1140px;
+      margin: 0 auto 34px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .brand-box {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .brand-box img {
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      background: #fff;
+      padding: 4px;
+      object-fit: contain;
+      box-shadow: -3px -3px 7px #ffffff, 3px 3px 6px #ceced1;
+    }
+
+    .brand-box h1 {
+      font-size: clamp(1.35rem, 2.8vw, 1.9rem);
+      font-weight: 700;
+      color: #24273b;
+      line-height: 1.15;
+    }
+
+    .brand-box p {
+      font-size: 0.88rem;
+      color: #5b607e;
+    }
+
+    .nav-actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .nav-btn {
+      text-decoration: none;
+      color: #31344b;
+      font-weight: 600;
+      font-size: 0.88rem;
+      padding: 10px 18px;
+      border-radius: 10px;
+      background: #ecf0f3;
+      box-shadow: -3px -3px 7px #ffffff, 3px 3px 5px #ceced1;
+      transition: 0.2s ease;
+    }
+
+    .nav-btn:hover {
+      box-shadow: inset -3px -3px 7px #ffffff, inset 3px 3px 5px #ceced1;
+    }
+
+    .cards-grid {
+      max-width: 1140px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+      gap: 28px;
+      justify-items: center;
+    }
+
+    .wrapper,
+    .wrapper .img-area,
+    .social-icons a,
+    .buttons button,
+    .wrapper .icon {
+      background: #ecf0f3;
+      box-shadow: -3px -3px 7px #ffffff, 3px 3px 5px #ceced1;
+    }
+
+    .wrapper {
+      position: relative;
+      width: 100%;
+      max-width: 350px;
+      padding: 30px 26px;
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+    }
+
+    .wrapper .icon {
+      color: #31344b;
+      position: absolute;
+      cursor: pointer;
+      opacity: 0.8;
+      top: 16px;
+      height: 36px;
+      width: 36px;
+      text-align: center;
+      line-height: 36px;
+      border-radius: 50%;
+      font-size: 15px;
+      border: none;
+    }
+
+    .wrapper .icon.arrow { left: 16px; }
+    .wrapper .icon.dots { right: 16px; }
+
+    .wrapper .img-area {
+      height: 146px;
+      width: 146px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .img-area .inner-area {
+      height: calc(100% - 24px);
+      width: calc(100% - 24px);
+      border-radius: 50%;
+      overflow: hidden;
+    }
+
+    .inner-area img {
+      height: 100%;
+      width: 100%;
+      border-radius: 50%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .wrapper .name {
+      font-size: 1.32rem;
+      font-weight: 600;
+      color: #24273b;
+      margin: 14px 0 3px;
+      text-align: center;
+    }
+
+    .wrapper .about {
+      color: #44476a;
+      font-weight: 400;
+      font-size: 0.94rem;
+      text-align: center;
+    }
+
+    .wrapper .role-tag {
+      margin-top: 6px;
+      font-size: 0.74rem;
+      font-weight: 600;
+      color: #b4690e;
+      background: rgba(245, 166, 35, 0.16);
+      padding: 3px 10px;
+      border-radius: 999px;
+    }
+
+    .wrapper .social-icons {
+      margin: 16px 0 22px;
+      display: flex;
+      gap: 10px;
+    }
+
+    .social-icons a {
+      position: relative;
+      height: 40px;
+      width: 40px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      text-decoration: none;
+      border-radius: 50%;
+      font-size: 0.95rem;
+    }
+
+    .social-icons a:hover::before,
+    .wrapper .icon:hover::before,
+    .buttons button:hover::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      background: #ecf0f3;
+      box-shadow: inset -3px -3px 7px #ffffff, inset 3px 3px 5px #ceced1;
+    }
+
+    .buttons button:hover::before { z-index: -1; }
+
+    .social-icons a i,
+    .wrapper .icon i { position: relative; z-index: 2; }
+    .social-icons a.fb i { color: #4267B2; }
+    .social-icons a.twitter i { color: #1DA1F2; }
+    .social-icons a.insta i { color: #E1306C; }
+    .social-icons a.yt i { color: #ff0000; }
+
+    .wrapper .buttons {
+      display: flex;
+      width: 100%;
+      gap: 12px;
+    }
+
+    .buttons button {
+      position: relative;
+      flex: 1;
+      border: none;
+      outline: none;
+      padding: 11px 8px;
+      color: #31344b;
+      font-size: 0.92rem;
+      font-weight: 500;
+      border-radius: 8px;
+      cursor: pointer;
+      z-index: 2;
+    }
+
+    .wrapper .social-share {
+      display: flex;
+      width: 100%;
+      margin-top: 24px;
+      padding: 0 6px;
+      justify-content: space-between;
+    }
+
+    .social-share .stat-btn {
+      background: transparent;
+      border: none;
+      color: #31344b;
+      font-size: 0.9rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      position: relative;
+      font-weight: 500;
+    }
+
+    .social-share .stat-btn.liked i {
+      color: #e11d48;
+      font-weight: 900;
+    }
+  </style>
+</head>
+<body>
+  <header class="page-head">
+    <div class="brand-box">
+      <img src="logo.jpg" alt="CISS Engineering Logo" onerror="this.src='https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEjxivAs4UknzmDfLBXGMxQkayiZDhR2ftB4jcIV7LEnIEStiUyMygioZnbLXCAND-I_xWQpVp0jv-dv9NVNbuKn4sNpXYtLIJk2-IOdWQNpC2Ldapnljifu0pnQqAWU848Ja4lT9ugQex-nwECEh3a96GXwiRXlnGEE6FFF_tKm66IGe3fzmLaVIoNL/s1600/img_avatar.png'" />
+      <div>
+        <h1>CISS Engineering Staff</h1>
+        <p>Meet our leadership, engineering, and operations team</p>
+      </div>
+    </div>
+    <div class="nav-actions">
+      <a class="nav-btn" href="index.html">Home</a>
+      <a class="nav-btn" href="staff-chat.html">Chat with Staff</a>
+      <a class="nav-btn" href="portal.html">Portal</a>
+    </div>
+  </header>
+
+  <main class="cards-grid" id="staffGrid"></main>
+
+  <script>
+    const AVATAR_FALLBACK = "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEjxivAs4UknzmDfLBXGMxQkayiZDhR2ftB4jcIV7LEnIEStiUyMygioZnbLXCAND-I_xWQpVp0jv-dv9NVNbuKn4sNpXYtLIJk2-IOdWQNpC2Ldapnljifu0pnQqAWU848Ja4lT9ugQex-nwECEh3a96GXwiRXlnGEE6FFF_tKm66IGe3fzmLaVIoNL/s1600/img_avatar.png";
+
+    const STAFF_MEMBERS = [
+      {
+        id: "boss-01",
+        name: "Mr. Gayan",
+        role: "Managing Director & Founder",
+        badge: "BOSS",
+        photo: "logo.jpg",
+        phone: "tel:+94762626344",
+        likes: 1240,
+        comments: 318,
+        shares: 192
+      },
+      {
+        id: "eng-01",
+        name: "Site Engineering Lead",
+        role: "Civil & Structural Supervision",
+        badge: "ENGINEERING",
+        photo: AVATAR_FALLBACK,
+        phone: "tel:+94762626344",
+        likes: 860,
+        comments: 142,
+        shares: 95
+      },
+      {
+        id: "hr-01",
+        name: "HR & Admin Desk",
+        role: "Operations, Payroll & Tenders",
+        badge: "ADMIN / HR",
+        photo: AVATAR_FALLBACK,
+        phone: "tel:+94762626344",
+        likes: 640,
+        comments: 89,
+        shares: 61
+      }
+    ];
+
+    function formatCount(n) {
+      if (n >= 1000) return (n / 1000).toFixed(1).replace(/\.0$/, "") + "k";
+      return String(n);
+    }
+
+    function openStaffChatFor(memberName) {
+      const existing = (localStorage.getItem("ciss_support_customer_name") || "").trim();
+      if (!existing) {
+        const entered = prompt(`Enter your name to message ${memberName}:`);
+        if (!entered || !entered.trim()) return;
+        localStorage.setItem("ciss_support_customer_name", entered.trim());
+      }
+      location.href = "staff-chat.html";
+    }
+
+    function renderStaffCards() {
+      const grid = document.getElementById("staffGrid");
+      const likedSet = new Set(JSON.parse(localStorage.getItem("ciss_staff_likes") || "[]"));
+
+      grid.innerHTML = STAFF_MEMBERS.map(m => {
+        const isLiked = likedSet.has(m.id);
+        const likeCount = m.likes + (isLiked ? 1 : 0);
+        return `
+          <article class="wrapper">
+            <div class="img-area">
+              <div class="inner-area">
+                <img src="${m.photo}" alt="${m.name}" onerror="this.src='${AVATAR_FALLBACK}'" />
+              </div>
+            </div>
+            <button type="button" class="icon arrow" title="Back" onclick="history.back()"><i class="fas fa-arrow-left"></i></button>
+            <a class="icon dots" title="Call Staff" href="${m.phone}"><i class="fas fa-phone-alt"></i></a>
+            <div class="name">${m.name}</div>
+            <div class="about">${m.role}</div>
+            <div class="role-tag">${m.badge}</div>
+            <div class="social-icons">
+              <a href="https://www.facebook.com/search/top?q=CISS%20Engineering%20Sri%20Lanka" target="_blank" rel="noopener" class="fb" aria-label="Facebook"><i class="fab fa-facebook-f"></i></a>
+              <a href="https://wa.me/94762626344" target="_blank" rel="noopener" class="twitter" aria-label="WhatsApp"><i class="fab fa-whatsapp"></i></a>
+              <a href="mailto:cissengineering@gmail.com" class="insta" aria-label="Email"><i class="fas fa-envelope"></i></a>
+              <a href="index.html#projects" class="yt" aria-label="Projects"><i class="fas fa-hard-hat"></i></a>
+            </div>
+            <div class="buttons">
+              <button type="button" onclick="openStaffChatFor('${m.name.replace(/'/g, "\\'")}')">Message</button>
+              <a class="nav-btn" style="flex:1;text-align:center;" href="${m.phone}">Call</a>
+            </div>
+            <div class="social-share">
+              <button type="button" class="stat-btn ${isLiked ? "liked" : ""}" onclick="toggleLike('${m.id}', this, ${m.likes})">
+                <i class="${isLiked ? "fas" : "far"} fa-heart"></i>
+                <span>${formatCount(likeCount)}</span>
+              </button>
+              <button type="button" class="stat-btn" onclick="openStaffChatFor('${m.name.replace(/'/g, "\\'")}')">
+                <i class="far fa-comment"></i>
+                <span>${formatCount(m.comments)}</span>
+              </button>
+              <button type="button" class="stat-btn" onclick="shareProfile('${m.name.replace(/'/g, "\\'")}')">
+                <i class="fas fa-share"></i>
+                <span>${formatCount(m.shares)}</span>
+              </button>
+            </div>
+          </article>
+        `;
+      }).join("");
+    }
+
+    window.toggleLike = function (id, btn, baseCount) {
+      const liked = new Set(JSON.parse(localStorage.getItem("ciss_staff_likes") || "[]"));
+      if (liked.has(id)) liked.delete(id);
+      else liked.add(id);
+      localStorage.setItem("ciss_staff_likes", JSON.stringify([...liked]));
+      renderStaffCards();
+    };
+
+    window.shareProfile = function (name) {
+      const url = location.href;
+      if (navigator.share) {
+        navigator.share({ title: `${name} — CISS Engineering`, url }).catch(() => {});
+      } else if (navigator.clipboard) {
+        navigator.clipboard.writeText(url).then(() => alert(`Link copied for ${name}`));
+      }
+    };
+
+    renderStaffCards();
+  </script>
+</body>
+</html>
