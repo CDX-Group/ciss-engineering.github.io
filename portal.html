@@ -227,6 +227,7 @@
     const CISS_WORKER_URL = "https://ciss-gemini-proxy.chamoddeshan52.workers.dev";
     const SESSION_KEY = 'ciss_portal_user', ROLE_KEY = 'ciss_portal_role', TOKEN_KEY = 'ciss_portal_token';
     const NEWS_STORAGE_KEY = 'ciss_published_news', NEWS_DELETED_KEY = 'ciss_deleted_news_ids';
+    const PROJ_DELETED_KEY = 'ciss_deleted_project_ids';
     const $ = id => document.getElementById(id);
 
     let pendingProjImgs = [], pendingNewsImgs = [], publishedProjects = [], publishedNews = [];
@@ -249,6 +250,13 @@
     function escapeHtml(s) { return String(s ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c])); }
     function getCurrentUser() { try { const u = JSON.parse(sessionStorage.getItem(SESSION_KEY) || 'null'); return (u && u.role) ? u : null; } catch { return null; } }
     function closeModals() { $('projectModal').classList.remove('open'); $('newsModal').classList.remove('open'); }
+
+    function readDeletedProjectIds() {
+      try { const d = JSON.parse(localStorage.getItem(PROJ_DELETED_KEY) || '[]'); return Array.isArray(d) ? d.map(String) : []; } catch { return []; }
+    }
+    function writeDeletedProjectIds(ids) {
+      try { localStorage.setItem(PROJ_DELETED_KEY, JSON.stringify([...new Set(ids.map(String))])); } catch {}
+    }
 
     async function login() {
       const code = $('codeInput').value.trim();
@@ -314,7 +322,16 @@
     async function openProjectModal() { resetProjectForm(); $('projectModal').classList.add('open'); await fetchProjects(); }
 
     async function fetchProjects() {
-      try { const res = await fetch(`${CISS_WORKER_URL}/projects?t=${Date.now()}`, { cache: 'no-store' }); if (res.ok) { const d = await res.json(); if (Array.isArray(d)) publishedProjects = d; } } catch {}
+      const deletedSet = new Set(readDeletedProjectIds());
+      try {
+        const res = await fetch(`${CISS_WORKER_URL}/projects?t=${Date.now()}`, { cache: 'no-store' });
+        if (res.ok) {
+          const d = await res.json();
+          if (Array.isArray(d)) {
+            publishedProjects = d.filter(p => !deletedSet.has(String(p?.id ?? '')));
+          }
+        }
+      } catch {}
       renderProjects();
     }
 
@@ -337,35 +354,87 @@
         imagesBase64: pendingProjImgs.filter(u => u.startsWith('data:')).map(u => u.split(',')[1]),
         date: new Date().toLocaleDateString('en-GB')
       };
+      writeDeletedProjectIds(readDeletedProjectIds().filter(id => id !== String(payload.id)));
       $('saveProjBtn').disabled = true;
+
+      const headers = { 'Content-Type': 'application/json' };
+      const token = sessionStorage.getItem(TOKEN_KEY);
+      if (token) headers.Authorization = `Bearer ${token}`;
+
       try {
-        const res = await fetch(`${CISS_WORKER_URL}/publish-project`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+        const res = await fetch(`${CISS_WORKER_URL}/publish-project`, { method: 'POST', headers, body: JSON.stringify(payload) });
         const data = await res.json().catch(() => ({}));
-        if (Array.isArray(data.items)) publishedProjects = data.items;
-        else if (editId) publishedProjects = publishedProjects.map(p => String(p.id) === editId ? { ...p, ...payload } : p);
-        else publishedProjects = [payload, ...publishedProjects];
+        if (Array.isArray(data.items)) {
+          const delSet = new Set(readDeletedProjectIds());
+          publishedProjects = data.items.filter(p => !delSet.has(String(p?.id ?? '')));
+        } else if (editId) {
+          publishedProjects = publishedProjects.map(p => String(p.id) === editId ? { ...p, ...payload } : p);
+        } else {
+          publishedProjects = [payload, ...publishedProjects];
+        }
         resetProjectForm(); renderProjects(); showStatusModal('Saved successfully', 'Project saved to KV.');
       } catch { showStatusModal('Save failed', 'Could not save project.', true); }
       finally { $('saveProjBtn').disabled = false; }
     }
 
-    async function deleteProject(id, idx) {
+    async function deleteProject(id, idx, btn) {
       if (!confirm('Delete this project?')) return;
-      publishedProjects = publishedProjects.filter((p, i) => i !== idx && String(p.id) !== String(id));
+      const target = publishedProjects[idx] || publishedProjects.find(p => String(p?.id ?? '') === String(id ?? ''));
+      const targetId = String(target?.id ?? id ?? '');
+      if (btn) { btn.disabled = true; btn.textContent = 'Deleting...'; }
+
+      if (targetId) {
+        const del = readDeletedProjectIds();
+        del.push(targetId);
+        writeDeletedProjectIds(del);
+      }
+      publishedProjects = publishedProjects.filter((p, i) => i !== idx && String(p?.id ?? '') !== targetId);
       renderProjects();
-      try { await fetch(`${CISS_WORKER_URL}/publish-project`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'delete', id, index: idx }) }); } catch {}
+
+      const headers = { 'Content-Type': 'application/json' };
+      const token = sessionStorage.getItem(TOKEN_KEY);
+      if (token) headers.Authorization = `Bearer ${token}`;
+
+      try {
+        const res = await fetch(`${CISS_WORKER_URL}/publish-project`, {
+          method: 'POST',
+          headers,
+          body: JSON.stringify({ action: 'delete', id: targetId, index: idx })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (Array.isArray(data.items)) {
+          const delSet = new Set(readDeletedProjectIds());
+          publishedProjects = data.items.filter(p => !delSet.has(String(p?.id ?? '')));
+          renderProjects();
+        }
+        showStatusModal('Deleted successfully', 'Project removed.');
+      } catch {
+        showStatusModal('Delete failed', 'Could not sync deletion with server.', true);
+      }
     }
 
     function renderProjects() {
-      $('projectList').innerHTML = publishedProjects.length ? publishedProjects.map((p, i) => `
+      const c = $('projectList');
+      if (!publishedProjects.length) {
+        c.innerHTML = '<small style="color:#cbd5e1">No projects yet.</small>';
+        return;
+      }
+      c.innerHTML = publishedProjects.map((p, i) => `
         <div class="staff-row">
           <span><strong>${escapeHtml(p.title)}</strong> <small>(${escapeHtml(p.status || 'Completed')})</small><br><small style="color:#cbd5e1">${escapeHtml(p.loc || '')}</small></span>
           <div style="display:flex;gap:6px;">
-            <button type="button" class="glass-pill" style="padding:5px 10px;font-size:0.78rem;" onclick="editProject(${i})">Edit</button>
-            <button type="button" class="glass-pill" style="padding:5px 10px;font-size:0.78rem;" onclick="deleteProject(${JSON.stringify(p.id ?? '')},${i})">Delete</button>
+            <button type="button" class="glass-pill proj-edit-btn" data-idx="${i}" style="padding:5px 10px;font-size:0.78rem;">Edit</button>
+            <button type="button" class="glass-pill proj-del-btn" data-id="${escapeHtml(p.id ?? '')}" data-idx="${i}" style="padding:5px 10px;font-size:0.78rem;">Delete</button>
           </div>
         </div>
-      `).join('') : '<small style="color:#cbd5e1">No projects yet.</small>';
+      `).join('');
+
+      c.querySelectorAll('.proj-edit-btn').forEach(b =>
+        b.addEventListener('click', () => editProject(Number(b.dataset.idx)))
+      );
+      c.querySelectorAll('.proj-del-btn').forEach(b =>
+        b.addEventListener('click', () => deleteProject(b.dataset.id, Number(b.dataset.idx), b))
+      );
     }
 
     function readDeletedIds() { try { const d = JSON.parse(localStorage.getItem(NEWS_DELETED_KEY) || '[]'); return Array.isArray(d) ? d.map(String) : []; } catch { return []; } }
