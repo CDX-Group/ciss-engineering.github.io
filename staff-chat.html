@@ -478,6 +478,57 @@
     let lastPresenceSentAt = 0;
     let pendingOptimistic = [];
     let hasSentCustomerMessage = false;
+    let lastUnreadTotal = null;
+    let audioCtx = null;
+
+    function playAlertBeep() {
+      try {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContext) return;
+        if (!audioCtx) audioCtx = new AudioContext();
+        if (audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(880, audioCtx.currentTime);
+        gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.25);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + 0.26);
+      } catch {}
+    }
+
+    async function requestStaffAlertPermission() {
+      if (!isStaffMode || !("Notification" in window)) return;
+      try {
+        if (Notification.permission === "default") {
+          await Notification.requestPermission();
+        }
+        if ("serviceWorker" in navigator) {
+          navigator.serviceWorker.register("/sw.js").catch(() => {});
+        }
+      } catch {}
+    }
+
+    function notifyStaffNewMessage(ticket) {
+      playAlertBeep();
+      if (!("Notification" in window) || Notification.permission !== "granted") return;
+      const name = ticket?.customerName || "Customer";
+      const tid = ticket?.ticketId || "";
+      try {
+        const n = new Notification("CISS Support Chat", {
+          body: `New message from ${name}`,
+          icon: "logo.jpg",
+          tag: `ciss-ticket-${tid || "inbox"}`
+        });
+        n.onclick = () => {
+          window.focus();
+          if (tid) selectStaffTicket(tid);
+        };
+      } catch {}
+    }
 
     function openNameModalIfNeeded() {
       if (isStaffMode) return;
@@ -557,42 +608,6 @@
       return Boolean(t.unreadForAgent);
     }
 
-    function urlBase64ToUint8Array(base64String) {
-      const padding = "=".repeat((4 - (base64String.length % 4)) % 4);
-      const base64 = (base64String + padding).replace(/-/g, "+").replace(/_/g, "/");
-      const rawData = atob(base64);
-      return Uint8Array.from([...rawData].map(c => c.charCodeAt(0)));
-    }
-
-    async function registerStaffPush() {
-      if (!isStaffMode || !staffToken) return;
-      if (!("serviceWorker" in navigator) || !("PushManager" in window) || !("Notification" in window)) return;
-      try {
-        const perm = Notification.permission === "default" ? await Notification.requestPermission() : Notification.permission;
-        if (perm !== "granted") return;
-        const reg = await navigator.serviceWorker.register("/sw.js");
-        const cfgRes = await fetch(`${CISS_WORKER_URL}/push-config`, {
-          headers: { Authorization: `Bearer ${staffToken}` }
-        }).catch(() => null);
-        if (!cfgRes || !cfgRes.ok) return;
-        const cfg = await cfgRes.json().catch(() => ({}));
-        if (!cfg.vapidPublicKey) return;
-
-        let sub = await reg.pushManager.getSubscription();
-        if (!sub) {
-          sub = await reg.pushManager.subscribe({
-            userVisibleOnly: true,
-            applicationServerKey: urlBase64ToUint8Array(cfg.vapidPublicKey)
-          });
-        }
-        await fetch(`${CISS_WORKER_URL}/push-subscribe`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json", Authorization: `Bearer ${staffToken}` },
-          body: JSON.stringify({ subscription: sub })
-        }).catch(() => {});
-      } catch {}
-    }
-
     async function registerTicket() {
       if (isStaffMode || !ticketId) return;
       const customerName = (localStorage.getItem(NAME_KEY) || custNameInput.value || "Visitor").trim();
@@ -644,13 +659,31 @@
         });
         if (!res.ok) return;
         const data = await res.json();
-        const rawList = data.tickets || [];
-        const list = rawList.filter(hasTicketMessage);
+        const rawList = Array.isArray(data) ? data : (data.tickets || data.items || []);
+
+        const normalized = rawList
+          .map(t => ({ ...t, ticketId: t?.ticketId || t?.id || "" }))
+          .filter(t => t.ticketId);
+
+        const filtered = normalized.filter(hasTicketMessage);
+        const list = filtered.length ? filtered : normalized;
+
+        const unreadTotal = list.reduce((sum, t) => sum + Number(t.unreadForAgent || 0), 0);
+        if (lastUnreadTotal !== null && unreadTotal > lastUnreadTotal) {
+          const newest = list.find(t => Number(t.unreadForAgent || 0) > 0) || list[0];
+          notifyStaffNewMessage(newest);
+        }
+        lastUnreadTotal = unreadTotal;
+        document.title = unreadTotal > 0 ? `(${unreadTotal}) Staff Chat | CISS Engineering` : "Staff Chat | CISS Engineering";
 
         if (ticketId && !list.some(t => t.ticketId === ticketId)) {
           ticketId = "";
         }
-        if (!ticketId && list.length) ticketId = list[0].ticketId;
+        if (!ticketId && list.length) {
+          ticketId = list[0].ticketId;
+          lastRenderedSig = "";
+          await syncChat(true);
+        }
 
         $("ticketList").innerHTML = list.map(t => `
           <div class="ticket-item ${t.ticketId === ticketId ? "active" : ""}" onclick="selectStaffTicket('${escapeHtml(t.ticketId)}')">
@@ -872,7 +905,7 @@
         $("homeLink").href = "portal.html";
         $("homeLink").textContent = "Portal";
         await loadStaffTickets();
-        registerStaffPush();
+        requestStaffAlertPermission();
       } else {
         openNameModalIfNeeded();
       }
