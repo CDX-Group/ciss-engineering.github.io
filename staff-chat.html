@@ -377,8 +377,8 @@
           </svg>
         </div>
       </div>
-      <div id="statusModalTitle" class="status-modal-title">Saved successfully</div>
-      <div id="statusModalSub" class="status-modal-sub">Action completed.</div>
+      <div id="statusModalTitle" class="status-modal-title">Deleted successfully</div>
+      <div id="statusModalSub" class="status-modal-sub">Chat thread removed.</div>
       <button type="button" id="statusOkBtn" class="status-ok-btn" onclick="closeStatusModal()">OK</button>
     </div>
   </div>
@@ -410,6 +410,7 @@
     let lastRenderedSig = "";
     let lastPresenceSentAt = 0;
     let pendingOptimistic = [];
+    let hasSentCustomerMessage = false;
 
     function showStatusModal(title, sub = "", isError = false) {
       const backdrop = $("statusModal");
@@ -462,6 +463,16 @@
       return { kind: "text", text: "" };
     }
 
+    function hasTicketMessage(t) {
+      if (!t || typeof t !== "object") return false;
+      if (typeof t.messageCount === "number") return t.messageCount > 0;
+      if (Array.isArray(t.messages)) return t.messages.length > 0;
+      if (t.lastMessage && String(t.lastMessage.text || t.lastMessage.kind || "").trim()) return true;
+      if (typeof t.lastMessageText === "string" && t.lastMessageText.trim()) return true;
+      if (t.lastMessageAt || t.updatedAt) return true;
+      return Boolean(t.unreadForAgent);
+    }
+
     async function registerTicket() {
       if (isStaffMode || !ticketId) return;
       const customerName = custNameInput.value.trim() || "Visitor";
@@ -474,6 +485,7 @@
 
     async function sendPresence(force = false) {
       if (!ticketId) return;
+      if (!isStaffMode && !hasSentCustomerMessage) return;
       const now = Date.now();
       if (!force && now - lastPresenceSentAt < 18000) return;
       lastPresenceSentAt = now;
@@ -512,7 +524,12 @@
         });
         if (!res.ok) return;
         const data = await res.json();
-        const list = data.tickets || [];
+        const rawList = data.tickets || [];
+        const list = rawList.filter(hasTicketMessage);
+
+        if (ticketId && !list.some(t => t.ticketId === ticketId)) {
+          ticketId = "";
+        }
         if (!ticketId && list.length) ticketId = list[0].ticketId;
 
         $("ticketList").innerHTML = list.map(t => `
@@ -580,6 +597,9 @@
         updatePeerHeader(t);
 
         const msgs = data.messages || [];
+        if (!isStaffMode && msgs.some(m => m.sender === "customer")) {
+          hasSentCustomerMessage = true;
+        }
         const hasIncomingUnread = msgs.some(m =>
           isStaffMode ? (m.sender === "customer" && !m.readAt) : (m.sender === "agent" && !m.readAt)
         );
@@ -621,6 +641,10 @@
 
     async function dispatchPayload(payloadObj) {
       if (!ticketId) return;
+      if (!isStaffMode) {
+        hasSentCustomerMessage = true;
+        await registerTicket();
+      }
       const tempId = "opt_" + Date.now() + "_" + Math.random().toString(36).slice(2, 5);
       const now = Date.now();
       const sender = isStaffMode ? "agent" : "customer";
@@ -695,6 +719,7 @@
 
       lastRenderedSig = "";
       pendingOptimistic = [];
+      hasSentCustomerMessage = false;
 
       if (isStaffMode) {
         ticketId = "";
@@ -703,8 +728,7 @@
       } else {
         ticketId = newTicketId();
         localStorage.setItem(TICKET_KEY, ticketId);
-        await registerTicket();
-        await syncChat(true);
+        $("messagesBox").innerHTML = `<div class="status-banner">CISS Support Chat (Direct HTTPS Channel)</div>`;
       }
       showStatusModal("Deleted successfully", "Chat thread removed.");
     }
@@ -724,14 +748,18 @@
         $("homeLink").href = "portal.html";
         $("homeLink").textContent = "Portal";
         await loadStaffTickets();
-      } else {
-        await registerTicket();
       }
 
-      await syncChat(true);
+      if (ticketId) {
+        await syncChat(true);
+      } else {
+        $("peerName").textContent = "No active chat";
+        $("peerStatus").textContent = "Waiting for messages";
+      }
+
       setInterval(async () => {
         if (isStaffMode) loadStaffTickets();
-        await syncChat(false);
+        if (ticketId) await syncChat(false);
       }, 2000);
     })();
   </script>
