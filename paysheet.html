@@ -88,7 +88,6 @@
           }
         } catch {}
 
-        // Fallback if /auth-verify is not deployed yet on Worker
         if (ALLOWED.includes(storedRole)) {
           verifiedRole = storedRole;
           sessionStorage.setItem("ciss_portal_role", verifiedRole);
@@ -157,11 +156,110 @@
     .sig-box { height: 58px; display: flex; justify-content: center; align-items: flex-end; }
     .sig-box img { max-width: 190px; max-height: 54px; object-fit: contain; display: block; }
     .sig-line { border-bottom: 1px dotted #64748b; margin: 6px auto 8px; width: 75%; }
+
+    /* Centered Checkmark Success Modal */
+    .status-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background: rgba(5, 8, 15, 0.72);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .status-modal-backdrop.open { display: flex; }
+    .status-modal-card {
+      position: relative;
+      width: 100%;
+      max-width: 340px;
+      background: #171a21;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 20px;
+      padding: 28px 24px 22px;
+      text-align: center;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+      overflow: hidden;
+      animation: modalPopIn 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    @keyframes modalPopIn {
+      from { opacity: 0; transform: scale(0.9); }
+      to { opacity: 1; transform: scale(1); }
+    }
+    .check-badge-wrap {
+      position: relative;
+      width: 84px;
+      height: 84px;
+      margin: 0 auto 14px;
+      display: grid;
+      place-items: center;
+    }
+    .check-circle {
+      width: 74px;
+      height: 74px;
+      border-radius: 50%;
+      background: #28b463;
+      display: grid;
+      place-items: center;
+      box-shadow: 0 10px 26px rgba(40, 180, 99, 0.38);
+      transform: scale(0);
+      animation: circlePop 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+    @keyframes circlePop {
+      0% { transform: scale(0); }
+      100% { transform: scale(1); }
+    }
+    .check-tick-path {
+      fill: none;
+      stroke: #ffffff;
+      stroke-width: 5.5;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      stroke-dasharray: 48;
+      stroke-dashoffset: 48;
+      animation: tickDraw 0.38s ease 0.2s forwards;
+    }
+    @keyframes tickDraw {
+      to { stroke-dashoffset: 0; }
+    }
+    .confetti-dot {
+      position: absolute;
+      width: 7px;
+      height: 7px;
+      border-radius: 2px;
+      opacity: 0;
+      animation: confettiBurst 0.85s ease-out 0.18s forwards;
+    }
+    .c1 { top: 4px; left: 10px; background: #f59e0b; --tx: -12px; --ty: -12px; }
+    .c2 { top: 2px; right: 12px; background: #38bdf8; --tx: 12px; --ty: -14px; }
+    .c3 { bottom: 8px; left: 6px; background: #f472b6; --tx: -14px; --ty: 10px; }
+    .c4 { bottom: 6px; right: 8px; background: #a78bfa; --tx: 14px; --ty: 10px; }
+    .c5 { top: 36px; left: -2px; background: #34d399; --tx: -14px; --ty: 0px; }
+    .c6 { top: 36px; right: -2px; background: #fb7185; --tx: 14px; --ty: 0px; }
+    @keyframes confettiBurst {
+      0% { opacity: 1; transform: translate(0, 0) rotate(0deg) scale(0.7); }
+      100% { opacity: 0; transform: translate(var(--tx), var(--ty)) rotate(140deg) scale(1.1); }
+    }
+    .status-modal-title { font-size: 1.15rem; font-weight: 700; color: #f4f5f7; margin-bottom: 6px; }
+    .status-modal-sub { font-size: 0.85rem; color: #b6bcc8; margin-bottom: 18px; }
+    .status-ok-btn {
+      width: 100%;
+      margin-top: 0;
+      padding: 11px 16px;
+      border-radius: 10px;
+      background: #28b463;
+      color: #fff;
+      font-size: 0.95rem;
+      font-weight: 700;
+    }
+    .status-ok-btn:hover { filter: brightness(1.06); }
+
     @media (max-width: 920px) { .workspace { grid-template-columns: 1fr; } }
     @page { size: A4 portrait; margin: 0; }
     @media print {
       html, body { background: #fff !important; margin: 0 !important; padding: 0 !important; }
-      header, .panel, .preview-header { display: none !important; }
+      header, .panel, .preview-header, .status-modal-backdrop { display: none !important; }
       .container, .workspace, .preview-box { margin: 0 !important; padding: 0 !important; background: none !important; display: block !important; }
       .paper { width: 210mm !important; min-height: 297mm !important; padding: 14mm !important; }
       .slip-bar, th, .net-bar div, .totals-bar, tbody tr:nth-child(even) { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
@@ -286,6 +384,28 @@
     </div>
   </div>
 
+  <!-- Centered Checkmark Success Modal -->
+  <div id="statusModal" class="status-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="statusModalTitle">
+    <div class="status-modal-card">
+      <div id="statusCheckWrap" class="check-badge-wrap">
+        <span class="confetti-dot c1"></span>
+        <span class="confetti-dot c2"></span>
+        <span class="confetti-dot c3"></span>
+        <span class="confetti-dot c4"></span>
+        <span class="confetti-dot c5"></span>
+        <span class="confetti-dot c6"></span>
+        <div class="check-circle">
+          <svg width="42" height="42" viewBox="0 0 42 42" aria-hidden="true">
+            <path class="check-tick-path" d="M10 22.5 L18 30.5 L32 13.5" />
+          </svg>
+        </div>
+      </div>
+      <div id="statusModalTitle" class="status-modal-title">Saved successfully</div>
+      <div id="statusModalSub" class="status-modal-sub">Signature saved to private KV.</div>
+      <button type="button" id="statusOkBtn" class="status-ok-btn" onclick="closeStatusModal()">OK</button>
+    </div>
+  </div>
+
   <script>
     const WORKER_URL = "https://ciss-gemini-proxy.chamoddeshan52.workers.dev";
     const TOKEN_KEY = "ciss_portal_token";
@@ -311,6 +431,27 @@
     function words(n) { n=Math.floor(Math.abs(n)); if(!n)return 'Zero'; let r=''; for(const [v,l] of [[10000000,'Crore'],[100000,'Lakh'],[1000,'Thousand'],[1,'']]) if(n>=v){const p=Math.floor(n/v);n%=v;r+=small(p)+(l?' '+l:'')+(n?' ':'');} return r.trim(); }
     function amountWords(n) { const rupees=Math.floor(Math.abs(n)+1e-6), cents=Math.round((Math.abs(n)-rupees)*100); return (n<0?'Minus ':'')+words(rupees)+' Rupees'+(cents?' and '+words(cents)+' Cents':'')+' Only'; }
     const formatDate = s => s ? s.replace(/-/g, '.') : '';
+
+    function showStatusModal(title, sub = '', isError = false) {
+      const backdrop = $('statusModal');
+      const wrap = $('statusCheckWrap');
+      $('statusModalTitle').textContent = title;
+      $('statusModalSub').textContent = sub;
+      wrap.style.display = isError ? 'none' : 'grid';
+      if (!isError) {
+        const clone = wrap.cloneNode(true);
+        wrap.parentNode.replaceChild(clone, wrap);
+      }
+      backdrop.classList.add('open');
+    }
+
+    function closeStatusModal() {
+      $('statusModal').classList.remove('open');
+    }
+
+    $('statusModal').addEventListener('click', e => {
+      if (e.target.id === 'statusModal') closeStatusModal();
+    });
 
     const signImg = $('psign');
     let uploadedSignatureDataUrl = '';
@@ -356,7 +497,7 @@
     async function uploadSignatureToKv() {
       const token = sessionStorage.getItem(TOKEN_KEY) || localStorage.getItem(TOKEN_KEY) || '';
       const sourceData = uploadedSignatureDataUrl || ($('pdraw').src || '');
-      if (!sourceData) return alert('Choose a PNG file or draw a signature first.');
+      if (!sourceData) return showStatusModal('No signature', 'Choose a PNG file or draw a signature first.', true);
       const btn = $('saveSigKvBtn');
       btn.disabled = true; btn.textContent = 'Saving...';
       try {
@@ -372,9 +513,9 @@
         if (!res.ok || !data.ok) throw new Error(data.error || `HTTP ${res.status}`);
         hasRemoteSignature = true;
         $('sigStatus').textContent = 'Saved securely to private KV.';
-        alert('Signature saved to private KV.');
+        showStatusModal('Saved successfully', 'Signature saved to private KV.', false);
       } catch (err) {
-        alert('Save failed: ' + (err.message || err));
+        showStatusModal('Save failed', String(err.message || err), true);
       } finally {
         btn.disabled = false; btn.textContent = 'Save Signature to Private KV (Boss)';
       }
@@ -409,11 +550,11 @@
 
     const getPresets=()=>{try{return JSON.parse(localStorage.getItem(STORAGE_KEY)||'{}');}catch{return{};}};
     function refreshPresets(selKey=''){const p=getPresets(),sel=$('presetSelect');sel.innerHTML='<option value="">-- Select Employee --</option>';Object.keys(p).sort().forEach(k=>{const o=document.createElement('option');o.value=k;o.textContent=`${k} (${p[k].name||'No name'})`;if(k===selKey)o.selected=true;sel.appendChild(o);});}
-    function savePreset(){const key=val('id')||val('name');if(!key)return alert('Enter ID or Name first.');const p=getPresets();p[key]={name:val('name'),id:val('id'),designation:val('designation'),department:val('department'),basic:num('basic'),fixed:num('fixed'),travel:num('travel'),bonus:num('bonus')};localStorage.setItem(STORAGE_KEY,JSON.stringify(p));refreshPresets(key);alert(`Saved ${key}`);}
+    function savePreset(){const key=val('id')||val('name');if(!key)return showStatusModal('Missing info','Enter ID or Name first.',true);const p=getPresets();p[key]={name:val('name'),id:val('id'),designation:val('designation'),department:val('department'),basic:num('basic'),fixed:num('fixed'),travel:num('travel'),bonus:num('bonus')};localStorage.setItem(STORAGE_KEY,JSON.stringify(p));refreshPresets(key);showStatusModal('Saved successfully',`Preset saved for ${key}.`,false);}
     function loadPreset(){const p=getPresets()[$('presetSelect').value];if(!p)return;['name','id','designation','department','basic','fixed','travel','bonus'].forEach(f=>$(f).value=p[f]??'');update();}
     function deletePreset(){const k=$('presetSelect').value;if(!k)return;const p=getPresets();delete p[k];localStorage.setItem(STORAGE_KEY,JSON.stringify(p));refreshPresets();}
     function resetForm(){if(!confirm('Reset all paysheet fields?'))return;ids.forEach(id=>$(id).value=['basic','fixed','travel','bonus','advance','safety','lop'].includes(id)?0:(id==='signatory'?'Authorized Signatory':''));$('signFile').value='';uploadedSignatureDataUrl='';$('useImage').checked=true;$('useDraw').checked=false;clearSign();loadProtectedSignature();update();}
-    async function copySummary(){const gross=['basic','fixed','travel','bonus'].reduce((s,id)=>s+num(id),0);const ded=['advance','safety','lop'].reduce((s,id)=>s+num(id),0);const text=`*CISS ENGINEERING — EMPLOYEE PAYSHEET*\nEmployee: ${val('name')||'-'}\nID: ${val('id')||'-'}\nGross: LKR ${fmt(gross)}\nDeductions: LKR ${fmt(ded)}\n*Net: LKR ${fmt(gross-ded)}*`;try{await navigator.clipboard.writeText(text);alert('Copied!');}catch{alert('Copy failed.');}}
+    async function copySummary(){const gross=['basic','fixed','travel','bonus'].reduce((s,id)=>s+num(id),0);const ded=['advance','safety','lop'].reduce((s,id)=>s+num(id),0);const text=`*CISS ENGINEERING — EMPLOYEE PAYSHEET*\nEmployee: ${val('name')||'-'}\nID: ${val('id')||'-'}\nGross: LKR ${fmt(gross)}\nDeductions: LKR ${fmt(ded)}\n*Net: LKR ${fmt(gross-ded)}*`;try{await navigator.clipboard.writeText(text);showStatusModal('Saved successfully','Summary copied to clipboard.',false);}catch{showStatusModal('Copy failed','Could not copy summary.',true);}}
 
     (async () => {
       const role = await window.__CISS_RBAC_READY;
