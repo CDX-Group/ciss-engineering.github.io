@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CISS Engineering | Civil Construction &amp; Consultancy in Sri Lanka</title>
+  <title>CISS Engineering</title>
   <meta name="description" content="CISS Engineering delivers commercial and institutional buildings, roads, irrigation canals, water storage tanks, and engineering consultancy in Monaragala, Wellawaya, and Sri Lanka." />
   <meta name="robots" content="index, follow" />
   <link rel="canonical" href="https://cissengineering.com/" />
@@ -300,6 +300,52 @@
     .ciss-chat-input { flex: 1; border: none; background: transparent; color: #0f172a; padding: 12px 14px; font-size: 0.9rem; outline: none; }
     .ciss-chat-send { border: none; background: linear-gradient(135deg, #0f172a, #1e3a8a); color: #fff; font-weight: 700; padding: 0 18px; cursor: pointer; }
 
+    /* Centered Checkmark Status Modal */
+    .ciss-status-backdrop {
+      position: fixed; inset: 0; z-index: 9998;
+      background: rgba(5, 8, 15, 0.74); backdrop-filter: blur(6px);
+      display: none; align-items: center; justify-content: center; padding: 20px;
+    }
+    .ciss-status-backdrop.open { display: flex; }
+    .ciss-status-card {
+      position: relative; width: 100%; max-width: 340px;
+      background: var(--surface); border: 1px solid rgba(245, 166, 35, 0.35);
+      border-radius: 20px; padding: 28px 24px 22px; text-align: center;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.58); overflow: hidden;
+      animation: cissModalPopIn 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    @keyframes cissModalPopIn {
+      from { opacity: 0; transform: scale(0.9); }
+      to { opacity: 1; transform: scale(1); }
+    }
+    .ciss-check-wrap { position: relative; width: 84px; height: 84px; margin: 0 auto 14px; display: grid; place-items: center; }
+    .ciss-check-circle {
+      width: 74px; height: 74px; border-radius: 50%; background: #28b463;
+      display: grid; place-items: center; box-shadow: 0 10px 26px rgba(40, 180, 99, 0.38);
+      transform: scale(0); animation: cissCirclePop 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+    @keyframes cissCirclePop { 0% { transform: scale(0); } 100% { transform: scale(1); } }
+    .ciss-check-path {
+      fill: none; stroke: #fff; stroke-width: 5.5; stroke-linecap: round; stroke-linejoin: round;
+      stroke-dasharray: 48; stroke-dashoffset: 48; animation: cissTickDraw 0.38s ease 0.2s forwards;
+    }
+    @keyframes cissTickDraw { to { stroke-dashoffset: 0; } }
+    .ciss-confetti { position: absolute; width: 7px; height: 7px; border-radius: 2px; opacity: 0; animation: cissConfettiBurst 0.85s ease-out 0.18s forwards; }
+    .ciss-c1 { top: 4px; left: 10px; background: #f5a623; --tx: -12px; --ty: -12px; }
+    .ciss-c2 { top: 2px; right: 12px; background: #38bdf8; --tx: 12px; --ty: -14px; }
+    .ciss-c3 { bottom: 8px; left: 6px; background: #f472b6; --tx: -14px; --ty: 10px; }
+    .ciss-c4 { bottom: 6px; right: 8px; background: #a78bfa; --tx: 14px; --ty: 10px; }
+    .ciss-c5 { top: 36px; left: -2px; background: #34d399; --tx: -14px; --ty: 0; }
+    .ciss-c6 { top: 36px; right: -2px; background: #fb7185; --tx: 14px; --ty: 0; }
+    @keyframes cissConfettiBurst {
+      0% { opacity: 1; transform: translate(0, 0) rotate(0deg) scale(0.7); }
+      100% { opacity: 0; transform: translate(var(--tx), var(--ty)) rotate(140deg) scale(1.1); }
+    }
+    .ciss-status-title { font-size: 1.15rem; font-weight: 700; color: var(--text); margin-bottom: 6px; }
+    .ciss-status-sub { font-size: 0.85rem; color: var(--muted); margin-bottom: 18px; }
+    .ciss-status-ok { width: 100%; padding: 11px 16px; border: none; border-radius: 10px; background: #28b463; color: #fff; font-size: 0.95rem; font-weight: 700; cursor: pointer; }
+    .ciss-status-ok:hover { filter: brightness(1.06); }
+
     @media (max-width: 820px) { .hero { grid-template-columns: 1fr; padding-top: 44px; } }
     @media (prefers-reduced-motion: reduce) { #ciss-preloader { display: none !important; } .reveal { transition: none !important; opacity: 1 !important; transform: none !important; } }
   </style>
@@ -481,6 +527,28 @@
     </div>
   </div>
 
+  <!-- Centered Checkmark Status Modal -->
+  <div id="cissStatusBackdrop" class="ciss-status-backdrop" role="dialog" aria-modal="true" aria-labelledby="cissStatusTitle">
+    <div class="ciss-status-card" onclick="event.stopPropagation()">
+      <div id="cissCheckWrap" class="ciss-check-wrap">
+        <span class="ciss-confetti ciss-c1"></span>
+        <span class="ciss-confetti ciss-c2"></span>
+        <span class="ciss-confetti ciss-c3"></span>
+        <span class="ciss-confetti ciss-c4"></span>
+        <span class="ciss-confetti ciss-c5"></span>
+        <span class="ciss-confetti ciss-c6"></span>
+        <div class="ciss-check-circle">
+          <svg width="42" height="42" viewBox="0 0 42 42" aria-hidden="true">
+            <path class="ciss-check-path" d="M10 22.5 L18 30.5 L32 13.5" />
+          </svg>
+        </div>
+      </div>
+      <div id="cissStatusTitle" class="ciss-status-title">Saved successfully</div>
+      <div id="cissStatusSub" class="ciss-status-sub">Action completed.</div>
+      <button type="button" class="ciss-status-ok" onclick="cissCloseStatusModal()">OK</button>
+    </div>
+  </div>
+
   <footer>&copy; 2026 CISS Engineering. All rights reserved.</footer>
 
   <button type="button" class="ciss-chat-fab" aria-label="Open CISS Engineering Desk" onclick="toggleCissChat()">
@@ -522,6 +590,26 @@
     const NEWS_STORAGE_KEY = "ciss_published_news";
     const NEWS_DELETED_KEY = "ciss_deleted_news_ids";
 
+    window.cissShowStatusModal = function (title, sub = '', isError = false) {
+      const backdrop = document.getElementById('cissStatusBackdrop');
+      const wrap = document.getElementById('cissCheckWrap');
+      if (!backdrop || !wrap) return;
+      document.getElementById('cissStatusTitle').textContent = title || 'Saved successfully';
+      document.getElementById('cissStatusSub').textContent = sub || '';
+      wrap.style.display = isError ? 'none' : 'grid';
+      if (!isError) {
+        const clone = wrap.cloneNode(true);
+        wrap.parentNode.replaceChild(clone, wrap);
+      }
+      backdrop.classList.add('open');
+    };
+    window.cissCloseStatusModal = function () {
+      document.getElementById('cissStatusBackdrop')?.classList.remove('open');
+    };
+    document.getElementById('cissStatusBackdrop')?.addEventListener('click', e => {
+      if (e.target.id === 'cissStatusBackdrop') window.cissCloseStatusModal();
+    });
+
     (function () {
       const preloader = document.getElementById('ciss-preloader');
       if (!preloader) return;
@@ -534,7 +622,13 @@
     function openLightbox(src, caption) { document.getElementById('lightbox-img').src = src; document.getElementById('lightbox-caption').textContent = caption; document.getElementById('lightbox').classList.add('open'); }
     function closeLightbox(e) { if (!e || e.target.id === 'lightbox' || e.target.classList.contains('lightbox-close')) document.getElementById('lightbox').classList.remove('open'); }
     function closeProjectModal(e) { if (!e || e.target.id === 'projectModal' || e.target.classList.contains('modal-close')) document.getElementById('projectModal').classList.remove('open'); }
-    document.addEventListener('keydown', e => { if (e.key === 'Escape') { document.getElementById('lightbox').classList.remove('open'); closeProjectModal(); } });
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape') {
+        document.getElementById('lightbox').classList.remove('open');
+        closeProjectModal();
+        window.cissCloseStatusModal();
+      }
+    });
 
     function detectProjectStatus(p) {
       const raw = String(p?.status || '').toLowerCase();
