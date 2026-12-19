@@ -212,6 +212,64 @@
       margin-bottom: 4px;
     }
 
+    /* Centered Name Prompt Modal */
+    .name-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 9998;
+      background: rgba(5, 10, 14, 0.8);
+      backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .name-modal-backdrop.open { display: flex; }
+    .name-modal-card {
+      width: 100%;
+      max-width: 370px;
+      background: var(--panel);
+      border: 1.5px solid rgba(245, 166, 35, 0.55);
+      border-radius: 22px;
+      padding: 24px 20px 20px;
+      text-align: center;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+      animation: chatPopIn 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .name-modal-bubble {
+      background: rgba(245, 166, 35, 0.14);
+      border: 1px solid rgba(245, 166, 35, 0.38);
+      color: #fde68a;
+      border-radius: 16px;
+      padding: 12px 14px;
+      font-size: 0.94rem;
+      font-weight: 700;
+      margin-bottom: 14px;
+    }
+    .name-modal-input {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      color: var(--text);
+      font-size: 16px;
+      outline: none;
+      margin-bottom: 12px;
+    }
+    .name-modal-input:focus { border-color: var(--accent); }
+    .name-modal-ok {
+      width: 100%;
+      padding: 11px 16px;
+      border: none;
+      border-radius: 12px;
+      background: var(--accent);
+      color: #111;
+      font-size: 0.95rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
     /* Centered Checkmark Status Modal */
     .status-modal-backdrop {
       position: fixed;
@@ -315,7 +373,7 @@
       .app { grid-template-columns: 1fr; }
       .sidebar { position: fixed; inset: 0; z-index: 30; }
       .sidebar.mobile-hidden { display: none; }
-      .name-input { width: 98px; padding: 6px 8px; font-size: 14px; }
+      .name-input { display: none; }
       .btn-pill { padding: 6px 9px; font-size: 0.74rem; }
       #homeLink { display: none; }
     }
@@ -359,6 +417,15 @@
         <button type="submit" id="sendBtn">Send</button>
       </form>
     </section>
+  </div>
+
+  <!-- Centered Name Prompt Modal -->
+  <div id="nameModal" class="name-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="nameModalBubble">
+    <form class="name-modal-card" onsubmit="submitNameModal(event)" onclick="event.stopPropagation()">
+      <div id="nameModalBubble" class="name-modal-bubble">Please enter your name to chat with CISS Staff</div>
+      <input type="text" id="nameModalInput" class="name-modal-input" placeholder="Customer name..." required autocomplete="name" />
+      <button type="submit" class="name-modal-ok">OK</button>
+    </form>
   </div>
 
   <!-- Centered Checkmark Status Modal -->
@@ -411,6 +478,23 @@
     let lastPresenceSentAt = 0;
     let pendingOptimistic = [];
     let hasSentCustomerMessage = false;
+
+    function openNameModalIfNeeded() {
+      if (isStaffMode) return;
+      const saved = (localStorage.getItem(NAME_KEY) || "").trim();
+      if (saved) return;
+      $("nameModalInput").value = "";
+      $("nameModal").classList.add("open");
+      setTimeout(() => $("nameModalInput").focus(), 60);
+    }
+    function submitNameModal(e) {
+      e.preventDefault();
+      const name = $("nameModalInput").value.trim();
+      if (!name) return;
+      localStorage.setItem(NAME_KEY, name);
+      custNameInput.value = name;
+      $("nameModal").classList.remove("open");
+    }
 
     function showStatusModal(title, sub = "", isError = false) {
       const backdrop = $("statusModal");
@@ -473,9 +557,45 @@
       return Boolean(t.unreadForAgent);
     }
 
+    function urlBase64ToUint8Array(base64String) {
+      const padding = "=".repeat((4 - (base64String.length % 4)) % 4);
+      const base64 = (base64String + padding).replace(/-/g, "+").replace(/_/g, "/");
+      const rawData = atob(base64);
+      return Uint8Array.from([...rawData].map(c => c.charCodeAt(0)));
+    }
+
+    async function registerStaffPush() {
+      if (!isStaffMode || !staffToken) return;
+      if (!("serviceWorker" in navigator) || !("PushManager" in window) || !("Notification" in window)) return;
+      try {
+        const perm = Notification.permission === "default" ? await Notification.requestPermission() : Notification.permission;
+        if (perm !== "granted") return;
+        const reg = await navigator.serviceWorker.register("/sw.js");
+        const cfgRes = await fetch(`${CISS_WORKER_URL}/push-config`, {
+          headers: { Authorization: `Bearer ${staffToken}` }
+        }).catch(() => null);
+        if (!cfgRes || !cfgRes.ok) return;
+        const cfg = await cfgRes.json().catch(() => ({}));
+        if (!cfg.vapidPublicKey) return;
+
+        let sub = await reg.pushManager.getSubscription();
+        if (!sub) {
+          sub = await reg.pushManager.subscribe({
+            userVisibleOnly: true,
+            applicationServerKey: urlBase64ToUint8Array(cfg.vapidPublicKey)
+          });
+        }
+        await fetch(`${CISS_WORKER_URL}/push-subscribe`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json", Authorization: `Bearer ${staffToken}` },
+          body: JSON.stringify({ subscription: sub })
+        }).catch(() => {});
+      } catch {}
+    }
+
     async function registerTicket() {
       if (isStaffMode || !ticketId) return;
-      const customerName = custNameInput.value.trim() || "Visitor";
+      const customerName = (localStorage.getItem(NAME_KEY) || custNameInput.value || "Visitor").trim();
       await fetch(`${CISS_WORKER_URL}/support-key`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -642,6 +762,10 @@
     async function dispatchPayload(payloadObj) {
       if (!ticketId) return;
       if (!isStaffMode) {
+        if (!(localStorage.getItem(NAME_KEY) || custNameInput.value || "").trim()) {
+          openNameModalIfNeeded();
+          return;
+        }
         hasSentCustomerMessage = true;
         await registerTicket();
       }
@@ -660,7 +784,7 @@
         body: JSON.stringify({
           ticketId,
           sender,
-          customerName: custNameInput.value.trim() || "Visitor",
+          customerName: (localStorage.getItem(NAME_KEY) || custNameInput.value || "Visitor").trim(),
           payload: payloadObj
         })
       });
@@ -748,6 +872,9 @@
         $("homeLink").href = "portal.html";
         $("homeLink").textContent = "Portal";
         await loadStaffTickets();
+        registerStaffPush();
+      } else {
+        openNameModalIfNeeded();
       }
 
       if (ticketId) {
