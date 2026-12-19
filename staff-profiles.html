@@ -33,12 +33,7 @@
       gap: 16px;
     }
 
-    .brand-box {
-      display: flex;
-      align-items: center;
-      gap: 14px;
-    }
-
+    .brand-box { display: flex; align-items: center; gap: 14px; }
     .brand-box img {
       width: 52px;
       height: 52px;
@@ -48,25 +43,10 @@
       object-fit: contain;
       box-shadow: -3px -3px 7px #ffffff, 3px 3px 6px #ceced1;
     }
+    .brand-box h1 { font-size: clamp(1.35rem, 2.8vw, 1.9rem); font-weight: 700; color: #24273b; line-height: 1.15; }
+    .brand-box p { font-size: 0.88rem; color: #5b607e; }
 
-    .brand-box h1 {
-      font-size: clamp(1.35rem, 2.8vw, 1.9rem);
-      font-weight: 700;
-      color: #24273b;
-      line-height: 1.15;
-    }
-
-    .brand-box p {
-      font-size: 0.88rem;
-      color: #5b607e;
-    }
-
-    .nav-actions {
-      display: flex;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
-
+    .nav-actions { display: flex; gap: 10px; flex-wrap: wrap; }
     .nav-btn {
       text-decoration: none;
       color: #31344b;
@@ -75,13 +55,13 @@
       padding: 10px 18px;
       border-radius: 10px;
       background: #ecf0f3;
+      border: none;
+      cursor: pointer;
       box-shadow: -3px -3px 7px #ffffff, 3px 3px 5px #ceced1;
       transition: 0.2s ease;
     }
-
-    .nav-btn:hover {
-      box-shadow: inset -3px -3px 7px #ffffff, inset 3px 3px 5px #ceced1;
-    }
+    .nav-btn:hover { box-shadow: inset -3px -3px 7px #ffffff, inset 3px 3px 5px #ceced1; }
+    .nav-btn.accent { background: #f5a623; color: #111; box-shadow: 0 6px 16px rgba(245,166,35,0.28); }
 
     .cards-grid {
       max-width: 1140px;
@@ -92,11 +72,7 @@
       justify-items: center;
     }
 
-    .wrapper,
-    .wrapper .img-area,
-    .social-icons a,
-    .buttons button,
-    .wrapper .icon {
+    .wrapper, .wrapper .img-area, .social-icons a, .buttons button, .wrapper .icon {
       background: #ecf0f3;
       box-shadow: -3px -3px 7px #ffffff, 3px 3px 5px #ceced1;
     }
@@ -117,7 +93,7 @@
       color: #31344b;
       position: absolute;
       cursor: pointer;
-      opacity: 0.8;
+      opacity: 0.85;
       top: 16px;
       height: 36px;
       width: 36px;
@@ -126,8 +102,8 @@
       border-radius: 50%;
       font-size: 15px;
       border: none;
+      text-decoration: none;
     }
-
     .wrapper .icon.arrow { left: 16px; }
     .wrapper .icon.dots { right: 16px; }
 
@@ -139,37 +115,16 @@
       align-items: center;
       justify-content: center;
     }
-
     .img-area .inner-area {
       height: calc(100% - 24px);
       width: calc(100% - 24px);
       border-radius: 50%;
       overflow: hidden;
     }
+    .inner-area img { height: 100%; width: 100%; border-radius: 50%; object-fit: cover; display: block; }
 
-    .inner-area img {
-      height: 100%;
-      width: 100%;
-      border-radius: 50%;
-      object-fit: cover;
-      display: block;
-    }
-
-    .wrapper .name {
-      font-size: 1.32rem;
-      font-weight: 600;
-      color: #24273b;
-      margin: 14px 0 3px;
-      text-align: center;
-    }
-
-    .wrapper .about {
-      color: #44476a;
-      font-weight: 400;
-      font-size: 0.94rem;
-      text-align: center;
-    }
-
+    .wrapper .name { font-size: 1.32rem; font-weight: 600; color: #24273b; margin: 14px 0 3px; text-align: center; }
+    .wrapper .about { color: #44476a; font-weight: 400; font-size: 0.94rem; text-align: center; }
     .wrapper .role-tag {
       margin-top: 6px;
       font-size: 0.74rem;
@@ -180,12 +135,7 @@
       border-radius: 999px;
     }
 
-    .wrapper .social-icons {
-      margin: 16px 0 22px;
-      display: flex;
-      gap: 10px;
-    }
-
+    .wrapper .social-icons { margin: 16px 0 20px; display: flex; gap: 10px; }
     .social-icons a {
       position: relative;
       height: 40px;
@@ -197,55 +147,55 @@
       border-radius: 50%;
       font-size: 0.95rem;
     }
-
-    .social-icons a:hover::before,
-    .wrapper .icon:hover::before,
-    .buttons button:hover::before {
-      content: "";
-      position: absolute;
-      inset: 0;
-      border-radius: inherit;
-      background: #ecf0f3;
-      box-shadow: inset -3px -3px 7px #ffffff, inset 3px 3px 5px #ceced1;
-    }
-
-    .buttons button:hover::before { z-index: -1; }
-
-    .social-icons a i,
-    .wrapper .icon i { position: relative; z-index: 2; }
     .social-icons a.fb i { color: #4267B2; }
-    .social-icons a.twitter i { color: #1DA1F2; }
+    .social-icons a.twitter i { color: #25D366; }
     .social-icons a.insta i { color: #E1306C; }
-    .social-icons a.yt i { color: #ff0000; }
+    .social-icons a.yt i { color: #f5a623; }
 
-    .wrapper .buttons {
-      display: flex;
-      width: 100%;
-      gap: 12px;
-    }
-
-    .buttons button {
+    .wrapper .buttons { display: flex; width: 100%; gap: 10px; }
+    .buttons button, .buttons a {
       position: relative;
       flex: 1;
       border: none;
       outline: none;
-      padding: 11px 8px;
+      padding: 10px 8px;
       color: #31344b;
-      font-size: 0.92rem;
+      font-size: 0.88rem;
       font-weight: 500;
       border-radius: 8px;
       cursor: pointer;
-      z-index: 2;
+      text-align: center;
+      text-decoration: none;
+      background: #ecf0f3;
+      box-shadow: -3px -3px 7px #ffffff, 3px 3px 5px #ceced1;
     }
+
+    .boss-bar {
+      display: flex;
+      gap: 8px;
+      width: 100%;
+      margin-top: 10px;
+    }
+    .boss-btn {
+      flex: 1;
+      padding: 7px 8px;
+      border-radius: 8px;
+      border: 1px solid rgba(36,39,59,0.16);
+      background: #fff;
+      color: #24273b;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .boss-btn.del { color: #b91c1c; border-color: rgba(185,28,28,0.3); }
 
     .wrapper .social-share {
       display: flex;
       width: 100%;
-      margin-top: 24px;
+      margin-top: 22px;
       padding: 0 6px;
       justify-content: space-between;
     }
-
     .social-share .stat-btn {
       background: transparent;
       border: none;
@@ -255,26 +205,60 @@
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      position: relative;
       font-weight: 500;
     }
+    .social-share .stat-btn.liked i { color: #e11d48; font-weight: 900; }
 
-    .social-share .stat-btn.liked i {
-      color: #e11d48;
-      font-weight: 900;
+    /* Boss Edit Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.65);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      z-index: 999;
     }
+    .modal-backdrop.open { display: flex; }
+    .modal-card {
+      width: 100%;
+      max-width: 460px;
+      background: #ecf0f3;
+      border-radius: 18px;
+      padding: 24px;
+      box-shadow: 0 24px 60px rgba(0,0,0,0.35);
+      max-height: 92vh;
+      overflow-y: auto;
+    }
+    .modal-card h2 { font-size: 1.2rem; margin-bottom: 14px; color: #24273b; }
+    .field { margin-bottom: 12px; }
+    .field label { display: block; font-size: 0.8rem; font-weight: 600; margin-bottom: 4px; color: #44476a; }
+    .field input {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid #cbd5e1;
+      background: #fff;
+      font-size: 0.92rem;
+    }
+    .preview-wrap { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+    .preview-wrap img { width: 64px; height: 64px; border-radius: 50%; object-fit: cover; border: 2px solid #f5a623; }
+    .modal-actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 16px; }
+    .hidden { display: none !important; }
   </style>
 </head>
 <body>
   <header class="page-head">
     <div class="brand-box">
-      <img src="logo.jpg" alt="CISS Engineering Logo" onerror="this.src='https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEjxivAs4UknzmDfLBXGMxQkayiZDhR2ftB4jcIV7LEnIEStiUyMygioZnbLXCAND-I_xWQpVp0jv-dv9NVNbuKn4sNpXYtLIJk2-IOdWQNpC2Ldapnljifu0pnQqAWU848Ja4lT9ugQex-nwECEh3a96GXwiRXlnGEE6FFF_tKm66IGe3fzmLaVIoNL/s1600/img_avatar.png'" />
+      <img src="logo.jpg" alt="CISS Engineering Logo" />
       <div>
         <h1>CISS Engineering Staff</h1>
-        <p>Meet our leadership, engineering, and operations team</p>
+        <p id="bossStatusText">Meet our leadership, engineering, and operations team</p>
       </div>
     </div>
     <div class="nav-actions">
+      <button type="button" class="nav-btn accent hidden" id="addStaffBtn" onclick="openEditModal(null)">+ Add Staff</button>
       <a class="nav-btn" href="index.html">Home</a>
       <a class="nav-btn" href="staff-chat.html">Chat with Staff</a>
       <a class="nav-btn" href="portal.html">Portal</a>
@@ -283,10 +267,57 @@
 
   <main class="cards-grid" id="staffGrid"></main>
 
+  <div class="modal-backdrop" id="editModal" onclick="if(event.target.id==='editModal')closeEditModal()">
+    <form class="modal-card" onsubmit="saveStaffMember(event)">
+      <h2 id="modalTitle">Edit Staff Profile</h2>
+      <input type="hidden" id="editId" />
+
+      <div class="preview-wrap">
+        <img id="editPreview" src="logo.jpg" alt="Preview" />
+        <div class="field" style="flex:1;margin:0;">
+          <label for="editPhotoFile">Upload New Photo (Saved to R2 / KV)</label>
+          <input type="file" id="editPhotoFile" accept="image/*" onchange="handlePhotoPick(this)" />
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="editName">Full Name</label>
+        <input type="text" id="editName" required />
+      </div>
+      <div class="field">
+        <label for="editRole">Role / Designation</label>
+        <input type="text" id="editRole" required />
+      </div>
+      <div class="field">
+        <label for="editBadge">Badge</label>
+        <input type="text" id="editBadge" placeholder="BOSS / ENGINEERING / HR" />
+      </div>
+      <div class="field">
+        <label for="editPhone">Phone Number</label>
+        <input type="text" id="editPhone" placeholder="+94762626344" />
+      </div>
+      <div class="field">
+        <label for="editWhatsapp">WhatsApp URL</label>
+        <input type="text" id="editWhatsapp" placeholder="https://wa.me/94762626344" />
+      </div>
+      <div class="field">
+        <label for="editEmail">Email</label>
+        <input type="text" id="editEmail" placeholder="cissengineering@gmail.com" />
+      </div>
+
+      <div class="modal-actions">
+        <button type="button" class="nav-btn" onclick="closeEditModal()">Cancel</button>
+        <button type="submit" class="nav-btn accent" id="saveStaffBtn">Save Profile</button>
+      </div>
+    </form>
+  </div>
+
   <script>
+    const CISS_WORKER_URL = "https://ciss-gemini-proxy.chamoddeshan52.workers.dev";
+    const TOKEN_KEY = "ciss_portal_token";
     const AVATAR_FALLBACK = "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEjxivAs4UknzmDfLBXGMxQkayiZDhR2ftB4jcIV7LEnIEStiUyMygioZnbLXCAND-I_xWQpVp0jv-dv9NVNbuKn4sNpXYtLIJk2-IOdWQNpC2Ldapnljifu0pnQqAWU848Ja4lT9ugQex-nwECEh3a96GXwiRXlnGEE6FFF_tKm66IGe3fzmLaVIoNL/s1600/img_avatar.png";
 
-    const STAFF_MEMBERS = [
+    const DEFAULT_STAFF = [
       {
         id: "boss-01",
         name: "Mr. Gayan",
@@ -294,6 +325,9 @@
         badge: "BOSS",
         photo: "logo.jpg",
         phone: "tel:+94762626344",
+        whatsapp: "https://wa.me/94762626344",
+        email: "cissengineering@gmail.com",
+        facebook: "https://www.facebook.com/search/top?q=CISS%20Engineering%20Sri%20Lanka",
         likes: 1240,
         comments: 318,
         shares: 192
@@ -305,6 +339,9 @@
         badge: "ENGINEERING",
         photo: AVATAR_FALLBACK,
         phone: "tel:+94762626344",
+        whatsapp: "https://wa.me/94762626344",
+        email: "cissengineering@gmail.com",
+        facebook: "https://www.facebook.com/search/top?q=CISS%20Engineering%20Sri%20Lanka",
         likes: 860,
         comments: 142,
         shares: 95
@@ -316,15 +353,57 @@
         badge: "ADMIN / HR",
         photo: AVATAR_FALLBACK,
         phone: "tel:+94762626344",
+        whatsapp: "https://wa.me/94762626344",
+        email: "cissengineering@gmail.com",
+        facebook: "https://www.facebook.com/search/top?q=CISS%20Engineering%20Sri%20Lanka",
         likes: 640,
         comments: 89,
         shares: 61
       }
     ];
 
+    let staffList = [...DEFAULT_STAFF];
+    let isBoss = false;
+    let pendingPhotoBase64 = "";
+
+    function escapeHtml(s) {
+      return String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+    }
+
     function formatCount(n) {
+      n = Number(n || 0);
       if (n >= 1000) return (n / 1000).toFixed(1).replace(/\.0$/, "") + "k";
       return String(n);
+    }
+
+    async function checkBossRole() {
+      const token = sessionStorage.getItem(TOKEN_KEY) || "";
+      if (!token) return;
+      try {
+        const res = await fetch(`${CISS_WORKER_URL}/auth-verify`, {
+          headers: { Authorization: `Bearer ${token}` }
+        });
+        if (!res.ok) return;
+        const data = await res.json();
+        if (data?.ok && String(data?.user?.role || "").toLowerCase() === "boss") {
+          isBoss = true;
+          document.getElementById("addStaffBtn").classList.remove("hidden");
+          document.getElementById("bossStatusText").textContent = "Boss Edit Mode Active — changes save to R2 / KV";
+        }
+      } catch {}
+    }
+
+    async function loadStaffProfiles() {
+      try {
+        const res = await fetch(`${CISS_WORKER_URL}/staff-profiles`, { cache: "no-store" });
+        if (res.ok) {
+          const data = await res.json();
+          if (Array.isArray(data.members) && data.members.length) {
+            staffList = data.members;
+          }
+        }
+      } catch {}
+      renderStaffCards();
     }
 
     function openStaffChatFor(memberName) {
@@ -341,41 +420,56 @@
       const grid = document.getElementById("staffGrid");
       const likedSet = new Set(JSON.parse(localStorage.getItem("ciss_staff_likes") || "[]"));
 
-      grid.innerHTML = STAFF_MEMBERS.map(m => {
+      grid.innerHTML = staffList.map(m => {
         const isLiked = likedSet.has(m.id);
-        const likeCount = m.likes + (isLiked ? 1 : 0);
+        const likeCount = Number(m.likes || 0) + (isLiked ? 1 : 0);
+        const safeName = escapeHtml(m.name);
+        const safeRole = escapeHtml(m.role);
+        const safeBadge = escapeHtml(m.badge || "STAFF");
+        const safePhoto = escapeHtml(m.photo || "logo.jpg");
+        const safePhone = escapeHtml(m.phone || "tel:+94762626344");
+        const safeWa = escapeHtml(m.whatsapp || "https://wa.me/94762626344");
+        const safeEmail = escapeHtml(m.email || "cissengineering@gmail.com");
+        const safeFb = escapeHtml(m.facebook || "https://www.facebook.com/search/top?q=CISS%20Engineering%20Sri%20Lanka");
+
         return `
           <article class="wrapper">
             <div class="img-area">
               <div class="inner-area">
-                <img src="${m.photo}" alt="${m.name}" onerror="this.src='${AVATAR_FALLBACK}'" />
+                <img src="${safePhoto}" alt="${safeName}" onerror="this.src='${AVATAR_FALLBACK}'" />
               </div>
             </div>
             <button type="button" class="icon arrow" title="Back" onclick="history.back()"><i class="fas fa-arrow-left"></i></button>
-            <a class="icon dots" title="Call Staff" href="${m.phone}"><i class="fas fa-phone-alt"></i></a>
-            <div class="name">${m.name}</div>
-            <div class="about">${m.role}</div>
-            <div class="role-tag">${m.badge}</div>
+            <a class="icon dots" title="Call Staff" href="${safePhone}"><i class="fas fa-phone-alt"></i></a>
+            <div class="name">${safeName}</div>
+            <div class="about">${safeRole}</div>
+            <div class="role-tag">${safeBadge}</div>
             <div class="social-icons">
-              <a href="https://www.facebook.com/search/top?q=CISS%20Engineering%20Sri%20Lanka" target="_blank" rel="noopener" class="fb" aria-label="Facebook"><i class="fab fa-facebook-f"></i></a>
-              <a href="https://wa.me/94762626344" target="_blank" rel="noopener" class="twitter" aria-label="WhatsApp"><i class="fab fa-whatsapp"></i></a>
-              <a href="mailto:cissengineering@gmail.com" class="insta" aria-label="Email"><i class="fas fa-envelope"></i></a>
+              <a href="${safeFb}" target="_blank" rel="noopener" class="fb" aria-label="Facebook"><i class="fab fa-facebook-f"></i></a>
+              <a href="${safeWa}" target="_blank" rel="noopener" class="twitter" aria-label="WhatsApp"><i class="fab fa-whatsapp"></i></a>
+              <a href="mailto:${safeEmail}" class="insta" aria-label="Email"><i class="fas fa-envelope"></i></a>
               <a href="index.html#projects" class="yt" aria-label="Projects"><i class="fas fa-hard-hat"></i></a>
             </div>
             <div class="buttons">
-              <button type="button" onclick="openStaffChatFor('${m.name.replace(/'/g, "\\'")}')">Message</button>
-              <a class="nav-btn" style="flex:1;text-align:center;" href="${m.phone}">Call</a>
+              <button type="button" onclick="openStaffChatFor('${safeName.replace(/'/g, "\\'")}')">Message</button>
+              <a href="${safePhone}">Call</a>
             </div>
+            ${isBoss ? `
+              <div class="boss-bar">
+                <button type="button" class="boss-btn" onclick="openEditModal('${escapeHtml(m.id)}')">Edit Profile</button>
+                <button type="button" class="boss-btn del" onclick="deleteStaffMember('${escapeHtml(m.id)}')">Delete</button>
+              </div>
+            ` : ""}
             <div class="social-share">
-              <button type="button" class="stat-btn ${isLiked ? "liked" : ""}" onclick="toggleLike('${m.id}', this, ${m.likes})">
+              <button type="button" class="stat-btn ${isLiked ? "liked" : ""}" onclick="toggleLike('${escapeHtml(m.id)}')">
                 <i class="${isLiked ? "fas" : "far"} fa-heart"></i>
                 <span>${formatCount(likeCount)}</span>
               </button>
-              <button type="button" class="stat-btn" onclick="openStaffChatFor('${m.name.replace(/'/g, "\\'")}')">
+              <button type="button" class="stat-btn" onclick="openStaffChatFor('${safeName.replace(/'/g, "\\'")}')">
                 <i class="far fa-comment"></i>
                 <span>${formatCount(m.comments)}</span>
               </button>
-              <button type="button" class="stat-btn" onclick="shareProfile('${m.name.replace(/'/g, "\\'")}')">
+              <button type="button" class="stat-btn" onclick="shareProfile('${safeName.replace(/'/g, "\\'")}')">
                 <i class="fas fa-share"></i>
                 <span>${formatCount(m.shares)}</span>
               </button>
@@ -385,7 +479,117 @@
       }).join("");
     }
 
-    window.toggleLike = function (id, btn, baseCount) {
+    function compressImageToDataUrl(file, maxSide = 600, quality = 0.82) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          const img = new Image();
+          img.onload = () => {
+            const scale = Math.min(1, maxSide / Math.max(img.width, img.height));
+            const canvas = document.createElement("canvas");
+            canvas.width = Math.max(1, Math.round(img.width * scale));
+            canvas.height = Math.max(1, Math.round(img.height * scale));
+            const ctx = canvas.getContext("2d");
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            resolve(canvas.toDataURL("image/jpeg", quality));
+          };
+          img.onerror = reject;
+          img.src = reader.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    window.handlePhotoPick = async function (input) {
+      const file = input.files && input.files[0];
+      if (!file) return;
+      pendingPhotoBase64 = await compressImageToDataUrl(file);
+      document.getElementById("editPreview").src = pendingPhotoBase64;
+    };
+
+    window.openEditModal = function (id) {
+      if (!isBoss) return;
+      pendingPhotoBase64 = "";
+      document.getElementById("editPhotoFile").value = "";
+      const member = id ? staffList.find(m => String(m.id) === String(id)) : null;
+
+      document.getElementById("modalTitle").textContent = member ? "Edit Staff Profile" : "Add Staff Profile";
+      document.getElementById("editId").value = member?.id || "";
+      document.getElementById("editName").value = member?.name || "";
+      document.getElementById("editRole").value = member?.role || "";
+      document.getElementById("editBadge").value = member?.badge || "STAFF";
+      document.getElementById("editPhone").value = (member?.phone || "+94762626344").replace(/^tel:/, "");
+      document.getElementById("editWhatsapp").value = member?.whatsapp || "https://wa.me/94762626344";
+      document.getElementById("editEmail").value = member?.email || "cissengineering@gmail.com";
+      document.getElementById("editPreview").src = member?.photo || "logo.jpg";
+      document.getElementById("editModal").classList.add("open");
+    };
+
+    window.closeEditModal = function () {
+      document.getElementById("editModal").classList.remove("open");
+    };
+
+    window.saveStaffMember = async function (e) {
+      e.preventDefault();
+      if (!isBoss) return;
+      const token = sessionStorage.getItem(TOKEN_KEY) || "";
+      const btn = document.getElementById("saveStaffBtn");
+      btn.disabled = true;
+      btn.textContent = "Saving...";
+
+      try {
+        const res = await fetch(`${CISS_WORKER_URL}/staff-profiles`, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`
+          },
+          body: JSON.stringify({
+            id: document.getElementById("editId").value.trim() || undefined,
+            name: document.getElementById("editName").value.trim(),
+            role: document.getElementById("editRole").value.trim(),
+            badge: document.getElementById("editBadge").value.trim(),
+            phone: document.getElementById("editPhone").value.trim(),
+            whatsapp: document.getElementById("editWhatsapp").value.trim(),
+            email: document.getElementById("editEmail").value.trim(),
+            photoBase64: pendingPhotoBase64 || undefined
+          })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || !data.ok) {
+          alert(data.error || "Save failed");
+          return;
+        }
+        staffList = data.members || staffList;
+        renderStaffCards();
+        closeEditModal();
+        alert(`Saved (${String(data.storage || "kv").toUpperCase()})`);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Save Profile";
+      }
+    };
+
+    window.deleteStaffMember = async function (id) {
+      if (!isBoss || !confirm("Delete this staff profile?")) return;
+      const token = sessionStorage.getItem(TOKEN_KEY) || "";
+      const res = await fetch(`${CISS_WORKER_URL}/staff-profiles`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`
+        },
+        body: JSON.stringify({ action: "delete", id })
+      });
+      const data = await res.json().catch(() => ({}));
+      if (res.ok && Array.isArray(data.members)) {
+        staffList = data.members;
+        renderStaffCards();
+      }
+    };
+
+    window.toggleLike = function (id) {
       const liked = new Set(JSON.parse(localStorage.getItem("ciss_staff_likes") || "[]"));
       if (liked.has(id)) liked.delete(id);
       else liked.add(id);
@@ -402,7 +606,11 @@
       }
     };
 
-    renderStaffCards();
+    (async function init() {
+      renderStaffCards();
+      await checkBossRole();
+      await loadStaffProfiles();
+    })();
   </script>
 </body>
 </html>
