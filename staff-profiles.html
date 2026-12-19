@@ -23,7 +23,7 @@
     }
 
     .page-head {
-      max-width: 1140px;
+      max-width: 1180px;
       margin: 0 auto 34px;
       display: flex;
       flex-wrap: wrap;
@@ -63,11 +63,11 @@
     .nav-btn.accent { background: #f5a623; color: #111; box-shadow: 0 6px 16px rgba(245,166,35,0.28); }
 
     .cards-grid {
-      max-width: 1140px;
+      max-width: 1180px;
       margin: 0 auto;
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
-      gap: 28px;
+      grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+      gap: 30px;
       justify-items: center;
     }
 
@@ -79,8 +79,8 @@
     .wrapper {
       position: relative;
       width: 100%;
-      max-width: 356px;
-      padding: 30px 26px;
+      max-width: 400px;
+      padding: 32px 26px;
       border-radius: 18px;
       display: flex;
       align-items: center;
@@ -106,16 +106,17 @@
     .wrapper .icon.dots { right: 16px; }
 
     .wrapper .img-area {
-      height: 156px;
-      width: 156px;
+      height: 196px;
+      width: 196px;
       border-radius: 50%;
       display: flex;
       align-items: center;
       justify-content: center;
+      cursor: zoom-in;
     }
     .img-area .inner-area {
-      height: calc(100% - 20px);
-      width: calc(100% - 20px);
+      height: calc(100% - 14px);
+      width: calc(100% - 14px);
       border-radius: 50%;
       overflow: hidden;
       background: #fff;
@@ -125,24 +126,24 @@
       width: 100%;
       border-radius: 50%;
       object-fit: cover;
-      object-position: center top;
+      object-position: center 20%;
       display: block;
       image-rendering: -webkit-optimize-contrast;
     }
 
-    .wrapper .name { font-size: 1.32rem; font-weight: 600; color: #24273b; margin: 14px 0 3px; text-align: center; }
-    .wrapper .about { color: #44476a; font-weight: 400; font-size: 0.94rem; text-align: center; }
+    .wrapper .name { font-size: 1.36rem; font-weight: 600; color: #24273b; margin: 16px 0 3px; text-align: center; }
+    .wrapper .about { color: #44476a; font-weight: 400; font-size: 0.95rem; text-align: center; }
     .wrapper .role-tag {
-      margin-top: 6px;
-      font-size: 0.74rem;
+      margin-top: 7px;
+      font-size: 0.75rem;
       font-weight: 600;
       color: #b4690e;
       background: rgba(245, 166, 35, 0.16);
-      padding: 3px 10px;
+      padding: 3px 11px;
       border-radius: 999px;
     }
 
-    .wrapper .social-icons { margin: 16px 0 20px; display: flex; gap: 10px; }
+    .wrapper .social-icons { margin: 18px 0 22px; display: flex; gap: 11px; }
     .social-icons a {
       position: relative;
       height: 42px;
@@ -164,9 +165,9 @@
       flex: 1;
       border: none;
       outline: none;
-      padding: 10px 8px;
+      padding: 11px 8px;
       color: #31344b;
-      font-size: 0.9rem;
+      font-size: 0.92rem;
       font-weight: 500;
       border-radius: 8px;
       cursor: pointer;
@@ -180,12 +181,12 @@
     .boss-bar { display: flex; gap: 8px; width: 100%; margin-top: 10px; }
     .boss-btn {
       flex: 1;
-      padding: 7px 8px;
+      padding: 8px;
       border-radius: 8px;
       border: 1px solid rgba(36,39,59,0.16);
       background: #fff;
       color: #24273b;
-      font-size: 0.8rem;
+      font-size: 0.82rem;
       font-weight: 600;
       cursor: pointer;
     }
@@ -194,7 +195,7 @@
     .wrapper .social-share {
       display: flex;
       width: 100%;
-      margin-top: 22px;
+      margin-top: 24px;
       padding: 0 6px;
       justify-content: space-between;
     }
@@ -202,7 +203,7 @@
       background: transparent;
       border: none;
       color: #31344b;
-      font-size: 0.9rem;
+      font-size: 0.92rem;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
@@ -215,7 +216,7 @@
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(15, 23, 42, 0.65);
+      background: rgba(15, 23, 42, 0.72);
       display: none;
       align-items: center;
       justify-content: center;
@@ -245,8 +246,31 @@
       font-size: 0.92rem;
     }
     .preview-wrap { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
-    .preview-wrap img { width: 68px; height: 68px; border-radius: 50%; object-fit: cover; object-position: center top; border: 2px solid #f5a623; }
+    .preview-wrap img { width: 74px; height: 74px; border-radius: 50%; object-fit: cover; object-position: center 20%; border: 2px solid #f5a623; }
     .modal-actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 16px; }
+
+    /* Lightbox HD Photo Viewer */
+    .lightbox-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 10, 14, 0.9);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      z-index: 1200;
+      cursor: zoom-out;
+    }
+    .lightbox-backdrop.open { display: flex; }
+    .lightbox-backdrop img {
+      max-width: min(92vw, 680px);
+      max-height: 86vh;
+      border-radius: 16px;
+      object-fit: contain;
+      box-shadow: 0 24px 70px rgba(0,0,0,0.65);
+      background: #111b21;
+    }
+
     .hidden { display: none !important; }
   </style>
 </head>
@@ -318,6 +342,10 @@
     </form>
   </div>
 
+  <div class="lightbox-backdrop" id="lightbox" onclick="closeLightbox()">
+    <img id="lightboxImg" src="" alt="Full HD Photo" />
+  </div>
+
   <script>
     const CISS_WORKER_URL = "https://ciss-gemini-proxy.chamoddeshan52.workers.dev";
     const TOKEN_KEY = "ciss_portal_token";
@@ -366,6 +394,16 @@
       if (n >= 1000) return (n / 1000).toFixed(1).replace(/\.0$/, "") + "k";
       return String(n);
     }
+
+    window.openLightbox = function (src) {
+      const img = document.getElementById("lightboxImg");
+      img.src = src || AVATAR_FALLBACK;
+      document.getElementById("lightbox").classList.add("open");
+    };
+
+    window.closeLightbox = function () {
+      document.getElementById("lightbox").classList.remove("open");
+    };
 
     async function checkBossRole() {
       const token = sessionStorage.getItem(TOKEN_KEY) || "";
@@ -426,7 +464,7 @@
 
         return `
           <article class="wrapper">
-            <div class="img-area">
+            <div class="img-area" title="Click to view HD photo" onclick="openLightbox('${safePhoto.replace(/'/g, "\\'")}')">
               <div class="inner-area">
                 <img src="${safePhoto}" alt="${safeName}" onerror="this.src='${AVATAR_FALLBACK}'" />
               </div>
@@ -602,6 +640,13 @@
         navigator.clipboard.writeText(url).then(() => alert(`Link copied for ${name}`));
       }
     };
+
+    document.addEventListener("keydown", e => {
+      if (e.key === "Escape") {
+        closeLightbox();
+        closeEditModal();
+      }
+    });
 
     (async function init() {
       renderStaffCards();
