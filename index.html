@@ -8,7 +8,6 @@
   <meta name="robots" content="index, follow" />
   <link rel="canonical" href="https://cissengineering.com/" />
 
-  <!-- Open Graph / Social Sharing -->
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="CISS Engineering" />
   <meta property="og:title" content="CISS Engineering — Concept to Creation" />
@@ -300,6 +299,44 @@
     .ciss-chat-input { flex: 1; border: none; background: transparent; color: #0f172a; padding: 12px 14px; font-size: 0.9rem; outline: none; }
     .ciss-chat-send { border: none; background: linear-gradient(135deg, #0f172a, #1e3a8a); color: #fff; font-weight: 700; padding: 0 18px; cursor: pointer; }
 
+    /* Centered Name Prompt Modal */
+    .ciss-name-backdrop {
+      position: fixed; inset: 0; z-index: 9997;
+      background: rgba(5, 8, 15, 0.78); backdrop-filter: blur(8px);
+      display: none; align-items: center; justify-content: center; padding: 20px;
+    }
+    .ciss-name-backdrop.open { display: flex; }
+    .ciss-name-card {
+      width: 100%; max-width: 380px;
+      background: var(--surface); border: 1.5px solid rgba(245, 166, 35, 0.55);
+      border-radius: 22px; padding: 26px 22px 22px; text-align: center;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+      animation: cissModalPopIn 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .ciss-name-bubble {
+      background: rgba(245, 166, 35, 0.14);
+      border: 1px solid rgba(245, 166, 35, 0.4);
+      color: #fde68a; border-radius: 16px;
+      padding: 12px 14px; font-size: 0.95rem; font-weight: 700;
+      margin-bottom: 16px;
+    }
+    .ciss-name-input {
+      width: 100%; padding: 12px 14px; border-radius: 12px;
+      border: 1px solid var(--border); background: var(--card);
+      color: var(--text); font-size: 1rem; outline: none; margin-bottom: 12px;
+    }
+    .ciss-name-input:focus { border-color: var(--accent); }
+    .ciss-name-actions { display: flex; gap: 10px; }
+    .ciss-name-ok {
+      flex: 1; padding: 11px 14px; border: none; border-radius: 12px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-dark));
+      color: #111; font-weight: 800; font-size: 0.95rem; cursor: pointer;
+    }
+    .ciss-name-cancel {
+      padding: 11px 14px; border-radius: 12px; border: 1px solid var(--border);
+      background: var(--card); color: var(--muted); font-weight: 700; cursor: pointer;
+    }
+
     /* Centered Checkmark Status Modal */
     .ciss-status-backdrop {
       position: fixed; inset: 0; z-index: 9998;
@@ -491,7 +528,7 @@
           <h2 class="section-title" style="margin-bottom:4px;">Contact Us</h2>
           <p class="section-sub" style="margin-bottom:0;">Get in touch for tenders, estimates, and site consultations.</p>
         </div>
-        <button type="button" class="contact-staff-btn" onclick="window.open('staff-chat.html','_self')">
+        <button type="button" class="contact-staff-btn" onclick="openStaffChatWithNamePrompt()">
           <span class="contact-staff-dot"></span><span>Chat with Staff</span>
         </button>
       </div>
@@ -525,6 +562,18 @@
       <img id="lightbox-img" src="" alt="" />
       <div class="lightbox-caption" id="lightbox-caption"></div>
     </div>
+  </div>
+
+  <!-- Centered Name Prompt Modal -->
+  <div id="cissNameBackdrop" class="ciss-name-backdrop" role="dialog" aria-modal="true" aria-labelledby="cissNameTitle">
+    <form class="ciss-name-card" onsubmit="submitStaffNamePrompt(event)" onclick="event.stopPropagation()">
+      <div id="cissNameTitle" class="ciss-name-bubble">Please enter your name to chat with CISS Staff</div>
+      <input type="text" id="cissVisitorNameInput" class="ciss-name-input" placeholder="Your name (e.g. Nimal Perera)" required autocomplete="name" />
+      <div class="ciss-name-actions">
+        <button type="button" class="ciss-name-cancel" onclick="closeStaffNamePrompt()">Cancel</button>
+        <button type="submit" class="ciss-name-ok">OK</button>
+      </div>
+    </form>
   </div>
 
   <!-- Centered Checkmark Status Modal -->
@@ -589,6 +638,29 @@
     };
     const NEWS_STORAGE_KEY = "ciss_published_news";
     const NEWS_DELETED_KEY = "ciss_deleted_news_ids";
+    const SUPPORT_NAME_KEY = "ciss_support_customer_name";
+
+    function openStaffChatWithNamePrompt() {
+      const backdrop = document.getElementById("cissNameBackdrop");
+      const input = document.getElementById("cissVisitorNameInput");
+      input.value = localStorage.getItem(SUPPORT_NAME_KEY) || "";
+      backdrop.classList.add("open");
+      setTimeout(() => input.focus(), 60);
+    }
+    function closeStaffNamePrompt() {
+      document.getElementById("cissNameBackdrop")?.classList.remove("open");
+    }
+    function submitStaffNamePrompt(e) {
+      e.preventDefault();
+      const name = document.getElementById("cissVisitorNameInput").value.trim();
+      if (!name) return;
+      localStorage.setItem(SUPPORT_NAME_KEY, name);
+      closeStaffNamePrompt();
+      location.href = "staff-chat.html";
+    }
+    document.getElementById("cissNameBackdrop")?.addEventListener("click", e => {
+      if (e.target.id === "cissNameBackdrop") closeStaffNamePrompt();
+    });
 
     window.cissShowStatusModal = function (title, sub = '', isError = false) {
       const backdrop = document.getElementById('cissStatusBackdrop');
@@ -626,6 +698,7 @@
       if (e.key === 'Escape') {
         document.getElementById('lightbox').classList.remove('open');
         closeProjectModal();
+        closeStaffNamePrompt();
         window.cissCloseStatusModal();
       }
     });
