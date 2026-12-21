@@ -19,7 +19,7 @@
       --seen: #38bdf8;
     }
 
-    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
     html, body {
       height: 100dvh;
       width: 100%;
@@ -27,6 +27,8 @@
       background: var(--bg);
       color: var(--text);
       overflow: hidden;
+      touch-action: pan-y;
+      overscroll-behavior-x: none;
       -webkit-text-size-adjust: 100%;
     }
 
@@ -40,6 +42,7 @@
       flex-direction: column;
       min-height: 0;
       height: 100dvh;
+      padding-top: env(safe-area-inset-top, 0px);
     }
     .sidebar-head {
       padding: 12px 14px;
@@ -70,7 +73,7 @@
     }
 
     .chat-head {
-      padding: 10px 14px;
+      padding: calc(10px + env(safe-area-inset-top, 0px)) 14px 10px;
       background: var(--panel-2);
       border-bottom: 1px solid var(--border);
       display: flex;
@@ -89,6 +92,7 @@
     .head-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
     .btn-pill {
       padding: 6px 11px;
+      min-height: 34px;
       border-radius: 999px;
       border: 1px solid var(--border);
       background: rgba(255,255,255,0.06);
@@ -97,6 +101,9 @@
       font-weight: 700;
       cursor: pointer;
       text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
       white-space: nowrap;
     }
     .btn-pill:hover { border-color: var(--accent); color: var(--accent); }
@@ -190,6 +197,7 @@
     .composer input[type="text"]:focus { border-color: var(--accent); }
     .composer button[type="submit"] {
       padding: 11px 18px;
+      min-height: 42px;
       border-radius: 999px;
       border: none;
       background: var(--accent);
@@ -260,6 +268,7 @@
     .name-modal-input:focus { border-color: var(--accent); }
     .name-modal-ok {
       width: 100%;
+      min-height: 44px;
       padding: 11px 16px;
       border: none;
       border-radius: 12px;
@@ -356,6 +365,7 @@
     .status-modal-sub { font-size: 0.85rem; color: var(--muted); margin-bottom: 18px; }
     .status-ok-btn {
       width: 100%;
+      min-height: 44px;
       padding: 11px 16px;
       border: none;
       border-radius: 12px;
@@ -481,6 +491,16 @@
     let lastUnreadTotal = null;
     let audioCtx = null;
 
+    function unlockAudio() {
+      try {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContext) return;
+        if (!audioCtx) audioCtx = new AudioContext();
+        if (audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
+      } catch {}
+    }
+    document.addEventListener("pointerdown", unlockAudio, { once: true, passive: true });
+
     function playAlertBeep() {
       try {
         const AudioContext = window.AudioContext || window.webkitAudioContext;
@@ -561,7 +581,11 @@
     }
     function closeStatusModal() { $("statusModal").classList.remove("open"); }
     $("statusModal").addEventListener("click", e => { if (e.target.id === "statusModal") closeStatusModal(); });
-    document.addEventListener("keydown", e => { if (e.key === "Escape") closeStatusModal(); });
+    document.addEventListener("keydown", e => {
+      if (e.key === "Escape") {
+        if ($("statusModal").classList.contains("open")) closeStatusModal();
+      }
+    });
 
     function newTicketId() {
       return "t_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6);
@@ -718,9 +742,10 @@
       }
       const safeUrl = String(payload.dataUrl || "").startsWith("data:") ? payload.dataUrl : "";
       const name = escapeHtml(payload.name || "attachment");
-      if (payload.kind === "image" && safeUrl) return `<img class="media-img" src="${safeUrl}" alt="${name}" />`;
-      if (payload.kind === "video" && safeUrl) return `<video class="media-video" controls preload="metadata" src="${safeUrl}"></video>`;
-      if (payload.kind === "audio" && safeUrl) return `<audio class="media-audio" controls preload="metadata" src="${safeUrl}"></audio>`;
+      if (!safeUrl) return `<div>${name}</div>`;
+      if (payload.kind === "image") return `<img class="media-img" src="${safeUrl}" alt="${name}" />`;
+      if (payload.kind === "video") return `<video class="media-video" controls preload="metadata" src="${safeUrl}"></video>`;
+      if (payload.kind === "audio") return `<audio class="media-audio" controls preload="metadata" src="${safeUrl}"></audio>`;
       return `<a class="media-doc" href="${safeUrl}" download="${name}">&#128206; ${name}</a>`;
     }
 
