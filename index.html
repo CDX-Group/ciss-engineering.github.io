@@ -293,6 +293,8 @@
     .ciss-msg { padding: 11px 13px; border-radius: 14px; max-width: 89%; line-height: 1.5; word-break: break-word; }
     .ciss-msg.bot { background: rgba(255,255,255,0.9); color: #0f172a; align-self: flex-start; }
     .ciss-msg.user { background: linear-gradient(135deg, #1d4ed8, #4338ca); color: #fff; font-weight: 600; align-self: flex-end; }
+    .ciss-msg a { color: #1d4ed8; text-decoration: underline; font-weight: 600; word-break: break-all; }
+    .ciss-msg strong { font-weight: 700; color: #0f172a; }
     .ciss-quick-row { display: flex; flex-wrap: wrap; gap: 6px; padding: 0 14px 10px; }
     .ciss-quick-btn { background: rgba(255,255,255,0.8); color: #0f172a; font-weight: 700; border: 1px solid rgba(15,23,42,0.18); border-radius: 999px; padding: 5px 11px; font-size: 0.76rem; cursor: pointer; }
     .ciss-chat-form { display: flex; border-top: 1px solid rgba(15,23,42,0.14); background: rgba(255,255,255,0.75); }
@@ -616,13 +618,13 @@
     </div>
     <div class="ciss-chat-msgs" id="cissChatMsgs"></div>
     <div class="ciss-quick-row">
-      <button type="button" class="ciss-quick-btn" onclick="askCiss('Buildings & roads services?')">Services</button>
-      <button type="button" class="ciss-quick-btn" onclick="askCiss('Projects & Facebook/LinkedIn?')">Projects</button>
-      <button type="button" class="ciss-quick-btn" onclick="askCiss('Quote ekak ganne kohomada?')">Quote</button>
+      <button type="button" class="ciss-quick-btn" onclick="askCiss('Buildings, roads, canals & water tank services?')">Services</button>
+      <button type="button" class="ciss-quick-btn" onclick="askCiss('BOQ, concrete mix & construction advice?')">Construction</button>
+      <button type="button" class="ciss-quick-btn" onclick="askCiss('Quote ekak ganne kohomada?')">Quote (සිංහල)</button>
       <button type="button" class="ciss-quick-btn" onclick="askCiss('Contact number, email & address')">Contact</button>
     </div>
     <form class="ciss-chat-form" onsubmit="submitCissChat(event)">
-      <input type="text" class="ciss-chat-input" id="cissChatInput" placeholder="Ask about CISS or construction..." autocomplete="off" />
+      <input type="text" class="ciss-chat-input" id="cissChatInput" placeholder="Ask in Sinhala / English / Singlish..." autocomplete="off" />
       <button type="submit" class="ciss-chat-send" id="cissChatSend">Send</button>
     </form>
   </div>
@@ -881,22 +883,122 @@
     });
 
     (function () {
-      const msgs = document.getElementById('cissChatMsgs'), panel = document.getElementById('cissChatPanel'), sendBtn = document.getElementById('cissChatSend'), inputEl = document.getElementById('cissChatInput'), history = [];
+      const msgs = document.getElementById('cissChatMsgs');
+      const panel = document.getElementById('cissChatPanel');
+      const sendBtn = document.getElementById('cissChatSend');
+      const inputEl = document.getElementById('cissChatInput');
+      const history = [];
       let greeted = false;
-      function addMsg(text, who) { const d = document.createElement('div'); d.className = `ciss-msg ${who}`; d.textContent = text; msgs.appendChild(d); msgs.scrollTop = msgs.scrollHeight; return d; }
-      window.toggleCissChat = () => { panel.classList.toggle('open'); if (panel.classList.contains('open') && !greeted) { greeted = true; addMsg('Ayubowan! Ask about CISS Engineering services, 076 262 6344, or projects.', 'bot'); } };
-      window.askCiss = t => { if (!panel.classList.contains('open')) window.toggleCissChat(); sendQ(t); };
-      async function sendQ(text) {
-        addMsg(text, 'user'); const b = addMsg('Typing...', 'bot'); sendBtn.disabled = true; history.push({ role: 'user', parts: [{ text }] });
-        try {
-          const res = await fetch(CISS_WORKER_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ model: CISS_MODEL, contents: history.slice(-8) }) });
-          const data = await res.json();
-          const reply = data?.candidates?.[0]?.content?.parts?.map(p => p.text || '').join('').trim() || `Call ${CISS_CONTACT.phone} or email ${CISS_CONTACT.email}.`;
-          b.textContent = reply; history.push({ role: 'model', parts: [{ text: reply }] });
-        } catch { b.textContent = `Call ${CISS_CONTACT.phone} or email ${CISS_CONTACT.email}.`; }
-        finally { sendBtn.disabled = false; msgs.scrollTop = msgs.scrollHeight; }
+
+      const SYSTEM_PROMPT = [
+        "You are CISS Engineering AI Desk, a fast civil engineering and construction assistant for CISS Engineering in Monaragala & Wellawaya, Sri Lanka.",
+        "Always reply in the user's language (Sinhala, Singlish, or English). Keep answers concise, practical, and accurate.",
+        "Cover civil & building construction, BOQ/cost estimation, concrete/masonry/steel/waterproofing, roads, culverts, irrigation canals, water tanks, tenders, and site supervision.",
+        `Official info: Phone/WhatsApp ${CISS_CONTACT.phone}, Email ${CISS_CONTACT.email}, Address ${CISS_CONTACT.address}, Quote page quote.html, Projects #projects, Facebook ${CISS_CONTACT.facebook}, LinkedIn ${CISS_CONTACT.linkedin}.`,
+        "Use short bullet points or **bold** sparingly; include clean URLs when referencing links."
+      ].join(" ");
+
+      function escapeHtml(str) {
+        return String(str || '').replace(/[&<>"']/g, m => ({
+          '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+        }[m]));
       }
-      window.submitCissChat = e => { e.preventDefault(); const t = inputEl.value.trim(); if (!t || sendBtn.disabled) return; inputEl.value = ''; sendQ(t); };
+
+      function sanitizeUrl(raw) {
+        const u = String(raw || '').trim();
+        if (/^(https?:\/\/|mailto:|tel:)/i.test(u)) return u;
+        if (/^(quote\.html|staff-profiles\.html|staff-chat\.html|about\.html|portal\.html|#[\w-]+)$/i.test(u)) return u;
+        return '';
+      }
+
+      function formatAssistantHtml(text) {
+        let safe = escapeHtml(text || '');
+        safe = safe.replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (_, label, url) => {
+          const clean = sanitizeUrl(url);
+          if (!clean) return label;
+          const ext = /^https?:\/\//i.test(clean) ? ' target="_blank" rel="noopener noreferrer"' : '';
+          return `<a href="${clean}"${ext}>${label}</a>`;
+        });
+        safe = safe.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+        safe = safe.replace(/(https?:\/\/[^\s<]+|mailto:[^\s<]+|tel:[+\d\s-]+)/g, url => {
+          const clean = sanitizeUrl(url);
+          if (!clean) return url;
+          const ext = /^https?:\/\//i.test(clean) ? ' target="_blank" rel="noopener noreferrer"' : '';
+          return `<a href="${clean}"${ext}>${url}</a>`;
+        });
+        return safe.replace(/\n/g, '<br>');
+      }
+
+      function addMsg(text, who, isHtml = false) {
+        const d = document.createElement('div');
+        d.className = `ciss-msg ${who}`;
+        if (isHtml) d.innerHTML = text;
+        else d.textContent = text;
+        msgs.appendChild(d);
+        msgs.scrollTop = msgs.scrollHeight;
+        return d;
+      }
+
+      window.toggleCissChat = () => {
+        panel.classList.toggle('open');
+        if (panel.classList.contains('open') && !greeted) {
+          greeted = true;
+          addMsg(
+            `ආයුබෝවන් / Ayubowan! CISS Engineering AI Desk — සිංහලෙන් හෝ English වලින් construction, BOQ, projects ගැන අහන්න. Call: <a href="tel:+94762626344">${escapeHtml(CISS_CONTACT.phone)}</a>`,
+            'bot',
+            true
+          );
+        }
+      };
+
+      window.askCiss = t => {
+        if (!panel.classList.contains('open')) window.toggleCissChat();
+        sendQ(t);
+      };
+
+      async function sendQ(text) {
+        addMsg(text, 'user');
+        const b = addMsg('Thinking...', 'bot');
+        sendBtn.disabled = true;
+        history.push({ role: 'user', parts: [{ text }] });
+
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 12000);
+
+        try {
+          const res = await fetch(CISS_WORKER_URL, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            signal: controller.signal,
+            body: JSON.stringify({
+              model: CISS_MODEL,
+              system_instruction: { parts: [{ text: SYSTEM_PROMPT }] },
+              generationConfig: { temperature: 0.4, maxOutputTokens: 550 },
+              contents: history.slice(-6)
+            })
+          });
+          const data = await res.json();
+          const reply = data?.candidates?.[0]?.content?.parts?.map(p => p.text || '').join('').trim()
+            || `Call ${CISS_CONTACT.phone} or email ${CISS_CONTACT.email}.`;
+          b.innerHTML = formatAssistantHtml(reply);
+          history.push({ role: 'model', parts: [{ text: reply }] });
+        } catch {
+          const fallback = `Reply delay/network issue. Call **${CISS_CONTACT.phone}** or email **${CISS_CONTACT.email}** (quote.html).`;
+          b.innerHTML = formatAssistantHtml(fallback);
+        } finally {
+          clearTimeout(timer);
+          sendBtn.disabled = false;
+          msgs.scrollTop = msgs.scrollHeight;
+        }
+      }
+
+      window.submitCissChat = e => {
+        e.preventDefault();
+        const t = inputEl.value.trim();
+        if (!t || sendBtn.disabled) return;
+        inputEl.value = '';
+        sendQ(t);
+      };
     })();
   </script>
 </body>
