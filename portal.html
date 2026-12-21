@@ -50,32 +50,39 @@
       padding-bottom: env(safe-area-inset-bottom);
     }
     .eng-scene { position: fixed; inset: 0; z-index: 0; pointer-events: none; background: radial-gradient(circle at 50% 48%, rgba(6,17,42,0.25), rgba(4,14,38,0.8) 72%), url("login-bg.jpg") center / cover no-repeat; }
-    header { position: relative; z-index: 10; width: 100%; max-width: 1280px; margin: 0 auto; padding: 16px 18px; display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
-    .brand { display: flex; align-items: center; gap: 12px; text-decoration: none; color: var(--gold-bright); font-weight: 800; font-size: clamp(0.95rem, 3.8vw, 1.15rem); min-width: 0; }
-    .brand img { width: 46px; height: 46px; object-fit: contain; background: #fff; border-radius: 50%; padding: 3px; border: 2px solid var(--gold-bright); flex-shrink: 0; }
-    .glass-pill { text-decoration: none; color: var(--text); background: rgba(7,20,48,0.8); border: 2px solid var(--gold-bright); padding: 8px 16px; border-radius: 999px; font-size: 0.88rem; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
-    .center-wrap { position: relative; z-index: 5; width: 100%; min-height: calc(100dvh - 88px); display: flex; align-items: center; justify-content: center; padding: 16px 16px 40px; }
-    .glass-card { width: 100%; max-width: 440px; background: var(--glass); border: 2px solid var(--border-gold); backdrop-filter: blur(18px); border-radius: 26px; padding: 28px 22px; }
-    .card-logo { display: block; width: 92px; height: 92px; object-fit: contain; background: #fff; border-radius: 50%; padding: 9px; margin: 0 auto 16px; border: 4px solid var(--gold-bright); }
-    .login-title { text-align: center; font-size: clamp(1.6rem, 6vw, 2rem); font-weight: 800; margin-bottom: 6px; }
+    header { position: sticky; top: 0; z-index: 20; width: 100%; background: rgba(4,16,40,0.84); backdrop-filter: blur(12px); border-bottom: 1px solid rgba(250,204,21,0.22); }
+    .nav-inner { max-width: 1280px; margin: 0 auto; padding: 12px 16px; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--gold-bright); font-weight: 800; font-size: clamp(0.92rem, 3.6vw, 1.12rem); min-width: 0; }
+    .brand img { width: 42px; height: 42px; object-fit: contain; background: #fff; border-radius: 50%; padding: 3px; border: 2px solid var(--gold-bright); flex-shrink: 0; }
+    .header-actions { display: flex; gap: 8px; align-items: center; flex-shrink: 0; }
+    .glass-pill { text-decoration: none; color: var(--text); background: rgba(7,20,48,0.86); border: 1.5px solid var(--gold-bright); padding: 9px 14px; min-height: 40px; border-radius: 999px; font-size: 0.86rem; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px; white-space: nowrap; }
+    .center-wrap { position: relative; z-index: 5; width: 100%; min-height: calc(100dvh - 74px); display: flex; align-items: center; justify-content: center; padding: 18px 14px 40px; }
+    .glass-card { width: 100%; max-width: 440px; background: var(--glass); border: 2px solid var(--border-gold); backdrop-filter: blur(18px); border-radius: 26px; padding: 28px 20px; }
+    .card-logo { display: block; width: 88px; height: 88px; object-fit: contain; background: #fff; border-radius: 50%; padding: 8px; margin: 0 auto 14px; border: 4px solid var(--gold-bright); }
+    .login-title { text-align: center; font-size: clamp(1.55rem, 6vw, 2rem); font-weight: 800; margin-bottom: 6px; }
     .login-title span { color: var(--gold-bright); }
     .login-sub { text-align: center; color: var(--muted); font-size: 0.92rem; margin-bottom: 20px; }
-    .code-input { width: 100%; padding: 14px 16px; border-radius: 16px; border: 2px solid rgba(250,204,21,0.85); background: rgba(3,10,25,0.88); color: #fff; font-size: 16px; text-align: center; letter-spacing: 6px; outline: none; }
+    .code-input { width: 100%; padding: 14px 16px; border-radius: 16px; border: 2px solid rgba(250,204,21,0.85); background: rgba(3,10,25,0.9); color: #fff; font-size: 16px; text-align: center; letter-spacing: 6px; outline: none; }
     .error-msg { color: #fda4af; font-size: 0.86rem; text-align: center; min-height: 22px; margin-top: 10px; }
-    .btn-enter { width: 100%; margin-top: 8px; padding: 14px 18px; border-radius: 16px; border: none; background: linear-gradient(180deg, #facc15, #d97706); color: #091122; font-size: 1.05rem; font-weight: 800; cursor: pointer; }
+    .btn-enter { width: 100%; min-height: 48px; margin-top: 8px; padding: 13px 18px; border-radius: 16px; border: none; background: linear-gradient(180deg, #facc15, #d97706); color: #091122; font-size: 1.02rem; font-weight: 800; cursor: pointer; }
     .boss-hub { width: 100%; max-width: 520px; text-align: center; }
-    .boss-greeting { font-size: clamp(1.75rem, 7vw, 3rem); font-weight: 800; margin-bottom: 8px; background: linear-gradient(135deg, #fff, #fef08a 55%, #f59e0b); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
-    .glass-stack { display: flex; flex-direction: column; gap: 12px; margin-top: 18px; }
-    .glass-action { width: 100%; padding: 15px 18px; border-radius: 18px; background: var(--glass); border: 1.5px solid rgba(250,204,21,0.55); color: var(--text); font-size: 1rem; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 10px; text-decoration: none; }
+    .boss-greeting { font-size: clamp(1.7rem, 7vw, 3rem); font-weight: 800; margin-bottom: 8px; background: linear-gradient(135deg, #fff, #fef08a 55%, #f59e0b); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    .glass-stack { display: flex; flex-direction: column; gap: 11px; margin-top: 18px; }
+    .glass-action { width: 100%; min-height: 54px; padding: 14px 16px; border-radius: 18px; background: var(--glass); border: 1.5px solid rgba(250,204,21,0.55); color: var(--text); font-size: 0.98rem; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 10px; text-decoration: none; text-align: left; }
     .glass-action span.tag { font-size: 0.76rem; color: var(--gold-bright); background: rgba(250,204,21,0.14); padding: 4px 10px; border-radius: 999px; flex-shrink: 0; }
-    .modal-bg { position: fixed; inset: 0; z-index: 40; background: rgba(4,11,28,0.85); backdrop-filter: blur(10px); display: none; align-items: center; justify-content: center; padding: 14px; }
+    .modal-bg { position: fixed; inset: 0; z-index: 40; background: rgba(4,11,28,0.85); backdrop-filter: blur(10px); display: none; align-items: flex-end; justify-content: center; padding: 0; }
     .modal-bg.open { display: flex; }
-    .modal-box { width: 100%; max-width: 660px; max-height: 90dvh; overflow-y: auto; background: #0a1936; border: 1.5px solid rgba(250,204,21,0.55); border-radius: 20px; padding: 20px; }
+    .modal-box { width: 100%; max-width: 660px; max-height: 90dvh; overflow-y: auto; background: #0a1936; border: 1.5px solid rgba(250,204,21,0.55); border-radius: 24px 24px 0 0; padding: 20px 18px 26px; }
+    @media (min-width: 640px) {
+      .modal-bg { align-items: center; padding: 16px; }
+      .modal-box { border-radius: 20px; padding: 22px; }
+    }
     .modal-box h2 { color: var(--gold-bright); margin-bottom: 12px; font-size: 1.2rem; }
     .modal-box label { display: block; color: var(--muted); font-size: 0.86rem; margin: 10px 0 4px; }
-    .modal-box input, .modal-box textarea, .modal-box select { width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.18); background: #050f24; color: #fff; font-size: 16px; }
-    .modal-row { display: flex; gap: 10px; margin-top: 16px; flex-wrap: wrap; }
-    .preview-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 8px; margin-top: 10px; }
+    .modal-box input, .modal-box textarea, .modal-box select { width: 100%; padding: 11px 12px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.18); background: #050f24; color: #fff; font-size: 16px; }
+    .modal-row { display: flex; gap: 8px; margin-top: 16px; flex-wrap: wrap; }
+    .modal-row .glass-pill { flex: 1 1 auto; }
+    .preview-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(86px, 1fr)); gap: 8px; margin-top: 10px; }
     .preview-grid img { width: 100%; height: 74px; object-fit: cover; border-radius: 8px; }
     .staff-info { display: grid; gap: 10px; margin-top: 16px; }
     .staff-row { background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.16); border-radius: 12px; padding: 12px 14px; display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
@@ -123,7 +130,7 @@
     }
     .status-modal-title { font-size: 1.15rem; font-weight: 800; color: #f8fafc; margin-bottom: 6px; }
     .status-modal-sub { font-size: 0.85rem; color: #cbd5e1; margin-bottom: 18px; }
-    .status-ok-btn { width: 100%; padding: 11px 16px; border: none; border-radius: 12px; background: #28b463; color: #fff; font-size: 0.95rem; font-weight: 800; cursor: pointer; }
+    .status-ok-btn { width: 100%; min-height: 44px; padding: 11px 16px; border: none; border-radius: 12px; background: #28b463; color: #fff; font-size: 0.95rem; font-weight: 800; cursor: pointer; }
     .status-ok-btn:hover { filter: brightness(1.06); }
 
     .hidden { display: none !important; }
@@ -132,10 +139,12 @@
 <body>
   <div class="eng-scene"></div>
   <header>
-    <a class="brand" href="index.html"><img src="logo.jpg" alt="CISS Logo" /><span>CISS ENGINEERING</span></a>
-    <div style="display:flex;gap:8px;flex-wrap:wrap;">
-      <a class="glass-pill" href="index.html">Home</a>
-      <button type="button" id="topLogoutBtn" class="glass-pill hidden" onclick="logout()">Logout</button>
+    <div class="nav-inner">
+      <a class="brand" href="index.html"><img src="logo.jpg" alt="CISS Logo" /><span>CISS ENGINEERING</span></a>
+      <div class="header-actions">
+        <a class="glass-pill" href="index.html">Home</a>
+        <button type="button" id="topLogoutBtn" class="glass-pill hidden" onclick="logout()">Logout</button>
+      </div>
     </div>
   </header>
 
@@ -175,7 +184,7 @@
       <div id="projPreviewGrid" class="preview-grid"></div>
       <label>Notes</label><textarea id="projDesc" rows="3"></textarea>
       <div class="modal-row">
-        <button type="button" class="btn-enter" id="saveProjBtn" style="flex:1" onclick="saveProject()">Save Project</button>
+        <button type="button" class="btn-enter" id="saveProjBtn" style="flex:1 1 100%" onclick="saveProject()">Save Project</button>
         <button type="button" class="glass-pill" onclick="resetProjectForm()">Clear</button>
         <button type="button" class="glass-pill" onclick="closeModals()">Close</button>
       </div>
@@ -194,7 +203,7 @@
       <div id="newsPreviewGrid" class="preview-grid"></div>
       <label>Summary / Details</label><textarea id="newsDesc" rows="3"></textarea>
       <div class="modal-row">
-        <button type="button" class="btn-enter" id="saveNewsBtn" style="flex:1" onclick="saveNewsEvent()">Save News</button>
+        <button type="button" class="btn-enter" id="saveNewsBtn" style="flex:1 1 100%" onclick="saveNewsEvent()">Save News</button>
         <button type="button" class="glass-pill" onclick="resetNewsForm()">Clear</button>
         <button type="button" class="glass-pill" onclick="closeModals()">Close</button>
       </div>
@@ -535,9 +544,11 @@
 
     document.addEventListener('gesturestart', e => e.preventDefault(), { passive: false });
     document.addEventListener('gesturechange', e => e.preventDefault(), { passive: false });
+    document.addEventListener('gestureend', e => e.preventDefault(), { passive: false });
     document.addEventListener('touchmove', e => {
       if (e.touches && e.touches.length > 1) e.preventDefault();
     }, { passive: false });
+    window.addEventListener('wheel', e => { if (e.ctrlKey) e.preventDefault(); }, { passive: false });
 
     let lastTouchEnd = 0;
     document.addEventListener('touchend', e => {
@@ -547,7 +558,9 @@
     }, { passive: false });
 
     $('codeInput').addEventListener('keydown', e => { if (e.key === 'Enter') login(); });
-    document.addEventListener('keydown', e => { if (e.key === 'Escape') closeStatusModal(); });
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape') { closeModals(); closeStatusModal(); }
+    });
     render();
 
     if ('serviceWorker' in navigator) {
