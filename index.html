@@ -282,21 +282,28 @@
       display: none; flex-direction: column; color: #0f172a; box-shadow: 0 24px 60px rgba(0,0,0,0.5);
     }
     .ciss-chat-panel.open { display: flex; }
-    .ciss-chat-head { padding: 14px 16px; background: rgba(255,255,255,0.6); border-bottom: 1px solid rgba(15,23,42,0.12); display: flex; align-items: center; justify-content: space-between; }
-    .ciss-profile { display: flex; align-items: center; gap: 11px; }
-    .ciss-avatar-wrap { position: relative; width: 42px; height: 42px; }
+    .ciss-chat-head { padding: 14px 16px; background: rgba(255,255,255,0.6); border-bottom: 1px solid rgba(15,23,42,0.12); display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .ciss-profile { display: flex; align-items: center; gap: 11px; min-width: 0; flex: 1; }
+    .ciss-profile > div:last-child { min-width: 0; }
+    .ciss-avatar-wrap { position: relative; width: 42px; height: 42px; flex-shrink: 0; }
     .ciss-avatar-wrap img { width: 42px; height: 42px; border-radius: 50%; object-fit: contain; background: #fff; padding: 3px; border: 2px solid #f5a623; }
+    .ciss-chat-head strong { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .ciss-status-row { display: inline-flex; align-items: center; gap: 6px; font-size: 0.78rem; font-weight: 700; color: #065f46; }
     .ciss-status-dot { width: 8px; height: 8px; border-radius: 50%; background: #16a34a; }
-    .ciss-chat-close { background: rgba(15,23,42,0.08); border: none; color: #0f172a; width: 30px; height: 30px; border-radius: 50%; font-size: 1.2rem; cursor: pointer; font-weight: 700; }
+    .ciss-chat-close { background: rgba(15,23,42,0.08); border: none; color: #0f172a; width: 30px; height: 30px; border-radius: 50%; font-size: 1.2rem; cursor: pointer; font-weight: 700; flex-shrink: 0; }
     .ciss-chat-msgs { padding: 14px; height: 285px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; font-size: 0.9rem; }
     .ciss-msg { padding: 11px 13px; border-radius: 14px; max-width: 89%; line-height: 1.5; word-break: break-word; }
     .ciss-msg.bot { background: rgba(255,255,255,0.9); color: #0f172a; align-self: flex-start; }
     .ciss-msg.user { background: linear-gradient(135deg, #1d4ed8, #4338ca); color: #fff; font-weight: 600; align-self: flex-end; }
     .ciss-msg a { color: #1d4ed8; text-decoration: underline; font-weight: 600; word-break: break-all; }
     .ciss-msg strong { font-weight: 700; color: #0f172a; }
+    .ciss-msg-h { font-weight: 800; font-size: 0.96rem; margin-bottom: 6px; color: #0f172a; }
+    .ciss-msg-p { margin: 0 0 6px; }
+    .ciss-msg-p:last-child { margin-bottom: 0; }
+    .ciss-msg-list { margin: 4px 0 8px 18px; padding: 0; }
+    .ciss-msg-list li { margin-bottom: 4px; }
     .ciss-quick-row { display: flex; flex-wrap: wrap; gap: 6px; padding: 0 14px 10px; }
-    .ciss-quick-btn { background: rgba(255,255,255,0.8); color: #0f172a; font-weight: 700; border: 1px solid rgba(15,23,42,0.18); border-radius: 999px; padding: 5px 11px; font-size: 0.76rem; cursor: pointer; }
+    .ciss-quick-btn { background: rgba(255,255,255,0.8); color: #0f172a; font-weight: 700; border: 1px solid rgba(15,23,42,0.18); border-radius: 999px; padding: 5px 11px; font-size: 0.76rem; cursor: pointer; white-space: nowrap; max-width: 100%; }
     .ciss-chat-form { display: flex; border-top: 1px solid rgba(15,23,42,0.14); background: rgba(255,255,255,0.75); }
     .ciss-chat-input { flex: 1; border: none; background: transparent; color: #0f172a; padding: 12px 14px; font-size: 0.9rem; outline: none; }
     .ciss-chat-send { border: none; background: linear-gradient(135deg, #0f172a, #1e3a8a); color: #fff; font-weight: 700; padding: 0 18px; cursor: pointer; }
@@ -620,7 +627,7 @@
     <div class="ciss-quick-row">
       <button type="button" class="ciss-quick-btn" onclick="askCiss('Buildings, roads, canals & water tank services?')">Services</button>
       <button type="button" class="ciss-quick-btn" onclick="askCiss('BOQ, concrete mix & construction advice?')">Construction</button>
-      <button type="button" class="ciss-quick-btn" onclick="askCiss('Quote ekak ganne kohomada?')">Quote (සිංහල)</button>
+      <button type="button" class="ciss-quick-btn" onclick="askCiss('Quote ekak ganne kohomada?')">Quote (SI)</button>
       <button type="button" class="ciss-quick-btn" onclick="askCiss('Contact number, email & address')">Contact</button>
     </div>
     <form class="ciss-chat-form" onsubmit="submitCissChat(event)">
@@ -912,21 +919,51 @@
       }
 
       function formatAssistantHtml(text) {
-        let safe = escapeHtml(text || '');
-        safe = safe.replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (_, label, url) => {
-          const clean = sanitizeUrl(url);
-          if (!clean) return label;
-          const ext = /^https?:\/\//i.test(clean) ? ' target="_blank" rel="noopener noreferrer"' : '';
-          return `<a href="${clean}"${ext}>${label}</a>`;
-        });
-        safe = safe.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
-        safe = safe.replace(/(https?:\/\/[^\s<]+|mailto:[^\s<]+|tel:[+\d\s-]+)/g, url => {
-          const clean = sanitizeUrl(url);
-          if (!clean) return url;
-          const ext = /^https?:\/\//i.test(clean) ? ' target="_blank" rel="noopener noreferrer"' : '';
-          return `<a href="${clean}"${ext}>${url}</a>`;
-        });
-        return safe.replace(/\n/g, '<br>');
+        const lines = String(text || '').replace(/\r\n/g, '\n').split('\n');
+        const out = [];
+        let inList = false;
+
+        const inlineFormat = (raw) => {
+          let safe = escapeHtml(raw);
+          safe = safe.replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (_, label, url) => {
+            const clean = sanitizeUrl(url);
+            if (!clean) return label;
+            const ext = /^https?:\/\//i.test(clean) ? ' target="_blank" rel="noopener noreferrer"' : '';
+            return `<a href="${clean}"${ext}>${label}</a>`;
+          });
+          safe = safe.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+          safe = safe.replace(/(https?:\/\/[^\s<]+|mailto:[^\s<]+|tel:[+\d\s-]+)/g, url => {
+            const clean = sanitizeUrl(url);
+            if (!clean) return url;
+            const ext = /^https?:\/\//i.test(clean) ? ' target="_blank" rel="noopener noreferrer"' : '';
+            return `<a href="${clean}"${ext}>${url}</a>`;
+          });
+          return safe;
+        };
+
+        for (const line of lines) {
+          const trimmed = line.trim();
+          if (!trimmed) {
+            if (inList) { out.push('</ul>'); inList = false; }
+            continue;
+          }
+          const hMatch = trimmed.match(/^#{1,4}\s+(.*)$/);
+          if (hMatch) {
+            if (inList) { out.push('</ul>'); inList = false; }
+            out.push(`<div class="ciss-msg-h">${inlineFormat(hMatch[1])}</div>`);
+            continue;
+          }
+          const bMatch = trimmed.match(/^(?:[-*•]|\d+\.)\s+(.*)$/);
+          if (bMatch) {
+            if (!inList) { out.push('<ul class="ciss-msg-list">'); inList = true; }
+            out.push(`<li>${inlineFormat(bMatch[1])}</li>`);
+            continue;
+          }
+          if (inList) { out.push('</ul>'); inList = false; }
+          out.push(`<p class="ciss-msg-p">${inlineFormat(trimmed)}</p>`);
+        }
+        if (inList) out.push('</ul>');
+        return out.join('');
       }
 
       function addMsg(text, who, isHtml = false) {
