@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>CISS Engineering</title>
   <meta name="description" content="CISS Engineering delivers commercial and institutional buildings, roads, irrigation canals, water storage tanks, and engineering consultancy in Monaragala, Wellawaya, and Sri Lanka." />
   <meta name="robots" content="index, follow" />
@@ -85,7 +85,7 @@
     }
 
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-    html { scroll-behavior: smooth; }
+    html { scroll-behavior: smooth; touch-action: pan-y; -webkit-text-size-adjust: 100%; }
     body {
       font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
       background: var(--bg);
@@ -93,6 +93,7 @@
       line-height: 1.65;
       overflow-x: hidden;
       position: relative;
+      touch-action: pan-y;
     }
 
     a { color: inherit; text-decoration: none; }
@@ -135,14 +136,14 @@
 
     header {
       position: sticky; top: 0; z-index: 50;
-      background: rgba(11, 14, 20, 0.84);
+      background: rgba(11, 14, 20, 0.9);
       backdrop-filter: blur(16px);
       -webkit-backdrop-filter: blur(16px);
       border-bottom: 1px solid var(--border);
     }
-    .nav { max-width: 1200px; margin: 0 auto; padding: 14px 20px; display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; }
-    .brand { display: flex; align-items: center; gap: 12px; font-weight: 800; letter-spacing: 0.5px; }
-    .brand img { width: 44px; height: 44px; object-fit: contain; border-radius: 50%; background: #fff; padding: 3px; border: 2px solid var(--accent); flex-shrink: 0; }
+    .nav { max-width: 1200px; margin: 0 auto; padding: 12px 18px; display: flex; align-items: center; justify-content: space-between; gap: 12px; position: relative; }
+    .brand { display: flex; align-items: center; gap: 11px; font-weight: 800; letter-spacing: 0.5px; font-size: 0.98rem; }
+    .brand img { width: 42px; height: 42px; object-fit: contain; border-radius: 50%; background: #fff; padding: 3px; border: 2px solid var(--accent); flex-shrink: 0; }
     .nav-links { display: flex; align-items: center; gap: 9px; flex-wrap: wrap; }
     .nav-links a {
       color: var(--text); font-size: 0.9rem; font-weight: 500; padding: 8px 15px; border-radius: 999px;
@@ -152,25 +153,76 @@
     .nav-links a.nav-cta { background: linear-gradient(135deg, #f5a623, #d97706); color: #111; font-weight: 700; border-color: rgba(255,224,160,0.5); }
     .nav-links a.nav-login { background: linear-gradient(135deg, rgba(145,175,255,0.22), rgba(255,255,255,0.08)); border-color: rgba(215,238,255,0.55); font-weight: 600; }
 
+    /* Hamburger Button (Mobile) */
+    .menu-toggle {
+      display: none;
+      width: 44px; height: 44px;
+      border-radius: 12px;
+      border: 1px solid rgba(245,166,35,0.45);
+      background: rgba(255,255,255,0.06);
+      color: var(--text);
+      align-items: center; justify-content: center;
+      flex-direction: column; gap: 5px;
+      cursor: pointer; flex-shrink: 0;
+    }
+    .menu-toggle span {
+      display: block; width: 20px; height: 2px; border-radius: 2px;
+      background: var(--accent); transition: transform 0.22s ease, opacity 0.22s ease;
+    }
+    .menu-toggle.open span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+    .menu-toggle.open span:nth-child(2) { opacity: 0; }
+    .menu-toggle.open span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+
+    .mobile-drawer-backdrop {
+      display: none; position: fixed; inset: 0; z-index: 48;
+      background: rgba(4, 7, 12, 0.72); backdrop-filter: blur(4px);
+    }
+    .mobile-drawer-backdrop.open { display: block; }
+
+    @media (max-width: 860px) {
+      .menu-toggle { display: inline-flex; }
+      .nav-links {
+        display: none;
+        position: fixed;
+        top: 67px; left: 12px; right: 12px;
+        z-index: 60;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 8px;
+        padding: 14px;
+        border-radius: 18px;
+        background: rgba(18, 23, 34, 0.98);
+        border: 1px solid rgba(245,166,35,0.35);
+        box-shadow: 0 24px 60px rgba(0,0,0,0.65);
+      }
+      .nav-links.open { display: flex; }
+      .nav-links a {
+        padding: 13px 16px;
+        border-radius: 12px;
+        font-size: 0.98rem;
+        text-align: left;
+      }
+    }
+
     main, footer { position: relative; z-index: 2; }
     .reveal { opacity: 0; transform: translateY(22px); transition: opacity 0.65s ease, transform 0.65s cubic-bezier(0.22, 1, 0.36, 1); transition-delay: var(--delay, 0ms); }
     .reveal.show { opacity: 1; transform: translateY(0); }
 
-    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 12px 22px; border-radius: 10px; font-weight: 700; background: linear-gradient(135deg, var(--accent), var(--accent-dark)); color: #111; border: none; cursor: pointer; font-size: 0.95rem; transition: 0.2s ease; }
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 12px 22px; border-radius: 10px; font-weight: 700; background: linear-gradient(135deg, var(--accent), var(--accent-dark)); color: #111; border: none; cursor: pointer; font-size: 0.95rem; transition: 0.2s ease; min-height: 44px; }
     .btn:hover { transform: translateY(-2px); filter: brightness(1.05); }
-    .btn-sm { padding: 8px 14px; font-size: 0.84rem; border-radius: 8px; }
+    .btn-sm { padding: 8px 14px; font-size: 0.84rem; border-radius: 8px; min-height: 38px; }
     .btn-outline { background: rgba(255,255,255,0.04); color: var(--text); border: 1px solid var(--border); }
     .btn-outline:hover { border-color: var(--accent); color: var(--accent); }
 
     .hero { max-width: 1140px; margin: 0 auto; padding: 72px 20px 58px; display: grid; grid-template-columns: 1.32fr 0.68fr; gap: 36px; align-items: center; }
     .badge { display: inline-block; padding: 6px 14px; border-radius: 999px; background: rgba(245,166,35,0.14); border: 1px solid rgba(245,166,35,0.35); color: var(--accent); font-size: 0.84rem; font-weight: 700; margin-bottom: 16px; }
-    h1 { font-size: clamp(2.2rem, 4.6vw, 3.6rem); line-height: 1.1; margin-bottom: 16px; letter-spacing: -0.02em; }
+    h1 { font-size: clamp(2rem, 4.6vw, 3.6rem); line-height: 1.12; margin-bottom: 16px; letter-spacing: -0.02em; }
     .hero p { color: var(--muted); font-size: 1.06rem; margin-bottom: 26px; max-width: 620px; }
     .actions { display: flex; flex-wrap: wrap; gap: 12px; }
     .hero-card { background: linear-gradient(160deg, rgba(27,33,48,0.95), rgba(16,20,30,0.95)); border: 1px solid rgba(245,166,35,0.35); border-radius: 20px; padding: 28px; text-align: center; box-shadow: 0 24px 60px rgba(0,0,0,0.45); }
     .hero-card img { width: 100%; max-width: 220px; border-radius: 14px; background: #fff; padding: 10px; margin-bottom: 14px; }
 
-    section { max-width: 1140px; margin: 0 auto; padding: 56px 20px; }
+    section { max-width: 1140px; margin: 0 auto; padding: 52px 20px; }
     .section-title { font-size: clamp(1.65rem, 3vw, 2.1rem); margin-bottom: 8px; }
     .section-sub { color: var(--muted); margin-bottom: 28px; }
 
@@ -265,24 +317,24 @@
     .lightbox-caption { margin-top: 12px; color: var(--text); font-size: 0.95rem; }
 
     .contact-head-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 24px; }
-    .contact-staff-btn { display: inline-flex; align-items: center; gap: 10px; padding: 12px 22px; border-radius: 999px; background: linear-gradient(135deg, #f5a623, #d97706); color: #111; font-weight: 800; font-size: 0.95rem; border: 1px solid rgba(255,237,179,0.7); cursor: pointer; }
+    .contact-staff-btn { display: inline-flex; align-items: center; gap: 10px; padding: 12px 22px; border-radius: 999px; background: linear-gradient(135deg, #f5a623, #d97706); color: #111; font-weight: 800; font-size: 0.95rem; border: 1px solid rgba(255,237,179,0.7); cursor: pointer; min-height: 44px; }
     .contact-staff-dot { width: 9px; height: 9px; border-radius: 50%; background: #16a34a; box-shadow: 0 0 0 3px rgba(22,163,74,0.25); }
     .contact-box { background: var(--surface); border: 1px solid var(--border); border-radius: 18px; padding: 28px; display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 20px; }
     .contact-box h3 { color: var(--accent); margin-bottom: 6px; font-size: 1.05rem; }
     .contact-box p { color: var(--muted); }
     footer { border-top: 1px solid var(--border); padding: 26px 20px; text-align: center; color: var(--muted); font-size: 0.9rem; }
 
-    .ciss-chat-fab { position: fixed; right: 22px; bottom: 22px; z-index: 120; width: 60px; height: 60px; border-radius: 50%; border: 2px solid rgba(255,255,255,0.85); background: #fff; padding: 4px; cursor: pointer; box-shadow: 0 14px 32px rgba(15,23,42,0.55); }
+    .ciss-chat-fab { position: fixed; right: 18px; bottom: 18px; z-index: 120; width: 58px; height: 58px; border-radius: 50%; border: 2px solid rgba(255,255,255,0.85); background: #fff; padding: 4px; cursor: pointer; box-shadow: 0 14px 32px rgba(15,23,42,0.55); }
     .ciss-fab-dot { position: absolute; right: 2px; bottom: 2px; width: 14px; height: 14px; border-radius: 50%; background: #22c55e; border: 2px solid #0f172a; }
     .ciss-chat-panel {
-      position: fixed; right: 22px; bottom: 96px; z-index: 120;
-      width: min(392px, calc(100vw - 32px)); border-radius: 22px; overflow: hidden;
-      background: linear-gradient(145deg, rgba(235,248,255,0.92), rgba(214,224,255,0.88));
+      position: fixed; right: 18px; bottom: 88px; z-index: 120;
+      width: min(392px, calc(100vw - 24px)); border-radius: 22px; overflow: hidden;
+      background: linear-gradient(145deg, rgba(235,248,255,0.94), rgba(214,224,255,0.92));
       backdrop-filter: blur(22px); border: 1.5px solid rgba(255,255,255,0.85);
       display: none; flex-direction: column; color: #0f172a; box-shadow: 0 24px 60px rgba(0,0,0,0.5);
     }
     .ciss-chat-panel.open { display: flex; }
-    .ciss-chat-head { padding: 14px 16px; background: rgba(255,255,255,0.6); border-bottom: 1px solid rgba(15,23,42,0.12); display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .ciss-chat-head { padding: 14px 16px; background: rgba(255,255,255,0.65); border-bottom: 1px solid rgba(15,23,42,0.12); display: flex; align-items: center; justify-content: space-between; gap: 10px; }
     .ciss-profile { display: flex; align-items: center; gap: 11px; min-width: 0; flex: 1; }
     .ciss-profile > div:last-child { min-width: 0; }
     .ciss-avatar-wrap { position: relative; width: 42px; height: 42px; flex-shrink: 0; }
@@ -290,10 +342,10 @@
     .ciss-chat-head strong { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .ciss-status-row { display: inline-flex; align-items: center; gap: 6px; font-size: 0.78rem; font-weight: 700; color: #065f46; }
     .ciss-status-dot { width: 8px; height: 8px; border-radius: 50%; background: #16a34a; }
-    .ciss-chat-close { background: rgba(15,23,42,0.08); border: none; color: #0f172a; width: 30px; height: 30px; border-radius: 50%; font-size: 1.2rem; cursor: pointer; font-weight: 700; flex-shrink: 0; }
-    .ciss-chat-msgs { padding: 14px; height: 285px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; font-size: 0.9rem; }
+    .ciss-chat-close { background: rgba(15,23,42,0.08); border: none; color: #0f172a; width: 32px; height: 32px; border-radius: 50%; font-size: 1.2rem; cursor: pointer; font-weight: 700; flex-shrink: 0; }
+    .ciss-chat-msgs { padding: 14px; height: 270px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; font-size: 0.9rem; }
     .ciss-msg { padding: 11px 13px; border-radius: 14px; max-width: 89%; line-height: 1.5; word-break: break-word; }
-    .ciss-msg.bot { background: rgba(255,255,255,0.9); color: #0f172a; align-self: flex-start; }
+    .ciss-msg.bot { background: rgba(255,255,255,0.92); color: #0f172a; align-self: flex-start; }
     .ciss-msg.user { background: linear-gradient(135deg, #1d4ed8, #4338ca); color: #fff; font-weight: 600; align-self: flex-end; }
     .ciss-msg a { color: #1d4ed8; text-decoration: underline; font-weight: 600; word-break: break-all; }
     .ciss-msg strong { font-weight: 700; color: #0f172a; }
@@ -303,9 +355,9 @@
     .ciss-msg-list { margin: 4px 0 8px 18px; padding: 0; }
     .ciss-msg-list li { margin-bottom: 4px; }
     .ciss-quick-row { display: flex; flex-wrap: wrap; gap: 6px; padding: 0 14px 10px; }
-    .ciss-quick-btn { background: rgba(255,255,255,0.8); color: #0f172a; font-weight: 700; border: 1px solid rgba(15,23,42,0.18); border-radius: 999px; padding: 5px 11px; font-size: 0.76rem; cursor: pointer; white-space: nowrap; max-width: 100%; }
-    .ciss-chat-form { display: flex; border-top: 1px solid rgba(15,23,42,0.14); background: rgba(255,255,255,0.75); }
-    .ciss-chat-input { flex: 1; border: none; background: transparent; color: #0f172a; padding: 12px 14px; font-size: 0.9rem; outline: none; }
+    .ciss-quick-btn { background: rgba(255,255,255,0.85); color: #0f172a; font-weight: 700; border: 1px solid rgba(15,23,42,0.18); border-radius: 999px; padding: 6px 11px; font-size: 0.76rem; cursor: pointer; white-space: nowrap; max-width: 100%; }
+    .ciss-chat-form { display: flex; border-top: 1px solid rgba(15,23,42,0.14); background: rgba(255,255,255,0.8); }
+    .ciss-chat-input { flex: 1; border: none; background: transparent; color: #0f172a; padding: 12px 14px; font-size: 16px; outline: none; }
     .ciss-chat-send { border: none; background: linear-gradient(135deg, #0f172a, #1e3a8a); color: #fff; font-weight: 700; padding: 0 18px; cursor: pointer; }
 
     /* Centered Name Prompt Modal */
@@ -332,7 +384,7 @@
     .ciss-name-input {
       width: 100%; padding: 12px 14px; border-radius: 12px;
       border: 1px solid var(--border); background: var(--card);
-      color: var(--text); font-size: 1rem; outline: none; margin-bottom: 12px;
+      color: var(--text); font-size: 16px; outline: none; margin-bottom: 12px;
     }
     .ciss-name-input:focus { border-color: var(--accent); }
     .ciss-name-actions { display: flex; gap: 10px; }
@@ -392,7 +444,14 @@
     .ciss-status-ok { width: 100%; padding: 11px 16px; border: none; border-radius: 10px; background: #28b463; color: #fff; font-size: 0.95rem; font-weight: 700; cursor: pointer; }
     .ciss-status-ok:hover { filter: brightness(1.06); }
 
-    @media (max-width: 820px) { .hero { grid-template-columns: 1fr; padding-top: 44px; } }
+    @media (max-width: 820px) {
+      .hero { grid-template-columns: 1fr; padding: 36px 16px 32px; gap: 24px; }
+      section { padding: 38px 16px; }
+      .project-feature, .contact-box { padding: 20px; border-radius: 16px; }
+      .actions .btn { width: 100%; }
+      .hub-search { width: 100%; min-width: 0; }
+      .hub-select { flex: 1; }
+    }
     @media (prefers-reduced-motion: reduce) { #ciss-preloader { display: none !important; } .reveal { transition: none !important; opacity: 1 !important; transform: none !important; } }
   </style>
 </head>
@@ -406,17 +465,23 @@
   <header>
     <div class="nav">
       <a class="brand" href="#"><img src="logo.jpg" alt="CISS Engineering Logo" /><span>CISS ENGINEERING</span></a>
-      <nav class="nav-links">
-        <a href="about.html">About Us</a>
-        <a href="staff-profiles.html">Our Team</a>
-        <a href="#services">Services</a>
-        <a href="#projects">Projects</a>
-        <a href="#contact">Contact</a>
-        <a href="quote.html" class="nav-cta">Request Quote</a>
-        <a href="portal.html" class="nav-login">Login</a>
+
+      <button type="button" class="menu-toggle" id="menuToggle" aria-label="Toggle navigation menu" aria-expanded="false" aria-controls="navLinks" onclick="toggleMobileMenu()">
+        <span></span><span></span><span></span>
+      </button>
+
+      <nav class="nav-links" id="navLinks">
+        <a href="about.html" onclick="closeMobileMenu()">About Us</a>
+        <a href="staff-profiles.html" onclick="closeMobileMenu()">Our Team</a>
+        <a href="#services" onclick="closeMobileMenu()">Services</a>
+        <a href="#projects" onclick="closeMobileMenu()">Projects</a>
+        <a href="#contact" onclick="closeMobileMenu()">Contact</a>
+        <a href="quote.html" class="nav-cta" onclick="closeMobileMenu()">Request Quote</a>
+        <a href="portal.html" class="nav-login" onclick="closeMobileMenu()">Login</a>
       </nav>
     </div>
   </header>
+  <div class="mobile-drawer-backdrop" id="mobileDrawerBackdrop" onclick="closeMobileMenu()"></div>
 
   <main>
     <section class="hero">
@@ -637,6 +702,50 @@
   </div>
 
   <script>
+    // Block pinch-zoom, gesture zoom, and double-tap zoom across mobile browsers
+    (function () {
+      let lastTouchEnd = 0;
+      document.addEventListener('touchend', function (e) {
+        const now = Date.now();
+        if (now - lastTouchEnd <= 300) {
+          e.preventDefault();
+        }
+        lastTouchEnd = now;
+      }, { passive: false });
+
+      document.addEventListener('touchmove', function (e) {
+        if (e.touches && e.touches.length > 1) {
+          e.preventDefault();
+        }
+      }, { passive: false });
+
+      ['gesturestart', 'gesturechange', 'gestureend'].forEach(ev => {
+        document.addEventListener(ev, e => e.preventDefault(), { passive: false });
+      });
+
+      window.addEventListener('wheel', function (e) {
+        if (e.ctrlKey) e.preventDefault();
+      }, { passive: false });
+    })();
+
+    // Mobile Hamburger Menu
+    function toggleMobileMenu() {
+      const nav = document.getElementById('navLinks');
+      const btn = document.getElementById('menuToggle');
+      const backdrop = document.getElementById('mobileDrawerBackdrop');
+      if (!nav || !btn || !backdrop) return;
+      const isOpen = nav.classList.toggle('open');
+      btn.classList.toggle('open', isOpen);
+      backdrop.classList.toggle('open', isOpen);
+      btn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+    }
+    function closeMobileMenu() {
+      document.getElementById('navLinks')?.classList.remove('open');
+      document.getElementById('menuToggle')?.classList.remove('open');
+      document.getElementById('mobileDrawerBackdrop')?.classList.remove('open');
+      document.getElementById('menuToggle')?.setAttribute('aria-expanded', 'false');
+    }
+
     const CISS_WORKER_URL = "https://ciss-gemini-proxy.chamoddeshan52.workers.dev";
     const CISS_MODEL = "gemini-3.5-flash-lite";
     const CISS_CONTACT = {
@@ -706,6 +815,7 @@
     function closeProjectModal(e) { if (!e || e.target.id === 'projectModal' || e.target.classList.contains('modal-close')) document.getElementById('projectModal').classList.remove('open'); }
     document.addEventListener('keydown', e => {
       if (e.key === 'Escape') {
+        closeMobileMenu();
         document.getElementById('lightbox').classList.remove('open');
         closeProjectModal();
         closeStaffNamePrompt();
