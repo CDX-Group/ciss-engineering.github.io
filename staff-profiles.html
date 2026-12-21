@@ -403,10 +403,23 @@
       return cleaned && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleaned) ? `mailto:${cleaned}` : fallback;
     }
 
+    function getMemberPhoto(m) {
+      const raw = m?.photo || m?.photoUrl || m?.photo_url || m?.avatar || m?.image || "";
+      return safePhotoUrl(raw);
+    }
+
     function safePhotoUrl(raw) {
       const val = String(raw || "").trim();
       if (!val) return AVATAR_FALLBACK;
-      if (/^(https?:\/\/|data:image\/(png|jpeg|jpg|webp|gif);|[a-zA-Z0-9._/-]+\.(jpg|jpeg|png|webp|gif))$/i.test(val)) {
+      if (/^(javascript|vbscript|data:text\/html):/i.test(val)) return AVATAR_FALLBACK;
+      if (/^r2:\/\//i.test(val)) {
+        const key = val.replace(/^r2:\/\//i, "").replace(/^\/+/, "");
+        return `${CISS_WORKER_URL}/r2/${encodeURIComponent(key)}`;
+      }
+      if (/^\/(r2|media|staff-photo|avatar)/i.test(val)) {
+        return `${CISS_WORKER_URL}${val}`;
+      }
+      if (/^(https?:\/\/|data:image\/(png|jpeg|jpg|webp|gif);|[a-zA-Z0-9._/-]+\S*)/i.test(val)) {
         return val;
       }
       return AVATAR_FALLBACK;
@@ -414,6 +427,7 @@
 
     window.openLightbox = function (src) {
       const img = document.getElementById("lightboxImg");
+      img.onerror = () => { img.onerror = null; img.src = AVATAR_FALLBACK; };
       img.src = safePhotoUrl(src);
       document.getElementById("lightbox").classList.add("open");
     };
@@ -444,8 +458,9 @@
         const res = await fetch(`${CISS_WORKER_URL}/staff-profiles`, { cache: "no-store" });
         if (res.ok) {
           const data = await res.json();
-          if (Array.isArray(data.members) && data.members.length) {
-            staffList = data.members;
+          const rows = Array.isArray(data) ? data : (data.members || data.profiles || data.staff || []);
+          if (Array.isArray(rows) && rows.length) {
+            staffList = rows;
           }
         }
       } catch {}
@@ -469,7 +484,7 @@
         const safeName = escapeHtml(m.name);
         const safeRole = escapeHtml(m.role);
         const safeBadge = escapeHtml(m.badge || "STAFF");
-        const safePhoto = escapeHtml(safePhotoUrl(m.photo));
+        const safePhoto = escapeHtml(getMemberPhoto(m));
         const safePhone = escapeHtml(safeTelUrl(m.phone));
         const safeWa = escapeHtml(safeExternalUrl(m.whatsapp, "https://wa.me/94762626344"));
         const safeYt = escapeHtml(safeExternalUrl(m.youtube, "https://youtube.com"));
@@ -480,7 +495,7 @@
           <article class="wrapper">
             <div class="img-area js-photo" title="Click to view HD photo" data-photo="${safePhoto}">
               <div class="inner-area">
-                <img src="${safePhoto}" alt="${safeName}" onerror="this.src='${AVATAR_FALLBACK}'" />
+                <img src="${safePhoto}" alt="${safeName}" class="js-avatar" />
               </div>
             </div>
             <button type="button" class="icon arrow" title="Back" onclick="history.back()">${ICONS.back}</button>
@@ -508,6 +523,11 @@
         `;
       }).join("");
 
+      grid.querySelectorAll(".js-avatar").forEach(img => {
+        img.addEventListener("error", () => {
+          img.src = AVATAR_FALLBACK;
+        }, { once: true });
+      });
       grid.querySelectorAll(".js-photo").forEach(el =>
         el.addEventListener("click", () => openLightbox(el.dataset.photo))
       );
@@ -573,7 +593,7 @@
       document.getElementById("editWhatsapp").value = member?.whatsapp || "https://wa.me/94762626344";
       document.getElementById("editYoutube").value = member?.youtube || "https://youtube.com";
       document.getElementById("editEmail").value = member?.email || "cissengineering@gmail.com";
-      document.getElementById("editPreview").src = safePhotoUrl(member?.photo);
+      document.getElementById("editPreview").src = getMemberPhoto(member);
       document.getElementById("editModal").classList.add("open");
     };
 
