@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Staff Profiles | CISS Engineering</title>
   <link rel="icon" type="image/png" href="logo.jpg" />
   <style>
@@ -16,15 +16,16 @@
     }
 
     body {
-      min-height: 100vh;
+      min-height: 100dvh;
       background: #ecf0f3;
       color: #31344b;
-      padding: 36px 20px 60px;
+      padding: calc(28px + env(safe-area-inset-top, 0px)) 16px calc(56px + env(safe-area-inset-bottom, 0px));
+      overflow-x: hidden;
     }
 
     .page-head {
       max-width: 1180px;
-      margin: 0 auto 34px;
+      margin: 0 auto 30px;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
@@ -32,7 +33,7 @@
       gap: 16px;
     }
 
-    .brand-box { display: flex; align-items: center; gap: 14px; }
+    .brand-box { display: flex; align-items: center; gap: 14px; min-width: 0; }
     .brand-box img {
       width: 54px;
       height: 54px;
@@ -40,9 +41,10 @@
       background: #fff;
       padding: 4px;
       object-fit: contain;
+      flex-shrink: 0;
       box-shadow: -3px -3px 7px #ffffff, 3px 3px 6px #ceced1;
     }
-    .brand-box h1 { font-size: clamp(1.35rem, 2.8vw, 1.9rem); font-weight: 700; color: #24273b; line-height: 1.15; }
+    .brand-box h1 { font-size: clamp(1.3rem, 2.8vw, 1.9rem); font-weight: 700; color: #24273b; line-height: 1.15; }
     .brand-box p { font-size: 0.88rem; color: #5b607e; }
 
     .nav-actions { display: flex; gap: 10px; flex-wrap: wrap; }
@@ -51,13 +53,18 @@
       color: #31344b;
       font-weight: 600;
       font-size: 0.88rem;
-      padding: 10px 18px;
+      padding: 10px 16px;
+      min-height: 40px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
       border-radius: 10px;
       background: #ecf0f3;
       border: none;
       cursor: pointer;
       box-shadow: -3px -3px 7px #ffffff, 3px 3px 5px #ceced1;
       transition: 0.2s ease;
+      white-space: nowrap;
     }
     .nav-btn:hover { box-shadow: inset -3px -3px 7px #ffffff, inset 3px 3px 5px #ceced1; }
     .nav-btn.accent { background: #f5a623; color: #111; box-shadow: 0 6px 16px rgba(245,166,35,0.28); }
@@ -66,8 +73,8 @@
       max-width: 1180px;
       margin: 0 auto;
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
-      gap: 30px;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
+      gap: 26px;
       justify-items: center;
     }
 
@@ -80,7 +87,7 @@
       position: relative;
       width: 100%;
       max-width: 400px;
-      padding: 32px 26px;
+      padding: 30px 22px;
       border-radius: 18px;
       display: flex;
       align-items: center;
@@ -106,8 +113,8 @@
     .wrapper .icon.dots { right: 16px; }
 
     .wrapper .img-area {
-      height: 196px;
-      width: 196px;
+      height: 188px;
+      width: 188px;
       border-radius: 50%;
       display: flex;
       align-items: center;
@@ -131,8 +138,8 @@
       image-rendering: -webkit-optimize-contrast;
     }
 
-    .wrapper .name { font-size: 1.36rem; font-weight: 600; color: #24273b; margin: 16px 0 3px; text-align: center; }
-    .wrapper .about { color: #44476a; font-weight: 400; font-size: 0.95rem; text-align: center; }
+    .wrapper .name { font-size: 1.32rem; font-weight: 600; color: #24273b; margin: 16px 0 3px; text-align: center; }
+    .wrapper .about { color: #44476a; font-weight: 400; font-size: 0.94rem; text-align: center; }
     .wrapper .role-tag {
       margin-top: 7px;
       font-size: 0.75rem;
@@ -143,7 +150,7 @@
       border-radius: 999px;
     }
 
-    .wrapper .social-icons { margin: 18px 0 22px; display: flex; gap: 11px; }
+    .wrapper .social-icons { margin: 18px 0 22px; display: flex; gap: 11px; flex-wrap: wrap; justify-content: center; }
     .social-icons a {
       position: relative;
       height: 42px;
@@ -163,9 +170,13 @@
     .buttons button, .buttons a {
       position: relative;
       flex: 1;
+      min-height: 42px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
       border: none;
       outline: none;
-      padding: 11px 8px;
+      padding: 10px 8px;
       color: #31344b;
       font-size: 0.92rem;
       font-weight: 500;
@@ -181,6 +192,7 @@
     .boss-bar { display: flex; gap: 8px; width: 100%; margin-top: 10px; }
     .boss-btn {
       flex: 1;
+      min-height: 38px;
       padding: 8px;
       border-radius: 8px;
       border: 1px solid rgba(36,39,59,0.16);
@@ -200,7 +212,7 @@
       display: none;
       align-items: center;
       justify-content: center;
-      padding: 18px;
+      padding: 16px;
       z-index: 999;
     }
     .modal-backdrop.open { display: flex; }
@@ -209,9 +221,9 @@
       max-width: 460px;
       background: #ecf0f3;
       border-radius: 18px;
-      padding: 24px;
+      padding: 22px;
       box-shadow: 0 24px 60px rgba(0,0,0,0.35);
-      max-height: 92vh;
+      max-height: 92dvh;
       overflow-y: auto;
     }
     .modal-card h2 { font-size: 1.2rem; margin-bottom: 14px; color: #24273b; }
@@ -223,11 +235,11 @@
       border-radius: 10px;
       border: 1px solid #cbd5e1;
       background: #fff;
-      font-size: 0.92rem;
+      font-size: 16px;
     }
     .preview-wrap { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
-    .preview-wrap img { width: 74px; height: 74px; border-radius: 50%; object-fit: cover; object-position: center 20%; border: 2px solid #f5a623; }
-    .modal-actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 16px; }
+    .preview-wrap img { width: 74px; height: 74px; border-radius: 50%; object-fit: cover; object-position: center 20%; border: 2px solid #f5a623; flex-shrink: 0; }
+    .modal-actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 16px; flex-wrap: wrap; }
 
     /* Lightbox HD Photo Viewer */
     .lightbox-backdrop {
@@ -244,7 +256,7 @@
     .lightbox-backdrop.open { display: flex; }
     .lightbox-backdrop img {
       max-width: min(92vw, 680px);
-      max-height: 86vh;
+      max-height: 86dvh;
       border-radius: 16px;
       object-fit: contain;
       box-shadow: 0 24px 70px rgba(0,0,0,0.65);
@@ -362,9 +374,35 @@
       return String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
     }
 
+    function safeExternalUrl(raw, fallback) {
+      const val = String(raw || "").trim();
+      if (!val) return fallback;
+      if (/^https?:\/\//i.test(val)) return val;
+      return fallback;
+    }
+
+    function safeTelUrl(raw, fallback = "tel:+94762626344") {
+      const cleaned = String(raw || "").replace(/^tel:/i, "").replace(/[^+\d]/g, "");
+      return cleaned ? `tel:${cleaned}` : fallback;
+    }
+
+    function safeMailUrl(raw, fallback = "mailto:cissengineering@gmail.com") {
+      const cleaned = String(raw || "").replace(/^mailto:/i, "").trim();
+      return cleaned && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleaned) ? `mailto:${cleaned}` : fallback;
+    }
+
+    function safePhotoUrl(raw) {
+      const val = String(raw || "").trim();
+      if (!val) return AVATAR_FALLBACK;
+      if (/^(https?:\/\/|data:image\/(png|jpeg|jpg|webp);base64,|[a-zA-Z0-9._/-]+\.(jpg|jpeg|png|webp|gif))$/i.test(val)) {
+        return val;
+      }
+      return AVATAR_FALLBACK;
+    }
+
     window.openLightbox = function (src) {
       const img = document.getElementById("lightboxImg");
-      img.src = src || AVATAR_FALLBACK;
+      img.src = safePhotoUrl(src);
       document.getElementById("lightbox").classList.add("open");
     };
 
@@ -419,16 +457,16 @@
         const safeName = escapeHtml(m.name);
         const safeRole = escapeHtml(m.role);
         const safeBadge = escapeHtml(m.badge || "STAFF");
-        const safePhoto = escapeHtml(m.photo || "logo.jpg");
-        const safePhone = escapeHtml(m.phone || "tel:+94762626344");
-        const safeWa = escapeHtml(m.whatsapp || "https://wa.me/94762626344");
-        const safeYt = escapeHtml(m.youtube || "https://youtube.com");
-        const safeEmail = escapeHtml(m.email || "cissengineering@gmail.com");
-        const safeFb = escapeHtml(m.facebook || "https://www.facebook.com/search/top?q=CISS%20Engineering%20Sri%20Lanka");
+        const safePhoto = escapeHtml(safePhotoUrl(m.photo));
+        const safePhone = escapeHtml(safeTelUrl(m.phone));
+        const safeWa = escapeHtml(safeExternalUrl(m.whatsapp, "https://wa.me/94762626344"));
+        const safeYt = escapeHtml(safeExternalUrl(m.youtube, "https://youtube.com"));
+        const safeEmail = escapeHtml(safeMailUrl(m.email));
+        const safeFb = escapeHtml(safeExternalUrl(m.facebook, "https://www.facebook.com/search/top?q=CISS%20Engineering%20Sri%20Lanka"));
 
         return `
           <article class="wrapper">
-            <div class="img-area" title="Click to view HD photo" onclick="openLightbox('${safePhoto.replace(/'/g, "\\'")}')">
+            <div class="img-area js-photo" title="Click to view HD photo" data-photo="${safePhoto}">
               <div class="inner-area">
                 <img src="${safePhoto}" alt="${safeName}" onerror="this.src='${AVATAR_FALLBACK}'" />
               </div>
@@ -439,24 +477,37 @@
             <div class="about">${safeRole}</div>
             <div class="role-tag">${safeBadge}</div>
             <div class="social-icons">
-              <a href="${safeFb}" target="_blank" rel="noopener" aria-label="Facebook">${ICONS.fb}</a>
-              <a href="${safeWa}" target="_blank" rel="noopener" aria-label="WhatsApp">${ICONS.wa}</a>
-              <a href="${safeYt}" target="_blank" rel="noopener" aria-label="YouTube">${ICONS.yt}</a>
-              <a href="mailto:${safeEmail}" aria-label="Email">${ICONS.mail}</a>
+              <a href="${safeFb}" target="_blank" rel="noopener noreferrer" aria-label="Facebook">${ICONS.fb}</a>
+              <a href="${safeWa}" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp">${ICONS.wa}</a>
+              <a href="${safeYt}" target="_blank" rel="noopener noreferrer" aria-label="YouTube">${ICONS.yt}</a>
+              <a href="${safeEmail}" aria-label="Email">${ICONS.mail}</a>
             </div>
             <div class="buttons">
-              <button type="button" onclick="openStaffChatFor('${safeName.replace(/'/g, "\\'")}')">Message</button>
+              <button type="button" class="js-msg" data-name="${safeName}">Message</button>
               <a href="${safePhone}">Call</a>
             </div>
             ${isBoss ? `
               <div class="boss-bar">
-                <button type="button" class="boss-btn" onclick="openEditModal('${escapeHtml(m.id)}')">Edit Profile</button>
-                <button type="button" class="boss-btn del" onclick="deleteStaffMember('${escapeHtml(m.id)}')">Delete</button>
+                <button type="button" class="boss-btn js-edit" data-id="${escapeHtml(m.id)}">Edit Profile</button>
+                <button type="button" class="boss-btn del js-del" data-id="${escapeHtml(m.id)}">Delete</button>
               </div>
             ` : ""}
           </article>
         `;
       }).join("");
+
+      grid.querySelectorAll(".js-photo").forEach(el =>
+        el.addEventListener("click", () => openLightbox(el.dataset.photo))
+      );
+      grid.querySelectorAll(".js-msg").forEach(el =>
+        el.addEventListener("click", () => openStaffChatFor(el.dataset.name))
+      );
+      grid.querySelectorAll(".js-edit").forEach(el =>
+        el.addEventListener("click", () => openEditModal(el.dataset.id))
+      );
+      grid.querySelectorAll(".js-del").forEach(el =>
+        el.addEventListener("click", () => deleteStaffMember(el.dataset.id))
+      );
     }
 
     function compressImageToDataUrl(file, maxSide = 1400, quality = 0.94) {
@@ -487,8 +538,12 @@
     window.handlePhotoPick = async function (input) {
       const file = input.files && input.files[0];
       if (!file) return;
-      pendingPhotoBase64 = await compressImageToDataUrl(file);
-      document.getElementById("editPreview").src = pendingPhotoBase64;
+      try {
+        pendingPhotoBase64 = await compressImageToDataUrl(file);
+        document.getElementById("editPreview").src = pendingPhotoBase64;
+      } catch {
+        alert("Could not read image file.");
+      }
     };
 
     window.openEditModal = function (id) {
@@ -506,7 +561,7 @@
       document.getElementById("editWhatsapp").value = member?.whatsapp || "https://wa.me/94762626344";
       document.getElementById("editYoutube").value = member?.youtube || "https://youtube.com";
       document.getElementById("editEmail").value = member?.email || "cissengineering@gmail.com";
-      document.getElementById("editPreview").src = member?.photo || "logo.jpg";
+      document.getElementById("editPreview").src = safePhotoUrl(member?.photo);
       document.getElementById("editModal").classList.add("open");
     };
 
