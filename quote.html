@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>Request Quote | CISS Engineering</title>
   <link id="dynamic-favicon" rel="icon" type="image/png" href="logo.jpg" />
   <script>
@@ -52,13 +52,16 @@
     }
 
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
-    body {
+    html, body {
       font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
       background: var(--bg);
       color: var(--text);
       line-height: 1.6;
       min-height: 100dvh;
       overflow-x: hidden;
+      overscroll-behavior-x: none;
+      touch-action: pan-y;
+      -webkit-text-size-adjust: 100%;
       padding-bottom: env(safe-area-inset-bottom, 0px);
     }
 
@@ -125,6 +128,7 @@
       background: rgba(255, 255, 255, 0.06);
       border: 1px solid rgba(255, 255, 255, 0.14);
       transition: 0.2s ease;
+      touch-action: manipulation;
     }
 
     .nav-links a:hover {
@@ -205,6 +209,7 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
+      touch-action: manipulation;
     }
 
     .btn-primary {
@@ -243,6 +248,7 @@
       align-items: center;
       justify-content: center;
       padding: 20px;
+      touch-action: none;
     }
     .status-modal-backdrop.open { display: flex; }
     .status-modal-card {
@@ -479,6 +485,21 @@
     document.addEventListener("keydown", e => {
       if (e.key === "Escape") dismissStatusModal();
     });
+
+    document.addEventListener("gesturestart", e => e.preventDefault(), { passive: false });
+    document.addEventListener("gesturechange", e => e.preventDefault(), { passive: false });
+    document.addEventListener("gestureend", e => e.preventDefault(), { passive: false });
+    document.addEventListener("touchmove", e => {
+      if (e.touches && e.touches.length > 1) e.preventDefault();
+    }, { passive: false });
+    window.addEventListener("wheel", e => { if (e.ctrlKey) e.preventDefault(); }, { passive: false });
+
+    let lastTouchEnd = 0;
+    document.addEventListener("touchend", e => {
+      const now = Date.now();
+      if (now - lastTouchEnd <= 300) e.preventDefault();
+      lastTouchEnd = now;
+    }, { passive: false });
 
     function sendWhatsApp(e) {
       e.preventDefault();
