@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Request Quote | CISS Engineering</title>
   <link id="dynamic-favicon" rel="icon" type="image/png" href="logo.jpg" />
   <script>
@@ -51,13 +51,15 @@
       --border: rgba(255, 255, 255, 0.12);
     }
 
-    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
     body {
       font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
       background: var(--bg);
       color: var(--text);
       line-height: 1.6;
-      min-height: 100vh;
+      min-height: 100dvh;
+      overflow-x: hidden;
+      padding-bottom: env(safe-area-inset-bottom, 0px);
     }
 
     header {
@@ -68,16 +70,17 @@
       backdrop-filter: blur(14px);
       -webkit-backdrop-filter: blur(14px);
       border-bottom: 1px solid var(--border);
+      padding-top: env(safe-area-inset-top, 0px);
     }
 
     .nav {
       max-width: 1120px;
       margin: 0 auto;
-      padding: 14px 20px;
+      padding: 12px 18px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 14px;
+      gap: 12px;
       flex-wrap: wrap;
     }
 
@@ -92,8 +95,8 @@
     }
 
     .brand img {
-      width: 44px;
-      height: 44px;
+      width: 42px;
+      height: 42px;
       object-fit: contain;
       background: #fff;
       border-radius: 50%;
@@ -105,16 +108,19 @@
     .nav-links {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
       flex-wrap: wrap;
     }
 
     .nav-links a {
       text-decoration: none;
       color: var(--text);
-      font-size: 0.9rem;
+      font-size: 0.88rem;
       font-weight: 500;
-      padding: 8px 15px;
+      padding: 8px 14px;
+      min-height: 36px;
+      display: inline-flex;
+      align-items: center;
       border-radius: 999px;
       background: rgba(255, 255, 255, 0.06);
       border: 1px solid rgba(255, 255, 255, 0.14);
@@ -128,27 +134,27 @@
 
     .container {
       max-width: 760px;
-      margin: 42px auto;
-      padding: 0 20px 64px;
+      margin: 32px auto;
+      padding: 0 16px 64px;
     }
 
     .card {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 18px;
-      padding: 32px;
+      padding: 30px;
       box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
     }
 
     h1 {
       color: var(--accent);
-      font-size: 1.9rem;
+      font-size: clamp(1.55rem, 4.5vw, 1.95rem);
       margin-bottom: 6px;
     }
 
     .sub {
       color: var(--muted);
-      margin-bottom: 24px;
+      margin-bottom: 22px;
       font-size: 0.96rem;
     }
 
@@ -172,7 +178,7 @@
       border: 1px solid var(--border);
       background: var(--card);
       color: var(--text);
-      font-size: 0.95rem;
+      font-size: 16px;
       outline: none;
     }
 
@@ -189,6 +195,7 @@
 
     button, .btn-link {
       padding: 13px 22px;
+      min-height: 48px;
       border-radius: 10px;
       font-weight: 700;
       font-size: 0.95rem;
@@ -309,8 +316,22 @@
     }
     .status-modal-title { font-size: 1.15rem; font-weight: 800; color: var(--text); margin-bottom: 6px; }
     .status-modal-sub { font-size: 0.85rem; color: var(--muted); margin-bottom: 18px; }
+    .modal-btns { display: flex; gap: 8px; }
+    .status-cancel-btn {
+      flex: 1;
+      min-height: 44px;
+      padding: 11px 14px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--card);
+      color: var(--text);
+      font-size: 0.92rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
     .status-ok-btn {
-      width: 100%;
+      flex: 1.4;
+      min-height: 44px;
       padding: 11px 16px;
       border: none;
       border-radius: 12px;
@@ -324,7 +345,9 @@
 
     @media (max-width: 640px) {
       .grid-2 { grid-template-columns: 1fr; }
-      .card { padding: 22px; }
+      .card { padding: 20px; }
+      .actions { flex-direction: column; }
+      .btn-primary { min-width: 0; width: 100%; }
     }
   </style>
 </head>
@@ -412,7 +435,10 @@
       </div>
       <div id="statusModalTitle" class="status-modal-title">Ready for WhatsApp</div>
       <div id="statusModalSub" class="status-modal-sub">Click OK to open WhatsApp with your quotation details.</div>
-      <button type="button" id="statusOkBtn" class="status-ok-btn" onclick="closeStatusModal()">OK</button>
+      <div class="modal-btns">
+        <button type="button" class="status-cancel-btn" onclick="dismissStatusModal()">Cancel</button>
+        <button type="button" id="statusOkBtn" class="status-ok-btn" onclick="closeStatusModal()">OK</button>
+      </div>
     </div>
   </div>
 
@@ -432,26 +458,26 @@
       backdrop.classList.add("open");
     }
 
+    function dismissStatusModal() {
+      pendingWhatsAppUrl = "";
+      document.getElementById("statusModal").classList.remove("open");
+    }
+
     function closeStatusModal() {
       document.getElementById("statusModal").classList.remove("open");
       if (pendingWhatsAppUrl) {
         const url = pendingWhatsAppUrl;
         pendingWhatsAppUrl = "";
-        window.open(url, "_blank", "noopener");
+        const win = window.open(url, "_blank", "noopener,noreferrer");
+        if (!win) location.href = url;
       }
     }
 
     document.getElementById("statusModal").addEventListener("click", e => {
-      if (e.target.id === "statusModal") {
-        pendingWhatsAppUrl = "";
-        closeStatusModal();
-      }
+      if (e.target.id === "statusModal") dismissStatusModal();
     });
     document.addEventListener("keydown", e => {
-      if (e.key === "Escape") {
-        pendingWhatsAppUrl = "";
-        closeStatusModal();
-      }
+      if (e.key === "Escape") dismissStatusModal();
     });
 
     function sendWhatsApp(e) {
