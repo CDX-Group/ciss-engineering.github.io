@@ -141,38 +141,10 @@
       backdrop-filter: blur(16px);
       -webkit-backdrop-filter: blur(16px);
       border-bottom: 1px solid var(--border);
-      overflow: visible;
     }
-    .nav { max-width: 1200px; margin: 0 auto; padding: 12px 18px; display: flex; align-items: center; justify-content: space-between; gap: 12px; position: relative; overflow: visible; }
+    .nav { max-width: 1200px; margin: 0 auto; padding: 12px 18px; display: flex; align-items: center; justify-content: space-between; gap: 12px; position: relative; }
     .brand { display: flex; align-items: center; gap: 11px; font-weight: 800; letter-spacing: 0.5px; font-size: 0.98rem; }
     .brand img { width: 42px; height: 42px; object-fit: contain; border-radius: 50%; background: #fff; padding: 3px; border: 2px solid var(--accent); flex-shrink: 0; }
-
-    /* Santa Hat Overlay */
-    .santa-logo-wrap {
-      position: relative;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-    }
-    .santa-hat {
-      position: absolute;
-      top: -12px;
-      right: -11px;
-      width: 30px;
-      height: 30px;
-      transform: rotate(18deg);
-      pointer-events: none;
-      filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.4));
-      z-index: 2;
-    }
-    .santa-hat--lg {
-      top: -22px;
-      right: -18px;
-      width: 72px;
-      height: 72px;
-      transform: rotate(22deg);
-    }
 
     .nav-links { display: flex; align-items: center; gap: 9px; flex-wrap: wrap; }
     .nav-links a {
@@ -249,8 +221,8 @@
     h1 { font-size: clamp(2rem, 4.6vw, 3.6rem); line-height: 1.12; margin-bottom: 16px; letter-spacing: -0.02em; }
     .hero p { color: var(--muted); font-size: 1.06rem; margin-bottom: 26px; max-width: 620px; }
     .actions { display: flex; flex-wrap: wrap; gap: 12px; }
-    .hero-card { position: relative; background: linear-gradient(160deg, rgba(27,33,48,0.95), rgba(16,20,30,0.95)); border: 1px solid rgba(245,166,35,0.35); border-radius: 20px; padding: 28px; text-align: center; box-shadow: 0 24px 60px rgba(0,0,0,0.45); overflow: visible; }
-    .hero-card img { width: 100%; max-width: 220px; border-radius: 14px; background: #fff; padding: 10px; margin-bottom: 14px; display: block; }
+    .hero-card { background: linear-gradient(160deg, rgba(27,33,48,0.95), rgba(16,20,30,0.95)); border: 1px solid rgba(245,166,35,0.35); border-radius: 20px; padding: 28px; text-align: center; box-shadow: 0 24px 60px rgba(0,0,0,0.45); }
+    .hero-card img { width: 100%; max-width: 220px; border-radius: 14px; background: #fff; padding: 10px; margin-bottom: 14px; display: inline-block; }
 
     section { max-width: 1140px; margin: 0 auto; padding: 52px 20px; }
     .section-title { font-size: clamp(1.65rem, 3vw, 2.1rem); margin-bottom: 8px; }
@@ -495,15 +467,7 @@
   <header>
     <div class="nav">
       <a class="brand" href="#">
-        <span class="santa-logo-wrap">
-          <img src="logo.jpg" alt="CISS Engineering Logo" />
-          <svg class="santa-hat" viewBox="0 0 64 64" aria-hidden="true">
-            <path d="M12 42 C16 20, 34 10, 54 18 C48 28, 46 36, 50 42 Z" fill="#e11d48" />
-            <path d="M44 16 C52 15, 58 20, 56 26 C50 25, 46 21, 44 16 Z" fill="#be123c" />
-            <rect x="8" y="40" width="46" height="11" rx="5.5" fill="#f8fafc" />
-            <circle cx="54" cy="22" r="6.5" fill="#ffffff" />
-          </svg>
-        </span>
+        <img src="logo.jpg" alt="CISS Engineering Logo" />
         <span>CISS ENGINEERING</span>
       </a>
 
@@ -536,15 +500,7 @@
         </div>
       </div>
       <div class="hero-card reveal show" style="--delay:120ms;">
-        <span class="santa-logo-wrap" style="margin:0 auto 14px;">
-          <img src="logo.jpg" alt="CISS Concept to Creation" style="margin-bottom:0;" />
-          <svg class="santa-hat santa-hat--lg" viewBox="0 0 64 64" aria-hidden="true">
-            <path d="M12 42 C16 20, 34 10, 54 18 C48 28, 46 36, 50 42 Z" fill="#e11d48" />
-            <path d="M44 16 C52 15, 58 20, 56 26 C50 25, 46 21, 44 16 Z" fill="#be123c" />
-            <rect x="8" y="40" width="46" height="11" rx="5.5" fill="#f8fafc" />
-            <circle cx="54" cy="22" r="6.5" fill="#ffffff" />
-          </svg>
-        </span>
+        <img src="logo.jpg" alt="CISS Concept to Creation" />
         <p><strong>CISS Engineering</strong><br />Civil &amp; Building Contractors</p>
       </div>
     </section>
